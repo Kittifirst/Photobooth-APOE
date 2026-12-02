@@ -161,7 +161,7 @@ class DeliveryLinkResponse(BaseModel):
     """The take-home link. Shown on the booth screen only; it is the guest's key to the photos."""
 
     url: str
-    expires_at: datetime
+    expires_at: datetime | None
     qr_svg: str = Field(description="The link as a QR code (SVG, dark on light).")
 
     @classmethod

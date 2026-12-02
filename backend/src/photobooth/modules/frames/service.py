@@ -160,7 +160,7 @@ class FrameService:
     def ensure_builtin_files(self, catalog: tuple[BuiltinFrame, ...] | None = None) -> int:
         """Put the packaged PNG of every built-in frame into storage when it is missing.
 
-        The rows come from migration 0004; the bytes ship with the app. Returns how many files
+        The rows come from migrations; the bytes ship with the app. Returns how many files
         were written. Packaged bytes that do not match the recorded sha256 raise instead of being
         stored, so a damaged package is noticed at start-up.
         """

@@ -524,9 +524,16 @@
         "description": "The take-home link. Shown on the booth screen only; it is the guest's key to the photos.",
         "properties": {
           "expires_at": {
-            "format": "date-time",
-            "title": "Expires At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
           },
           "qr_svg": {
             "description": "The link as a QR code (SVG, dark on light).",
@@ -6231,6 +6238,45 @@
           }
         },
         "summary": "Read Session",
+        "tags": [
+          "booth"
+        ]
+      }
+    },
+    "/api/booth/sessions/{session_id}/animation.gif": {
+      "get": {
+        "operationId": "animation_api_booth_sessions__session_id__animation_gif_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/gif": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Animation",
         "tags": [
           "booth"
         ]

@@ -54,10 +54,10 @@ def test_backup_contains_uncheckpointed_wal_rows(thai_root: Path) -> None:
     assert backup.is_file()
     assert "ทดสอบ" in record.path
     assert record.integrity == "ok"
-    assert record.alembic_revision == "0012_policy_per_event"
+    assert record.alembic_revision == "0015_couple_collection"
     assert record.instance == "dummy"
     assert backup.name.startswith("dummy-") and backup.name.endswith(
-        "-0012_policy_per_event.sqlite"
+        "-0015_couple_collection.sqlite"
     )
     assert not backup.with_name(backup.name + "-wal").exists()
     with sqlite3.connect(backup) as conn:

@@ -1,4 +1,5 @@
 import { useApiClient } from '../../shared/api/ApiClientContext'
+import { buildInstance } from '../../shared/config/instance'
 import { useKioskStatus } from './useSystemStatus'
 
 export function PairingStatus() {
@@ -11,6 +12,8 @@ export function PairingStatus() {
     text = 'Kiosk pairing unknown'
   } else if (data.paired && api.hasDeviceKey()) {
     text = 'Kiosk paired'
+  } else if (buildInstance === 'main') {
+    text = 'เปิด START-WEB-APP.cmd เพื่อจับคู่เบราว์เซอร์บนเครื่องนี้'
   } else if (data.paired) {
     text = 'Kiosk needs re-pairing in this browser (run scripts\\run-dummy.ps1 -PairOnly)'
   } else {

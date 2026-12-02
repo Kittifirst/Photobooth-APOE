@@ -709,6 +709,13 @@ class BoothSessionService:
             except Exception as exc:  # a stored photo that vanished is not a 500 for the booth
                 raise OutputNotFoundError() from exc
 
+    def animation(self, device_id: str, session_id: str) -> bytes:
+        with self._locks.held(session_id):
+            session = self._owned(device_id, session_id)
+            if session.state is not SessionState.DELIVERED:
+                raise OutputNotFoundError()
+            return self._links.animation(session_id)
+
     def delivery_link(self, device_id: str, session_id: str) -> DeliveryLink:
         """The take-home link and QR code for a delivered visit.
 
@@ -718,7 +725,7 @@ class BoothSessionService:
             session = self._load(device_id, session_id)
             if session.state is not SessionState.DELIVERED:
                 raise TransitionRefusedError("the finished photos are not ready yet")
-            link = self._links.ensure(session_id)
+            link = self._links.ensure(session_id, is_test=session.is_test)
             if link.new:  # a reload showing the same code again is not news
                 self._record("link_shown", session, renewed=link.renewed)
             return link

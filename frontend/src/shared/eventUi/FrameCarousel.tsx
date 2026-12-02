@@ -59,16 +59,24 @@ export function FrameCarousel({
   const titleId = useId()
   const describedId = useId()
 
-  const layouts: { key: string; label: string }[] = []
+  const layouts: { key: string; label: string; captures: number }[] = []
   for (const frame of frames) {
     if (!layouts.some((l) => l.key === frame.plan.template_key)) {
-      layouts.push({ key: frame.plan.template_key, label: frame.plan.layout_label })
+      layouts.push({ key: frame.plan.template_key, label: frame.plan.layout_label, captures: frame.plan.captures })
     }
   }
   // A tab whose last frame disappeared falls back to All.
   const activeTab = tab === ALL || layouts.some((l) => l.key === tab) ? tab : ALL
   const shown = activeTab === ALL ? frames : frames.filter((f) => f.plan.template_key === activeTab)
-  const tabs = [{ key: ALL, label: 'All' }, ...layouts]
+  const tabs = [
+    { key: ALL, label: 'All' },
+    ...layouts.map(({ key, label, captures }) => ({
+      key,
+      label: layouts.some((other) => other.key !== key && other.label === label)
+        ? `${label} · ${captures} shots`
+        : label,
+    })),
+  ]
   const surprise = allowSurprise && shown.length >= 2
   const at = Math.min(index, Math.max(0, shown.length - 1))
   const current = shown[at] ?? null

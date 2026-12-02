@@ -57,6 +57,11 @@ class TransitionRefusedError(SessionError):
         super().__init__(message)
 
 
+class DeliveryTemporarilyUnavailableError(SessionError):
+    def __init__(self) -> None:
+        super().__init__("Google Drive export could not finish. The photos are still on the booth.")
+
+
 class FrameNotOfferedError(SessionError):
     def __init__(self, frame_id: str) -> None:
         super().__init__(f"frame {frame_id} is not offered by this session's event")
@@ -491,7 +496,7 @@ class DeliveryLink:
     """What the booth shows so the guest can take the photos home. `url` holds the secret."""
 
     url: str
-    expires_at: datetime
+    expires_at: datetime | None
     qr_svg: str
     # Made just now (not shown before), and whether it replaced an earlier link.
     new: bool = False
@@ -612,7 +617,9 @@ class DeliveryLinks(Protocol):
     Called while the session is locked, so two simultaneous requests get the same link.
     """
 
-    def ensure(self, session_id: str) -> DeliveryLink: ...
+    def ensure(self, session_id: str, *, is_test: bool = False) -> DeliveryLink: ...
+
+    def animation(self, session_id: str) -> bytes: ...
 
     def revoke(self, session_id: str) -> int:
         """End every link of a visit (its finished photos are gone)."""

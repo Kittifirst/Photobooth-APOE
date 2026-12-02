@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Protocol
 
 MIN_PASSWORD_LENGTH = 12
+LOCAL_MAIN_MIN_PASSWORD_LENGTH = 4
 # Dummy dev profile only (user decision 2026-09-17): short local test passwords such as admin123.
 DEV_MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 256

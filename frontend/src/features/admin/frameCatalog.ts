@@ -2,8 +2,9 @@ import type { Frame, TemplateSummary } from '../../shared/api/adminClient'
 import type { GalleryFrame, GalleryPlan } from '../../shared/eventUi/framePlan'
 
 /** "2×6" style label from the template's size in inches. */
-export function layoutLabel(template: Pick<TemplateSummary, 'width_in' | 'height_in'>): string {
-  return `${template.width_in}×${template.height_in}` // numbers print as 2, 3.5, ...
+export function layoutLabel(template: Pick<TemplateSummary, 'key' | 'width_in' | 'height_in'>): string {
+  const size = `${template.width_in}×${template.height_in}`
+  return template.key === 'strip_2x6_single' ? `${size} · 3 shots` : size
 }
 
 /** What choosing a frame of this layout means, as the participant screen shows it. */

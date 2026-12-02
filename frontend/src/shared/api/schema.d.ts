@@ -887,6 +887,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booth/sessions/{session_id}/animation.gif": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Animation */
+        get: operations["animation_api_booth_sessions__session_id__animation_gif_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booth/sessions/{session_id}/captures": {
         parameters: {
             query?: never;
@@ -1484,11 +1501,8 @@ export interface components {
          * @description The take-home link. Shown on the booth screen only; it is the guest's key to the photos.
          */
         DeliveryLinkResponse: {
-            /**
-             * Expires At
-             * Format: date-time
-             */
-            expires_at: string;
+            /** Expires At */
+            expires_at: string | null;
             /**
              * Qr Svg
              * @description The link as a QR code (SVG, dark on light).
@@ -4603,6 +4617,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoothSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    animation_api_booth_sessions__session_id__animation_gif_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/gif": unknown;
                 };
             };
             /** @description Validation Error */

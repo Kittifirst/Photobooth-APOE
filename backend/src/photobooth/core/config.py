@@ -42,6 +42,7 @@ class AppSettings(BaseSettings):
     config_dir: Path = Path("config")
 
     kiosk_host: str = "127.0.0.1"
+    allow_short_admin_password: bool = False
     kiosk_port: int = Field(ge=1, le=65535)
     ui_port: int | None = Field(default=None, ge=1, le=65535)
     delivery_host: str = "0.0.0.0"  # noqa: S104 - delivery listener is intentionally LAN-facing

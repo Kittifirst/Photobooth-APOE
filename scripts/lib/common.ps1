@@ -353,7 +353,7 @@ function Invoke-TrackedStartup {
             ArgumentList     = $ArgumentList
             WorkingDirectory = $WorkingDirectory
             PassThru         = $true
-            WindowStyle      = 'Minimized'
+            WindowStyle      = 'Hidden'
         }
         if ($StdOut) { $startArgs.RedirectStandardOutput = $StdOut }
         if ($StdErr) { $startArgs.RedirectStandardError = $StdErr }

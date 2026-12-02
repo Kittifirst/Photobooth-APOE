@@ -36,7 +36,7 @@
   min-height: var(--pb-touch-target);
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--pb-color-border);
   background-color: var(--pb-color-surface);
   color: var(--pb-color-text);
   font: inherit;
@@ -110,7 +110,7 @@
   width: 100%;
   margin-top: 16px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid var(--pb-color-border);
 }
 
 .subheading {
@@ -138,7 +138,7 @@
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--pb-color-border);
   border-radius: 10px;
   background-color: var(--pb-color-surface);
 }

@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 
 import { AdminApiError } from '../../../shared/api/adminClient'
+import { buildInstance } from '../../../shared/config/instance'
+import { StudioArtwork, StudioMark } from '../../../shared/ui/StudioArtwork'
 import { BigButton } from '../../../shared/ui/BigButton'
 import { useAdminAuth } from '../api/AdminAuthProvider'
 import { AdminLayout } from '../components/AdminLayout'
@@ -58,7 +60,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
         <div className={styles.card}>
           <h1 className={styles.heading}>Kiosk not paired</h1>
           <p className={styles.text}>
-            Pair this browser from the booth computer: run scripts\run-dummy.ps1 -PairOnly, then reload.
+            {buildInstance === 'main'
+              ? 'เปิด START-WEB-APP.cmd จากโฟลเดอร์ Photobooth แล้วเข้าหน้าจัดการจากแท็บที่เปิดขึ้น'
+              : 'Pair this browser from the booth computer: run scripts\\run-dummy.ps1 -PairOnly, then reload.'}
           </p>
           <BigButton type="button" onClick={recheck}>
             Check again
@@ -85,9 +89,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   if (status === 'signed-out' || status === 'expired') {
     return (
-      <div className={styles.centeredContainer}>
+      <div className={`${styles.centeredContainer} ${styles.signIn}`}>
+        <div className={styles.intro}><a href="/" className={styles.brand}><StudioMark /> APOE <span>PHOTOBOOTH</span></a><p className={styles.eyebrow}>BEHIND EVERY GOOD MEMORY</p><h2>พื้นที่เล็ก ๆ<br />สำหรับความทรงจำดี ๆ</h2><p>จัดเตรียมงาน เลือกธีมและกรอบรูป<br />ให้ทุกครั้งที่กดชัตเตอร์เป็นช่วงเวลาพิเศษ</p><StudioArtwork className={styles.art} /></div>
         <div className={styles.card}>
+          <p className={styles.eyebrow}>WELCOME TO YOUR STUDIO</p>
           <h1 className={styles.heading}>Admin sign in</h1>
+          <p className={styles.text}>เข้าสู่ระบบเพื่อเตรียมงานและจัดการสตูดิโอของคุณ</p>
           {status === 'expired' && (
             <div role="alert" className={styles.alert}>
               Your session expired. Sign in again.

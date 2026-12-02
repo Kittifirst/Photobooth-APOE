@@ -43,6 +43,22 @@ BUILTIN_STICKERS: tuple[BuiltinSticker, ...] = (
     BuiltinSticker("balloon", "Balloon"),
     BuiltinSticker("flower", "Flower"),
     BuiltinSticker("smiley", "Smiley"),
+    BuiltinSticker("instant_camera", "Instant camera"),
+    BuiltinSticker("pink_bow", "Pink bow"),
+    BuiltinSticker("cat_face", "Cat face"),
+    BuiltinSticker("bunny", "Bunny"),
+    BuiltinSticker("butterfly", "Butterfly"),
+    BuiltinSticker("rainbow", "Rainbow"),
+    BuiltinSticker("comet", "Shooting star"),
+    BuiltinSticker("cherries", "Cherries"),
+    BuiltinSticker("strawberry", "Strawberry"),
+    BuiltinSticker("iced_coffee", "Iced coffee"),
+    BuiltinSticker("cupcake", "Cupcake"),
+    BuiltinSticker("ice_cream", "Ice cream"),
+    BuiltinSticker("boba", "Boba tea"),
+    BuiltinSticker("lightning", "Lightning"),
+    BuiltinSticker("present", "Gift"),
+    BuiltinSticker("lucky_clover", "Lucky clover"),
 )
 
 

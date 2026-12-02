@@ -106,7 +106,7 @@ class SqlFrameRepository(FrameRepository):
             report=_report_json(frame.report),
             created_at=frame.created_at,
             updated_at=frame.updated_at,
-            builtin=False,  # built-in rows come only from migration 0004
+            builtin=False,  # built-in rows are installed by migrations
             family=None,
         )
         try:

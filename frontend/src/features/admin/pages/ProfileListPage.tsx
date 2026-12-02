@@ -102,6 +102,7 @@ export function ProfileListPage() {
 
   return (
     <div className={styles.container}>
+      <p className={styles.studioEyebrow}>MAKE IT YOUR EVENT</p>
       <div className={styles.topBar}>
         <h1 className={styles.heading}>Event Profiles</h1>
         <div className={styles.actionsBar}>
@@ -120,6 +121,7 @@ export function ProfileListPage() {
         </div>
       </div>
 
+      <p className={styles.studioIntro}>เลือกงานที่ต้องการ ปรับธีม โลโก้ และกรอบรูป แล้วเปิดใช้งานสำหรับผู้ร่วมงาน</p>
       {activationStatus && (
         <div role="status" className={styles.status}>
           {activationStatus}

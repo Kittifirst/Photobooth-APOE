@@ -10,8 +10,11 @@ from fastapi.testclient import TestClient
 
 from photobooth.container import Container
 from photobooth.modules.frames.builtin import (
+    COUPLE_FAMILIES,
     FAMILIES,
     LAYOUTS,
+    NEW_FAMILIES,
+    SINGLE_STRIP,
     builtin_frame_id,
     builtin_frames,
 )
@@ -29,7 +32,7 @@ def _builtin(frames: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [frame for frame in frames if frame["builtin"]]
 
 
-@pytest.mark.parametrize("frame", builtin_frames(), ids=lambda f: f.filename)
+@pytest.mark.parametrize("frame", builtin_frames(), ids=lambda f: f"{f.family.id}/{f.template_key}")
 def test_every_packaged_frame_is_valid_for_its_layout(frame: Any) -> None:
     template = TEMPLATES[frame.template_key]
     report = PillowFrameValidator().validate(frame.read(), template)
@@ -38,13 +41,15 @@ def test_every_packaged_frame_is_valid_for_its_layout(frame: Any) -> None:
     assert report.warnings == ()
 
 
-def test_at_least_three_families_cover_every_layout() -> None:
+def test_each_frame_family_covers_every_layout() -> None:
     assert len(FAMILIES) >= 3
     assert {f.name for f in FAMILIES} >= {"Minimal Light", "Midnight", "Celebration Gold"}
     assert {(f.family.id, f.template_key) for f in builtin_frames()} == {
-        (family.id, key) for family in FAMILIES for key in LAYOUTS
+        (family.id, key)
+        for family in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES
+        for key in (*LAYOUTS, SINGLE_STRIP)
     }
-    assert set(LAYOUTS) == set(TEMPLATES)
+    assert set(TEMPLATES) == {*LAYOUTS, SINGLE_STRIP}
     ids = [f.id for f in builtin_frames()]
     assert len(set(ids)) == len(ids)  # fixed, distinct ids
     assert builtin_frame_id("midnight", "strip_2x6") == builtin_frame_id("midnight", "strip_2x6")
@@ -55,7 +60,7 @@ def test_fresh_setup_lists_every_builtin_frame_with_its_file_and_sample(
 ) -> None:
     login(kiosk_client, container)
     listed = _builtin(kiosk_client.get(BASE).json())
-    assert len(listed) == len(FAMILIES) * len(LAYOUTS)
+    assert len(listed) == len(builtin_frames())
     by_id = {frame["id"]: frame for frame in listed}
     for builtin in builtin_frames():
         frame = by_id[builtin.id]
@@ -65,9 +70,17 @@ def test_fresh_setup_lists_every_builtin_frame_with_its_file_and_sample(
         assert frame["sha256"] == hashlib.sha256(data).hexdigest()
         content = kiosk_client.get(f"{BASE}/{frame['id']}/content")
         assert content.status_code == 200 and content.content == data
+    single = by_id[builtin_frame_id("midnight", "strip_2x6_single")]
+    original = by_id[builtin_frame_id("midnight", "strip_2x6")]
+    assert single["status"] == "valid" and single["template_key"] == "strip_2x6_single"
+    assert single["sha256"] == original["sha256"]
+    single_data = kiosk_client.get(f"{BASE}/{single['id']}/content").content
+    assert PillowFrameValidator().validate(
+        single_data, TEMPLATES["strip_2x6_single"]
+    ).slot_transparency == (1.0, 1.0, 1.0)
     # Built-ins come first in every layout.
     strip = kiosk_client.get(f"{BASE}?template_key=strip_2x6").json()
-    assert [f["builtin"] for f in strip] == [True] * len(FAMILIES)
+    assert [f["builtin"] for f in strip] == [True] * len(FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES)
     sample = kiosk_client.get(
         f"{BASE}/{builtin_frame_id('celebration_gold', 'print_4x6')}/preview/1.jpg"
     )

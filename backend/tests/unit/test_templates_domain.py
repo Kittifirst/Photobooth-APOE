@@ -60,13 +60,14 @@ def repository() -> JsonTemplateRepository:
     return JsonTemplateRepository()
 
 
-def test_registry_contains_exactly_the_three_v1_templates(
+def test_registry_contains_exactly_the_four_v1_templates(
     repository: JsonTemplateRepository,
 ) -> None:
     assert sorted((t.key, t.version) for t in repository.all()) == [
         ("print_3x4", 1),
         ("print_4x6", 1),
         ("strip_2x6", 1),
+        ("strip_2x6_single", 1),
     ]
 
 

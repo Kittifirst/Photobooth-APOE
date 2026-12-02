@@ -7,6 +7,7 @@ import { BoothTestPage } from '../features/admin/pages/BoothTestPage'
 import { FrameManagerPage } from '../features/admin/pages/FrameManagerPage'
 import { HistoryPage } from '../features/admin/pages/HistoryPage'
 import { ProfileEditorPage } from '../features/admin/pages/ProfileEditorPage'
+import { OverviewPage } from '../features/admin/pages/OverviewPage'
 import { ProfileListPage } from '../features/admin/pages/ProfileListPage'
 import { RetentionPage } from '../features/admin/pages/RetentionPage'
 import { StatisticsPage } from '../features/admin/pages/StatisticsPage'
@@ -33,6 +34,7 @@ export const routes = [
     ),
     children: [
       { index: true, element: <ProfileListPage /> },
+      { path: 'overview', element: <OverviewPage /> },
       { path: 'profiles/new', element: <ProfileEditorPage /> },
       { path: 'profiles/:profileId', element: <ProfileEditorPage /> },
       { path: 'frames', element: <FrameManagerPage /> },

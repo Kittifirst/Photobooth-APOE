@@ -159,6 +159,35 @@ describe('DeliveryPage (the finished photos)', () => {
     expect(booth.links).toBe(0)
   })
 
+  it('keeps all five downloads available after a Drive error and shows the folder after retry', async () => {
+    const { fetcher } = server(visit({
+      expected_captures: 3,
+      taken: 3,
+      shots: [1, 2, 3].map((shot_index) => ({
+        shot_index, attempt_no: 1, done: true, capture_id: `capture-${shot_index}`,
+      })),
+      outputs: DELIVERED_OUTPUTS.slice(0, 1),
+    }))
+    const driveUrl = 'https://drive.google.com/drive/folders/this-visit'
+    let attempts = 0
+    renderDone((path) => {
+      if (!path.endsWith('/delivery')) return fetcher(path)
+      attempts += 1
+      return Promise.resolve(attempts === 1
+        ? json({ detail: 'Drive unavailable' }, 503)
+        : json({ ...LINK, url: driveUrl, expires_at: null }))
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google Drive')
+    const downloads = within(screen.getByRole('navigation', { name: 'ดาวน์โหลดรูป' }))
+    expect(downloads.getAllByRole('link').map((link) => link.getAttribute('download'))).toEqual([
+      'photo-1.jpg', 'photo-2.jpg', 'photo-3.jpg', 'framed-1.jpg', 'animation.gif',
+    ])
+    await userEvent.click(screen.getByRole('button', { name: 'ลองอัปโหลดอีกครั้ง' }))
+    expect(await screen.findByTestId('delivery-url')).toHaveAttribute('href', driveUrl)
+    expect(screen.getByRole('link', { name: 'บันทึก QR' })).toHaveAttribute('download', 'photobooth-qr.svg')
+    expect(attempts).toBe(2)
+  })
+
   it('says so when the photos can not be shown, and starts over', async () => {
     const { booth, fetcher } = server(visit(), true)
     renderDone(fetcher)

@@ -15,7 +15,7 @@ def test_list_returns_three_templates_with_links(kiosk_client: TestClient) -> No
     response = kiosk_client.get("/api/templates")
     assert response.status_code == 200
     body = response.json()
-    assert [t["key"] for t in body] == ["print_3x4", "print_4x6", "strip_2x6"]
+    assert [t["key"] for t in body] == ["print_3x4", "print_4x6", "strip_2x6", "strip_2x6_single"]
     strip = body[2]
     assert strip["links"] == {
         "spec": "/api/templates/strip_2x6?version=1",

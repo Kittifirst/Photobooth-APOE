@@ -77,9 +77,15 @@ class AuthService:
         self._dummy_hash = hasher.hash(secrets.token_urlsafe(24))
         self._verify_slot = threading.BoundedSemaphore(1)
 
-    def set_password(self, username: str, password: str) -> AdminUser:
+    def set_password(
+        self, username: str, password: str, *, keep_if_unchanged: bool = False
+    ) -> AdminUser:
         name = normalize_username(username)
         check_password_policy(password, name, self._min_password_length)
+        if keep_if_unchanged:
+            current = self._users.get_by_username(name)
+            if current is not None and self._hasher.verify(current.password_hash, password):
+                return current
         now = self._now()
         user = self._users.upsert_password(
             AdminUser(
