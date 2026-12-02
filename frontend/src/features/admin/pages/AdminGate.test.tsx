@@ -123,9 +123,12 @@ describe('AdminGate', () => {
     expect(server.signedIn).toBe(false)
   })
 
-  it('offers a large Admin link on the home page', async () => {
+  it('offers a labeled Admin entrance on the home page without printing its address', async () => {
     renderAdmin('/')
-    const link = await screen.findByRole('link', { name: 'Admin' })
+    const link = await screen.findByRole('link', { name: 'หน้าจัดการ' })
     expect(link).toHaveAttribute('href', '/admin')
+    expect(link).toHaveTextContent('หน้าจัดการ')
+    expect(link).not.toHaveTextContent(/\/admin|127\.0\.0\.1/)
+    expect(screen.getByRole('link', { name: 'เริ่มถ่ายรูป' })).toHaveAttribute('href', '/booth')
   })
 })
