@@ -126,6 +126,13 @@
   border-radius: 8px;
 }
 
+/* On a tall kiosk the code is still large (about a fifth of the screen's height) but leaves the
+   finished photos most of the room above it. */
+[data-tall-kiosk] .qr {
+  width: min(100%, calc(18vh / var(--pb-booth-zoom, 1)));
+  width: min(100%, calc(18dvh / var(--pb-booth-zoom, 1)));
+}
+
 .url {
   margin: 0;
   max-width: 100%;
