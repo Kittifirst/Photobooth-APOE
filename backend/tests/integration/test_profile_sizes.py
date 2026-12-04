@@ -11,6 +11,7 @@ from photobooth.core.config import AppSettings
 from photobooth.core.migrations import Migrator
 from photobooth.main import KioskAppOptions, create_kiosk_app
 from photobooth.modules.frames.builtin import (
+    ANNIVERSARY_FAMILIES,
     CHRISTMAS_FAMILIES,
     LAYOUTS,
     SINGLE_STRIP,
@@ -60,11 +61,14 @@ def test_a_new_profile_offers_every_size_and_so_every_frame_including_later_uplo
     created = kiosk_client.post(PROFILES, json=body(), headers=headers)
     assert created.status_code == 201, created.text
     profile = created.json()
-    christmas = (family.id for family in CHRISTMAS_FAMILIES)
+    christmas = (family.id for family in CHRISTMAS_FAMILIES + ANNIVERSARY_FAMILIES)
     assert profile["settings"]["enabled_layouts"] == sorted((*LAYOUTS, SINGLE_STRIP, *christmas))
     assert profile["settings"]["allow_surprise_me"] is False
     assert activate(kiosk_client, headers, profile).status_code == 200
-    assert set(menu_ids(kiosk_client)) == {frame.id for frame in builtin_frames()}
+    active_families = {family.id for family in CHRISTMAS_FAMILIES}
+    assert set(menu_ids(kiosk_client)) == {
+        frame.id for frame in builtin_frames() if frame.family.id not in active_families
+    }
 
     # An upload made later is offered at once: no profile edit needed.
     _s, mine = upload(kiosk_client, headers, key="strip_2x6", name="Mine")

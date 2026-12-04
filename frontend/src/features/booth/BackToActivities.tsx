@@ -6,14 +6,14 @@ const WORDS: Record<string, string> = {
   ja: '← アクティビティに戻る',
 }
 
+import styles from './BoothShell.module.css'
+
 const STYLE = {
   display: 'inline-block',
   maxWidth: '100%',
   boxSizing: 'border-box',
   padding: '8px 14px',
   borderRadius: 999,
-  background: 'rgba(0, 0, 0, 0.6)',
-  color: '#fff',
   font: '600 14px system-ui, sans-serif',
   lineHeight: '18px',
   textDecoration: 'none',
@@ -26,7 +26,7 @@ const STYLE = {
 export function BackToActivities({ href }: { href: string }) {
   const language = (navigator.language || 'en').slice(0, 2)
   return (
-    <a href={href} target="_top" rel="noopener" style={STYLE} data-testid="back-to-activities">
+    <a href={href} target="_top" rel="noopener" style={STYLE} className={styles.backLink} data-testid="back-to-activities">
       {WORDS[language] ?? WORDS.en}
     </a>
   )

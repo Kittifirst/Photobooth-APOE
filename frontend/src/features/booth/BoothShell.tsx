@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
+import { themeStyle, type ThemeTokens } from '../../shared/eventTheme/theme'
 import { useApiClient } from '../../shared/api/ApiClientContext'
 import { useEnterImmersive } from '../../shared/ui/immersive'
 import { Reconnecting } from './BoothSafety'
@@ -23,7 +24,11 @@ import styles from './BoothShell.module.css'
  * not), and when the booth's own server stops answering the screen says so and waits, rather
  * than half-working underneath.
  */
-export function BoothShell({ children }: { children: ReactNode }) {
+export function BoothShell({ children, tokens, startBackground }: {
+  children: ReactNode
+  tokens?: ThemeTokens
+  startBackground?: string | null
+}) {
   useEnterImmersive()
   const { zoom, tall } = useBoothZoom()
   const api = useApiClient()
@@ -59,7 +64,12 @@ export function BoothShell({ children }: { children: ReactNode }) {
       className={styles.shell}
       data-testid="booth-shell"
       data-tall-kiosk={tall ? '' : undefined}
-      style={{ '--pb-booth-zoom': String(zoom) } as CSSProperties}
+      data-themed={tokens ? '' : undefined}
+      style={{
+        '--pb-booth-zoom': String(zoom),
+        ...themeStyle(tokens ?? {}),
+        backgroundImage: startBackground ? `url("${startBackground}")` : undefined,
+      } as CSSProperties}
     >
       {back && <div className={styles.backBar}><BackToActivities href={back} /></div>}
       <div
