@@ -51,7 +51,7 @@ export function SystemHomePage({ instance }: { instance: InstanceName }) {
           <li><strong>ถ่ายและตกแต่ง</strong><span>เติมฟิลเตอร์หรือสติกเกอร์ได้</span></li>
           <li><strong>รับรูปผ่าน QR</strong><span>สแกนเพื่อดาวน์โหลดลงมือถือ</span></li>
         </ol>
-        {instance === 'dummy' && (
+        {instance === 'sandbox' && (
           <section className={styles.status} aria-label="สถานะเครื่อง">
             <div><h2>สถานะเครื่อง</h2><PairingStatus /><Version /></div>
             <HealthStatus expectedInstance={instance} />

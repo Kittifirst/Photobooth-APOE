@@ -418,7 +418,7 @@ def build_parser() -> argparse.ArgumentParser:
     pw.set_defaults(func=cmd_admin_set_password)
 
     init = sub.add_parser("init-env", help="write an instance env file")
-    init.add_argument("--instance", required=True, choices=["dummy", "main"])
+    init.add_argument("--instance", required=True, choices=["sandbox", "main"])
     init.add_argument("--profile", required=True, choices=["dev", "e2e", "test", "prod"])
     init.add_argument("--instance-root", required=True)
     init.add_argument("--output", required=True)

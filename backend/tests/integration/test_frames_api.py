@@ -245,7 +245,7 @@ def test_frames_require_a_paired_device_and_an_admin_session(
     without_csrf = {k: v for k, v in headers.items() if k != "X-Photobooth-Admin-CSRF"}
     assert kiosk_client.delete(f"{BASE}/{frame['id']}", headers=without_csrf).status_code == 403
 
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
     assert kiosk_client.get(BASE).status_code == 401
     assert kiosk_client.get(f"{BASE}/{frame['id']}").status_code == 401
     assert kiosk_client.get(f"{BASE}/{frame['id']}/content").status_code == 401

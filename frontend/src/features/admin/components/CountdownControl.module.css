@@ -25,7 +25,7 @@
 }
 
 .number:focus-visible {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -69,6 +69,6 @@
 }
 
 .arrow:focus-visible {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 1px;
 }

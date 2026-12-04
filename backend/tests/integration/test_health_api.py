@@ -9,7 +9,7 @@ from photobooth.main import KioskAppOptions, create_kiosk_app
 def test_health_contract(kiosk_client: TestClient) -> None:
     response = kiosk_client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "instance": "dummy", "database": "ok"}
+    assert response.json() == {"status": "ok", "instance": "sandbox", "database": "ok"}
 
 
 def test_version_contract(kiosk_client: TestClient) -> None:
@@ -19,7 +19,7 @@ def test_version_contract(kiosk_client: TestClient) -> None:
     assert set(body) == {"app_version", "api_version", "instance", "schema_revision", "git_commit"}
     assert body["app_version"] == "0.1.0"
     assert body["api_version"] == 1
-    assert body["instance"] == "dummy"
+    assert body["instance"] == "sandbox"
     assert body["schema_revision"] == "0017_anniversary_frames"
 
 

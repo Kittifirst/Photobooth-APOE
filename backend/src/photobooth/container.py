@@ -872,7 +872,7 @@ class _InstanceFacts:
         active = self._c.profile_service.get_active()
         last = self._c.retention_service.last_cleanup()
         # Where the booth's screens really are: the kiosk listener when it serves the built screens
-        # (Main), else the separate development UI (Dummy's Vite on its UI port) (P12-R7).
+        # (Main), else the separate development UI (Sandbox's Vite on its UI port) (P12-R7).
         screens = (
             settings.kiosk_port
             if settings.frontend_dist is not None or settings.ui_port is None
@@ -1076,7 +1076,7 @@ class Container:
             SqlAssetRepository(self.engine), self.storage, PillowImageInspector()
         )
         min_admin_password_length = MIN_PASSWORD_LENGTH
-        if settings.instance == "dummy" and settings.profile == "dev":
+        if settings.instance == "sandbox" and settings.profile == "dev":
             min_admin_password_length = DEV_MIN_PASSWORD_LENGTH
         elif (
             settings.instance == "main"

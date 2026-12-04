@@ -68,7 +68,7 @@ def test_menu_lists_only_offered_frames_in_order_with_their_plan(
     profile = _activate(kiosk_client, headers, ["strip_2x6", "print_3x4"], surprise=True)
 
     # Participants do not need an admin session: a paired kiosk browser is enough.
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
     menu = kiosk_client.get(MENU)
     assert menu.status_code == 200, menu.text
     assert menu.headers["cache-control"] == "no-store"
@@ -233,7 +233,7 @@ def test_start_screen_gives_only_presentation_data(
         logo_asset_id=logo_id,
         background_asset_id=background_id,
     )
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
 
     menu = kiosk_client.get(MENU)
     assert menu.status_code == 200, menu.text

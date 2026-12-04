@@ -269,7 +269,7 @@
 }
 
 .themeChoice:focus-within {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 1px;
 }
 
@@ -333,7 +333,7 @@
 }
 
 .detailsIcon:focus-visible {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 1px;
 }
 
@@ -400,7 +400,7 @@
 }
 
 .roundPicker:focus-visible {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 2px;
 }
 

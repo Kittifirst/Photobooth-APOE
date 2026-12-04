@@ -34,6 +34,11 @@ def test_managed_admin_recovers_unpaired_browser_through_hub(
         code = _rotate_and_read(client, container)
         assert client.get(f"/kiosk/pair?code={code}", follow_redirects=False).status_code == 303
         assert client.get("/admin", follow_redirects=False).status_code == 200
+        recovery = "/kiosk/recover-admin"
+        assert client.post(recovery, headers={"Origin": "http://127.0.0.1:8642"}).status_code == 403
+        origin = f"http://127.0.0.1:{container.settings.kiosk_port}"
+        assert client.post(recovery, headers={"Origin": origin}).status_code == 204
+        assert client.get("/admin", follow_redirects=False).headers["location"] == entry
 
 
 def test_rotate_requires_launcher_credential(
@@ -77,7 +82,7 @@ def test_pairing_sets_strict_httponly_cookie_and_is_single_use(
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["referrer-policy"] == "no-referrer"
     set_cookie = response.headers["set-cookie"].lower()
-    assert set_cookie.startswith("pb_device_dummy=")
+    assert set_cookie.startswith("pb_device_sandbox=")
     assert "httponly" in set_cookie
     assert "samesite=strict" in set_cookie
 
@@ -151,12 +156,12 @@ def test_captured_cookie_can_not_recover_key_or_mutate(
 ) -> None:
     """A local server that captured the HttpOnly cookie replays it directly (R20)."""
     _pair(kiosk_client, container)
-    stolen = kiosk_client.cookies.get("pb_device_dummy")
+    stolen = kiosk_client.cookies.get("pb_device_sandbox")
     assert stolen
 
     app = create_kiosk_app(container.registry, KioskAppOptions())
     with TestClient(app, base_url="http://127.0.0.1:18111") as attacker:
-        attacker.cookies.set("pb_device_dummy", stolen)
+        attacker.cookies.set("pb_device_sandbox", stolen)
         # Every readable endpoint, with the stolen cookie, reveals no key material.
         for path in ("/api/kiosk/status", "/api/health", "/api/version", "/api/openapi.json"):
             body = attacker.get(path).text
@@ -180,7 +185,7 @@ def test_device_key_is_bound_to_its_own_cookie(container: Container) -> None:
 
 
 def test_forged_cookie_rejected(kiosk_client: TestClient) -> None:
-    kiosk_client.cookies.set("pb_device_dummy", "forged-value")
+    kiosk_client.cookies.set("pb_device_sandbox", "forged-value")
     assert kiosk_client.post("/api/booth/ping").status_code == 401
 
 
@@ -189,7 +194,7 @@ def test_cookie_from_previous_server_start_rejected(container: Container) -> Non
     with TestClient(app, base_url="http://127.0.0.1") as client:
         code = _rotate_and_read(client, container)
         client.get(f"/kiosk/pair?code={code}", follow_redirects=False)
-        old_cookie = client.cookies.get("pb_device_dummy")
+        old_cookie = client.cookies.get("pb_device_sandbox")
         assert old_cookie
     container.close()
 
@@ -198,18 +203,18 @@ def test_cookie_from_previous_server_start_rejected(container: Container) -> Non
         assert not restarted.pairing_store.path.exists()
         app2 = create_kiosk_app(restarted.registry, KioskAppOptions())
         with TestClient(app2, base_url="http://127.0.0.1") as client2:
-            client2.cookies.set("pb_device_dummy", old_cookie)
+            client2.cookies.set("pb_device_sandbox", old_cookie)
             assert client2.post("/api/booth/ping").status_code == 401
     finally:
         restarted.close()
 
 
-def test_main_cookie_name_is_not_accepted_by_dummy(
+def test_main_cookie_name_is_not_accepted_by_sandbox(
     kiosk_client: TestClient, container: Container
 ) -> None:
     code = _rotate_and_read(kiosk_client, container)
     kiosk_client.get(f"/kiosk/pair?code={code}", follow_redirects=False)
-    value = kiosk_client.cookies.get("pb_device_dummy")
+    value = kiosk_client.cookies.get("pb_device_sandbox")
     kiosk_client.cookies.clear()
     kiosk_client.cookies.set("pb_device_main", value or "")
     assert kiosk_client.post("/api/booth/ping").status_code == 401

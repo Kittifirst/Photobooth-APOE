@@ -2,7 +2,7 @@
   --pb-font-family:'Segoe UI','Noto Sans Thai',system-ui,sans-serif;
   --pb-font-size-base:18px; --pb-color-bg:#f8f4ec; --pb-color-surface:#fffdf8;
   --pb-color-text:#30283a; --pb-color-muted:#7b747e; --pb-color-primary:#b94e2d;
-  --pb-color-ok:#356b50; --pb-color-error:#b53535; --pb-color-dummy:#dfb96e;
+  --pb-color-ok:#356b50; --pb-color-error:#b53535; --pb-color-sandbox:#dfb96e;
   --pb-color-border:#e7ddcf; --pb-color-soft:#f1e9dd;
   --pb-radius:16px; --pb-space:16px; --pb-touch-target:64px; color-scheme:light;
 }

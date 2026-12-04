@@ -199,7 +199,7 @@ export class FakeAdminServer {
     event_folders: {} as Record<string, string>,
   }
   systemDetails: SystemDetails = {
-    instance: 'dummy',
+    instance: 'sandbox',
     profile: 'dev',
     app_version: '0.1.0',
     api_version: 1,

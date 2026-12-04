@@ -133,7 +133,7 @@ def test_main_colours_regenerate_the_related_colours_accessibly(
         headers=headers,
     )
     assert partial.status_code == 422
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
     assert (
         kiosk_client.post(
             "/api/admin/themes/main-colours",

@@ -2,7 +2,7 @@
  * The booth's camera, behind one small port.
  *
  * The booth screen never talks to `getUserMedia` itself: it asks a `CameraSource` for a live
- * picture and for single photos. Dummy can therefore run a drawn test camera that needs no
+ * picture and for single photos. Sandbox can therefore run a drawn test camera that needs no
  * hardware and produces a different, predictable photo every time, while the real booth uses the
  * browser camera. Nothing above this file knows which one it got.
  */
@@ -180,7 +180,7 @@ export class BrowserCamera implements CameraSource {
 }
 
 /**
- * A drawn camera for Dummy: no hardware, and every photo differs from the last one, so tests can
+ * A drawn camera for Sandbox: no hardware, and every photo differs from the last one, so tests can
  * prove that six photos of a strip are six different pictures.
  */
 export class TestCamera implements CameraSource {
@@ -188,7 +188,7 @@ export class TestCamera implements CameraSource {
   private frame = 0
 
   async devices(): Promise<CameraDevice[]> {
-    return [{ id: 'test-camera', label: 'Test camera (Dummy)' }]
+    return [{ id: 'test-camera', label: 'Test camera (Sandbox)' }]
   }
 
   async open(): Promise<CameraView> {

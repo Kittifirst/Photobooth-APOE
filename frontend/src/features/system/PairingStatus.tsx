@@ -15,9 +15,9 @@ export function PairingStatus() {
   } else if (buildInstance === 'main') {
     text = 'เปิด START-WEB-APP.cmd เพื่อจับคู่เบราว์เซอร์บนเครื่องนี้'
   } else if (data.paired) {
-    text = 'Kiosk needs re-pairing in this browser (run scripts\\run-dummy.ps1 -PairOnly)'
+    text = 'Kiosk needs re-pairing in this browser (run scripts\\run-sandbox.ps1 -PairOnly)'
   } else {
-    text = 'Kiosk not paired (open the booth with scripts\\run-dummy.ps1)'
+    text = 'Kiosk not paired (open the booth with scripts\\run-sandbox.ps1)'
   }
   return <p data-testid="pairing-status">{text}</p>
 }
