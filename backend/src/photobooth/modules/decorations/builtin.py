@@ -59,6 +59,19 @@ BUILTIN_STICKERS: tuple[BuiltinSticker, ...] = (
     BuiltinSticker("lightning", "Lightning"),
     BuiltinSticker("present", "Gift"),
     BuiltinSticker("lucky_clover", "Lucky clover"),
+    # Christmas
+    BuiltinSticker("santa_hat", "Santa hat"),
+    BuiltinSticker("santa_beard", "Santa beard"),
+    BuiltinSticker("reindeer_antlers", "Reindeer antlers"),
+    BuiltinSticker("xmas_tree", "Christmas tree"),
+    BuiltinSticker("snowflake", "Snowflake"),
+    BuiltinSticker("candy_cane", "Candy cane"),
+    BuiltinSticker("gingerbread", "Gingerbread"),
+    BuiltinSticker("snowman", "Snowman"),
+    BuiltinSticker("ornament", "Ornament"),
+    BuiltinSticker("jingle_bell", "Jingle bell"),
+    BuiltinSticker("holly", "Holly"),
+    BuiltinSticker("merry_christmas", "Merry Christmas"),
 )
 
 

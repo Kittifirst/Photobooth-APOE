@@ -1,9 +1,9 @@
 """Draw the packaged built-in sticker PNGs (offline, deterministic).
 
 Run from the repository root with the backend virtualenv:
-    backend\\.venv\\Scripts\\python.exe scripts\\assets\\make_builtin_stickers.py
+    backend\\.venv\\Scripts\\python.exe scripts\\assets\\make_builtin_stickers.py [key ...]
 
-Each sticker is drawn at twice the size and reduced for smooth edges, given a white die-cut
+The Christmas stickers are drawn in `christmas_stickers.py` beside this script. Each sticker is drawn at twice the size and reduced for smooth edges, given a white die-cut
 outline, trimmed to its own outline and saved as an sRGB PNG with transparency. The booth shows
 these exact files while the guest decorates, and the server pastes the same files into the
 finished photos.
@@ -14,10 +14,14 @@ from __future__ import annotations
 import math
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from photobooth.modules.decorations.builtin import BUILTIN_DIRECTORY, BUILTIN_STICKERS
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from christmas_stickers import CHRISTMAS_DRAWINGS  # noqa: E402  (beside this script)
 
 SS = 2  # supersampling factor
 SIDE = 512 * SS
@@ -443,6 +447,7 @@ DRAWINGS: dict[str, Drawing] = {
     "lightning": _lightning,
     "present": _present,
     "lucky_clover": _lucky_clover,
+    **CHRISTMAS_DRAWINGS,
 }
 
 
@@ -475,8 +480,12 @@ def draw_sticker(key: str) -> Image.Image:
 
 
 def main() -> int:
+    # Name stickers to draw only those (e.g. `... santa_hat holly`); none draws them all.
+    only = set(sys.argv[1:])
     BUILTIN_DIRECTORY.mkdir(parents=True, exist_ok=True)
     for sticker in BUILTIN_STICKERS:
+        if only and sticker.key not in only:
+            continue
         image = draw_sticker(sticker.key)
         image.save(BUILTIN_DIRECTORY / sticker.filename, format="PNG", optimize=True)
         print(f"{sticker.filename}: {image.width}x{image.height}")

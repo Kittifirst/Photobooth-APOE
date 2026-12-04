@@ -11,11 +11,21 @@ from PIL import Image
 from photobooth.modules.templates.imaging import SLOT_FILL
 
 
-def test_list_returns_three_templates_with_links(kiosk_client: TestClient) -> None:
+def test_list_returns_the_templates_with_links(kiosk_client: TestClient) -> None:
     response = kiosk_client.get("/api/templates")
     assert response.status_code == 200
     body = response.json()
-    assert [t["key"] for t in body] == ["print_3x4", "print_4x6", "strip_2x6", "strip_2x6_single"]
+    standard = ["print_3x4", "print_4x6", "strip_2x6", "strip_2x6_single"]
+    assert [t["key"] for t in body] == [
+        *standard,
+        "xmas_candy_cane",
+        "xmas_gingerbread",
+        "xmas_jolly_santa",
+        "xmas_ornaments",
+        "xmas_santa_peek",
+        "xmas_santa_wave",
+        "xmas_snowy_santa",
+    ]
     strip = body[2]
     assert strip["links"] == {
         "spec": "/api/templates/strip_2x6?version=1",

@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from photobooth.modules.frames.builtin import (
     BUILTIN_DIRECTORY,
     BUILTIN_TEMPLATE_VERSION,
+    CHRISTMAS_FAMILIES,
     COUPLE_FAMILIES,
     SINGLE_STRIP,
     builtin_frames,
@@ -436,7 +437,8 @@ def main(out: Path = BUILTIN_DIRECTORY) -> int:
     out.mkdir(parents=True, exist_ok=True)
     validator = PillowFrameValidator()
     for frame in builtin_frames():
-        if frame.template_key == SINGLE_STRIP or frame.family in COUPLE_FAMILIES:
+        sourced = COUPLE_FAMILIES + CHRISTMAS_FAMILIES
+        if frame.template_key == SINGLE_STRIP or frame.family in sourced:
             continue  # shared strip artwork or sourced artwork already packaged with the app
         template = templates[frame.template_key]
         if template.version != BUILTIN_TEMPLATE_VERSION:

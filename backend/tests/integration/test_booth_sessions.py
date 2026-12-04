@@ -723,6 +723,10 @@ def test_the_organizer_tests_a_saved_profile_without_activating_it(
     assert menu.status_code == 200, menu.text
     assert menu.json()["countdown_seconds"] == 9
     assert {frame["plan"]["template_key"] for frame in menu.json()["frames"]} == {"print_3x4"}
+    # Previews of the profile under test load although it is not the active event.
+    preview = kiosk_client.get(menu.json()["frames"][0]["preview_url"], headers=admin)
+    assert preview.status_code == 200, preview.text
+    assert preview.content.startswith(b"\xff\xd8")
 
     started = kiosk_client.post(
         TEST_SESSIONS,

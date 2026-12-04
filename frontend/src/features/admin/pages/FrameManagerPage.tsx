@@ -21,7 +21,7 @@ import {
 import { IconButton, PillButton, PillGroup } from '../components/ui/Controls'
 import { MessageDialog } from '../components/ui/MessageDialog'
 import { Modal } from '../components/ui/Modal'
-import { layoutLabel } from '../frameCatalog'
+import { isThemeLayout, layoutGroup, layoutLabel, THEME_GROUP, THEME_GROUP_LABEL } from '../frameCatalog'
 import styles from './FrameManagerPage.module.css'
 
 type FramesState = 'loading' | 'error' | 'ready'
@@ -554,7 +554,7 @@ export function FrameManagerPage() {
     .filter((f) => {
       if (filter === 'builtin' && !f.builtin) return false
       if (filter === 'uploaded' && f.builtin) return false
-      if (![FILTER_ALL, 'builtin', 'uploaded'].includes(filter) && f.template_key !== filter) return false
+      if (![FILTER_ALL, 'builtin', 'uploaded'].includes(filter) && layoutGroup(f.template_key) !== filter) return false
       return f.name.toLocaleLowerCase().includes(needle)
     })
     .sort((a, b) => order(a.template_key) - order(b.template_key) || Number(b.builtin) - Number(a.builtin))
@@ -590,7 +590,8 @@ export function FrameManagerPage() {
   const filters = templates
     ? [
         { value: FILTER_ALL, label: 'All' },
-        ...templates.map((t) => ({ value: t.key, label: layoutLabel(t) })),
+        ...templates.filter((t) => !isThemeLayout(t.key)).map((t) => ({ value: t.key, label: layoutLabel(t) })),
+        ...(templates.some((t) => isThemeLayout(t.key)) ? [{ value: THEME_GROUP, label: THEME_GROUP_LABEL }] : []),
         { value: 'builtin', label: 'Built-in' },
         { value: 'uploaded', label: 'Uploaded' },
       ]

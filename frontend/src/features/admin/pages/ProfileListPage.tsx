@@ -14,7 +14,7 @@ import {
 import { PillButton } from '../components/ui/Controls'
 import { MessageDialog } from '../components/ui/MessageDialog'
 import { RemoveEventDialog } from '../components/RemoveEventDialog'
-import { layoutLabel } from '../frameCatalog'
+import { groupedLayoutNames, layoutLabel } from '../frameCatalog'
 import styles from './ProfileListPage.module.css'
 
 function extractErrorMessages(err: unknown): string[] {
@@ -155,7 +155,7 @@ export function ProfileListPage() {
                   <div className={styles.profileTitle} data-testid="profile-sizes">
                     {profile.settings.enabled_layouts.length === 0
                       ? 'No photo sizes chosen'
-                      : `Photo sizes: ${profile.settings.enabled_layouts.map(sizeLabel).join(', ')}`}
+                      : `Photo sizes: ${groupedLayoutNames(profile.settings.enabled_layouts, sizeLabel).join(', ')}`}
                   </div>
                 </div>
 

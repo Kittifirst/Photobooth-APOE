@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from photobooth.container import Container
 from photobooth.modules.frames.builtin import (
+    CHRISTMAS_FAMILIES,
     COUPLE_FAMILIES,
     FAMILIES,
     LAYOUTS,
@@ -48,8 +49,9 @@ def test_each_frame_family_covers_every_layout() -> None:
         (family.id, key)
         for family in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES
         for key in (*LAYOUTS, SINGLE_STRIP)
-    }
-    assert set(TEMPLATES) == {*LAYOUTS, SINGLE_STRIP}
+    } | {(family.id, family.id) for family in CHRISTMAS_FAMILIES}
+    # Each Christmas design has its own photo layout, named after its family.
+    assert set(TEMPLATES) == {*LAYOUTS, SINGLE_STRIP} | {f.id for f in CHRISTMAS_FAMILIES}
     ids = [f.id for f in builtin_frames()]
     assert len(set(ids)) == len(ids)  # fixed, distinct ids
     assert builtin_frame_id("midnight", "strip_2x6") == builtin_frame_id("midnight", "strip_2x6")

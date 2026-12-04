@@ -259,6 +259,7 @@ export function DecoratePage() {
                         }}
                         onMove={(sticker) => dispatch({ type: 'move', sticker })}
                         onMoveEnd={() => dispatch({ type: 'commit' })}
+                        onRotate={(degrees) => dispatch({ type: 'rotate', degrees })}
                         onRemove={() => dispatch({ type: 'remove' })}
                       />
                     </li>

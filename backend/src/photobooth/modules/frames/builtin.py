@@ -46,8 +46,26 @@ COUPLE_FAMILIES: tuple[BuiltinFamily, ...] = (
     BuiltinFamily("you_and_me", "You & Me", "A gold rose engraving on burgundy paper."),
     BuiltinFamily("love_bloom", "Love Bloom", "A floral heart on lilac paper."),
 )
+# Christmas frames: each design has its own photo layout, so each family is offered in exactly one
+# template whose key is the family id (`templates_data/<family>.v1.json`). The PNGs and templates
+# are made from the source designs by `scripts/assets/make_christmas_frames.py`.
+CHRISTMAS_FAMILIES: tuple[BuiltinFamily, ...] = (
+    BuiltinFamily(
+        "xmas_santa_peek", "Christmas Santa Peek", "Santa peeks over the title; 2 photos."
+    ),
+    BuiltinFamily(
+        "xmas_santa_wave", "Christmas Santa Wave", "Santa waves by pine trees; 4 photos."
+    ),
+    BuiltinFamily("xmas_snowy_santa", "Christmas Snowy Santa", "A snowy red card; 2 photos."),
+    BuiltinFamily("xmas_ornaments", "Christmas Ornaments", "Ornaments, Santa, a tree; 3 photos."),
+    BuiltinFamily("xmas_gingerbread", "Christmas Gingerbread", "Gingerbread and Snap; 4 photos."),
+    BuiltinFamily("xmas_jolly_santa", "Christmas Jolly Santa", "Santa with a gift; 2 photos."),
+    BuiltinFamily("xmas_candy_cane", "Christmas Candy Cane", "Candy canes and holly; 4 photos."),
+)
 DEFAULT_FAMILY = "midnight"
-FAMILY_IDS = tuple(family.id for family in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES)
+FAMILY_IDS = tuple(
+    family.id for family in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES + CHRISTMAS_FAMILIES
+)
 
 
 @dataclass(frozen=True)
@@ -93,6 +111,10 @@ def couple_builtin_frames() -> tuple[BuiltinFrame, ...]:
     )
 
 
+def christmas_builtin_frames() -> tuple[BuiltinFrame, ...]:
+    return tuple(BuiltinFrame(family, family.id) for family in CHRISTMAS_FAMILIES)
+
+
 def builtin_frames() -> tuple[BuiltinFrame, ...]:
     midnight = next(family for family in FAMILIES if family.id == DEFAULT_FAMILY)
     return (
@@ -100,9 +122,14 @@ def builtin_frames() -> tuple[BuiltinFrame, ...]:
         BuiltinFrame(midnight, SINGLE_STRIP),
         *additional_builtin_frames(),
         *couple_builtin_frames(),
+        *christmas_builtin_frames(),
     )
 
 
 def builtin_frame_id(family_id: str, template_key: str) -> str:
-    family = next(f for f in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES if f.id == family_id)
+    family = next(
+        f
+        for f in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES + CHRISTMAS_FAMILIES
+        if f.id == family_id
+    )
     return BuiltinFrame(family, template_key).id

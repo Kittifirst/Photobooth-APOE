@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 
 import type { Frame, TemplateSummary } from '../../../shared/api/adminClient'
-import { framesForSizes, layoutLabel } from '../frameCatalog'
+import { framesForSizes, isThemeLayout, layoutLabel, THEME_GROUP, THEME_GROUP_LABEL } from '../frameCatalog'
 import controls from './ui/Controls.module.css'
 import styles from './PhotoSizesSelector.module.css'
 
@@ -31,8 +31,17 @@ export function PhotoSizesSelector({
   loadFailed,
   onRetry,
 }: PhotoSizesSelectorProps) {
-  const toggle = (key: string) => {
-    const chosen = value.includes(key) ? value.filter((k) => k !== key) : [...value, key]
+  // One pill per size; every theme layout (e.g. all Christmas designs) shares one pill.
+  const themeKeys = templates.filter((t) => isThemeLayout(t.key)).map((t) => t.key)
+  const options = [
+    ...templates
+      .filter((t) => !isThemeLayout(t.key))
+      .map((t) => ({ id: t.key, label: layoutLabel(t), keys: [t.key] })),
+    ...(themeKeys.length > 0 ? [{ id: THEME_GROUP, label: THEME_GROUP_LABEL, keys: themeKeys }] : []),
+  ]
+  const toggle = (keys: string[]) => {
+    const on = keys.every((k) => value.includes(k))
+    const chosen = on ? value.filter((k) => !keys.includes(k)) : [...value, ...keys]
     // Kept in the template order (the order participants see).
     onChange(templates.map((t) => t.key).filter((k) => chosen.includes(k)))
   }
@@ -49,18 +58,18 @@ export function PhotoSizesSelector({
         </Link>
       </div>
       <div className={styles.pills} role="group" aria-label="Photo sizes available">
-        {templates.map((template) => {
-          const on = value.includes(template.key)
-          const count = frames ? framesForSizes([template.key], frames, templates).length : null
-          const label = layoutLabel(template)
+        {options.map((option) => {
+          const on = option.keys.every((k) => value.includes(k))
+          const count = frames ? framesForSizes(option.keys, frames, templates).length : null
+          const label = option.label
           return (
             <button
-              key={template.key}
+              key={option.id}
               type="button"
               className={controls.pill}
               aria-pressed={on}
               disabled={disabled}
-              onClick={() => toggle(template.key)}
+              onClick={() => toggle(option.keys)}
               aria-label={count === null ? label : `${label}, ${count} ${count === 1 ? 'frame' : 'frames'}`}
               data-testid="photo-size"
             >

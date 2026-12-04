@@ -140,7 +140,8 @@ def test_surprise_me_needs_two_frames(kiosk_client: TestClient, container: Conta
     headers = login(kiosk_client, container)
     _activate(kiosk_client, headers, ["strip_2x6"], surprise=True)
     several = kiosk_client.get(MENU).json()
-    assert len(several["frames"]) == 12 and several["allow_surprise_me"] is True
+    every_strip = [frame for frame in builtin_frames() if frame.template_key == "strip_2x6"]
+    assert len(several["frames"]) == len(every_strip) and several["allow_surprise_me"] is True
 
 
 def test_the_menu_carries_the_plan_of_every_offered_frame(

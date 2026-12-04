@@ -75,7 +75,7 @@ def test_the_booth_is_offered_the_filters_and_stickers_the_server_applies(
     assert [sticker["key"] for sticker in body["stickers"]] == [
         sticker.key for sticker in BUILTIN_STICKERS
     ]
-    assert len(body["stickers"]) == 28
+    assert len(body["stickers"]) == 40
     assert body["max_stickers_per_photo"] == 12
 
     sticker = next(item for item in body["stickers"] if item["key"] == "instant_camera")

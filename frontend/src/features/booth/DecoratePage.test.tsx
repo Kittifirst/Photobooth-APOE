@@ -270,6 +270,7 @@ describe('DecoratePage (decorating the finished photos)', () => {
     expect(spot('Move sticker')).toBe('translate(204 813.6)')
     expect(spot('Remove sticker')).toBe('translate(396 813.6)')
     expect(spot('Resize sticker')).toBe('translate(396 986.4)')
+    expect(spot('Rotate sticker')).toBe('translate(204 986.4)')
 
     // The other strip is decorated on its own: its sticker, its handles.
     fireEvent.pointerDown(second)
@@ -277,6 +278,20 @@ describe('DecoratePage (decorating the finished photos)', () => {
     expect(within(second).getByTestId('sticker-handles')).toBeInTheDocument()
     expect(within(first).queryByTestId('sticker-handles')).toBeNull()
     expect(within(first).getAllByTestId('placed-sticker')).toHaveLength(1)
+  })
+
+  it('the Rotate handle turns the sticker from the keyboard, a step at a time', async () => {
+    const { fetcher } = server(visit())
+    renderDecorate(fetcher)
+    const { first } = await ready()
+    await userEvent.click(screen.getByRole('button', { name: 'Add Heart' }))
+    const rotate = within(first).getByRole('button', { name: 'Rotate sticker' })
+    fireEvent.keyDown(rotate, { key: 'ArrowRight' })
+    fireEvent.keyDown(rotate, { key: 'Enter' })
+    const heart = within(first).getByTestId('placed-sticker')
+    expect(heart).toHaveAttribute('transform', 'translate(300 900) rotate(30)')
+    fireEvent.keyDown(within(first).getByRole('button', { name: 'Rotate sticker' }), { key: 'ArrowLeft' })
+    expect(heart).toHaveAttribute('transform', 'translate(300 900) rotate(15)')
   })
 
   describe.each(['mouse', 'touch', 'pen'])('with a %s', (pointerType) => {
@@ -301,6 +316,25 @@ describe('DecoratePage (decorating the finished photos)', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
         expect(within(first).queryAllByTestId('placed-sticker')).toHaveLength(0)
         expect(booth.renders).toHaveLength(0)
+      })
+    })
+
+    it('dragging Rotate turns the sticker in place, as one undo step', async () => {
+      await withGeometry(async () => {
+        const { fetcher } = server(visit())
+        renderDecorate(fetcher)
+        const { first } = await ready()
+        await userEvent.click(screen.getByRole('button', { name: 'Add Heart' }))
+        const rotate = within(first).getByRole('button', { name: 'Rotate sticker' })
+        // From straight left of the centre (300, 900) to straight above it: a quarter turn.
+        fireEvent.pointerDown(rotate, { pointerId: 5, pointerType, clientX: 200, clientY: 900 })
+        fireEvent.pointerMove(first, { pointerId: 5, pointerType, clientX: 300, clientY: 800 })
+        fireEvent.pointerUp(first, { pointerId: 5, pointerType })
+        const heart = within(first).getByTestId('placed-sticker')
+        expect(heart).toHaveAttribute('transform', 'translate(300 900) rotate(90)')
+        expect(Number(heart.querySelector('image')?.getAttribute('width'))).toBeCloseTo(192)
+        await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+        expect(heart).toHaveAttribute('transform', 'translate(300 900) rotate(0)')
       })
     })
 

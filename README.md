@@ -47,6 +47,28 @@ START เปิด Photobooth โหมด **Main** รอให้ขึ้น 
 - **You & Me** ใช้กรอบกุหลาบของ j4p4n. [Rose Love Heart Frame](https://openclipart.org/detail/320311/rose-love-heart-frame)
 - **Love Bloom** ใช้กรอบช่อดอกไม้ของ Firkin. [Floral heart frame](https://openclipart.org/detail/297064/floral-heart-frame)
 
+### กรอบคริสต์มาส
+
+กรอบธีมคริสต์มาส 7 แบบติดมากับแอป แต่ละแบบมีขนาดและช่องรูปของตัวเอง แต่รวมอยู่ในปุ่มเดียวคือ **Christmas** ทั้งในหน้า **Photo sizes available**, ตัวกรองหน้า **Frames** และแท็บเลือกกรอบของผู้ร่วมงาน กด **Christmas** ครั้งเดียวได้ครบทั้ง 7 กรอบ แล้วบันทึกและกด **Activate** ใน **Quick theme** มีธีม **Christmas** (ครีม แดง เขียว) ให้ใช้คู่กัน
+
+| กรอบ | จำนวนรูป | ขนาด |
+|---|---|---|
+| Christmas Santa Peek | 2 | 2.5×6 |
+| Christmas Santa Wave | 4 | 3×7 |
+| Christmas Snowy Santa | 2 | 3.5×5 |
+| Christmas Ornaments | 3 | 4×7 |
+| Christmas Gingerbread | 4 | 3×7 |
+| Christmas Jolly Santa | 2 | 4×6 |
+| Christmas Candy Cane | 4 | 3×6 |
+
+ไฟล์ต้นแบบอยู่ใน `scripts/assets/christmas_sources/` สร้าง PNG โปร่งใสและ template ช่องรูปใหม่ได้ด้วย `python scripts/assets/make_christmas_frames.py` (ต้องมี Pillow, NumPy และ SciPy)
+
+**สติกเกอร์คริสต์มาส** 12 แบบอยู่ท้ายแถบสติกเกอร์ในขั้นตกแต่งรูป: หมวกซานตา, เคราซานตา, เขากวางเรนเดียร์, ต้นคริสต์มาส, เกล็ดหิมะ, ลูกอมไม้เท้า, ขนมปังขิง, ตุ๊กตาหิมะ, ลูกบอลประดับ, กระดิ่ง, ใบฮอลลี่ และป้าย Merry Christmas วาดใหม่ได้ด้วย `backend\.venv\Scripts\python.exe scripts\assets\make_builtin_stickers.py santa_hat holly ...` (แบบวาดอยู่ใน `scripts/assets/christmas_stickers.py`)
+
+### หมุนสติกเกอร์
+
+แตะสติกเกอร์ที่วางแล้ว จะมีปุ่มกลม 4 มุม: ย้าย (ซ้ายบน), ลบ (ขวาบน), ย่อ/ขยาย (ขวาล่าง) และ **หมุน** (ซ้ายล่าง ไอคอนลูกศรวน) ลากปุ่มหมุนวนรอบสติกเกอร์เพื่อหมุน หรือกด Enter/ลูกศรซ้ายขวาเพื่อหมุนทีละ 15° กด Undo ย้อนได้ครั้งละหนึ่งการหมุน หมุนสองนิ้วบนจอสัมผัสก็ยังใช้ได้เหมือนเดิม
+
 ## เชื่อม Google Drive
 
 ดูวิธีเชื่อมครั้งแรก ย้ายการเชื่อมเดิมไปเครื่องใหม่ และทดสอบ QR ได้ที่ [คู่มือ Google Drive](GOOGLE-DRIVE-SETUP.md)

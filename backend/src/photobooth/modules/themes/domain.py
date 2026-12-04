@@ -611,6 +611,15 @@ PRESET_LIST: tuple[Preset, ...] = (
         "#7C2D12",
         "celebration_gold",
     ),
+    _preset(
+        "christmas",
+        "Christmas",
+        "Snowy cream with Christmas red and pine green.",
+        "#FFF6EA",
+        "#C8102E",
+        "#1B5E20",
+        "xmas_santa_peek",
+    ),
 )
 PRESETS: dict[str, Preset] = {preset.id: preset for preset in PRESET_LIST}
 _PRESET_TOKENS: dict[str, dict[str, str]] = {p.id: derive_theme(p.seed) for p in PRESET_LIST}
