@@ -1217,7 +1217,7 @@ class Container:
         )
         self.registry.register(AdminAuthenticator, AdminAuthGate(self.auth_service))
         self.registry.register(
-            AdminCookieSettings, AdminCookieSettings(f"pb_admin_{settings.instance}")
+            AdminCookieSettings, AdminCookieSettings(settings.admin_cookie_name)
         )
         self.registry.register(
             DeviceCookieSettings,

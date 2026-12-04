@@ -101,7 +101,11 @@ class AppSettings(BaseSettings):
 
     @property
     def device_cookie_name(self) -> str:
-        return f"pb_device_{self.instance}"
+        return "pb_apoe_device_main" if self.instance == "main" else f"pb_device_{self.instance}"
+
+    @property
+    def admin_cookie_name(self) -> str:
+        return "pb_apoe_admin_main" if self.instance == "main" else f"pb_admin_{self.instance}"
 
     @property
     def allowed_origins(self) -> frozenset[str]:

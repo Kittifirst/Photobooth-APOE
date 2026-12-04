@@ -30,6 +30,7 @@ from photobooth.core.screen_gate import ScreenGateMiddleware
 from photobooth.core.sqlite_backup import SqliteBackupService
 from photobooth.core.web import ServiceRegistry
 from photobooth.main import KioskAppOptions, create_delivery_app, create_kiosk_app
+from photobooth.modules.screen.hub import parse_hub_url
 from photobooth.modules.auth.domain import PasswordPolicyError
 from photobooth.modules.delivery.drive import DRIVE_CONFIG_NAME
 from photobooth.modules.delivery.drive_oauth import connect_drive
@@ -83,11 +84,13 @@ def cmd_serve(args: argparse.Namespace) -> int:
                 # restore) is deleted before the booth opens.
                 prepare_retention(container)
             kiosk_spec, delivery_spec = listener_specs(settings)
+            hub_base = parse_hub_url(settings.hub_url) if settings.instance == "main" else None
             kiosk_app = create_kiosk_app(
                 container.registry,
                 KioskAppOptions(
                     max_request_bytes=settings.max_request_bytes,
                     frontend_dist=settings.frontend_dist,
+                    hub_admin_entry=f"{hub_base}/app/photobooth-apoe/?enter=admin" if hub_base else None,
                 ),
             )
             servers = [
