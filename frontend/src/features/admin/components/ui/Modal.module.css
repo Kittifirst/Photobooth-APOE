@@ -60,7 +60,7 @@
 }
 
 .dialog[data-tone='warning'] .icon {
-  color: var(--pb-color-dummy);
+  color: var(--pb-color-sandbox);
 }
 
 .dialog[data-tone='error'] .icon {

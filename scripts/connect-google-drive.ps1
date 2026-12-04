@@ -7,7 +7,7 @@ $config = Join-Path $script:InstanceRoot 'config'
 $envFile = Join-Path $config 'photobooth.env'
 $clientFile = Join-Path $config 'google-drive-client.json'
 if (-not (Test-Path -LiteralPath $clientFile -PathType Leaf)) {
-    $clientFile = Join-Path $script:AppRoot '.local\Dummy\config\google-drive-client.json'
+    $clientFile = Join-Path $script:AppRoot '.local\Sandbox\config\google-drive-client.json'
 }
 if (-not (Test-Path -LiteralPath $clientFile -PathType Leaf)) {
     throw "Put the Desktop app OAuth JSON at $config\google-drive-client.json first."

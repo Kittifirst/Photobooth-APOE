@@ -25,22 +25,22 @@ Node packages, so it needs internet access once; it takes about 5 to 10 minutes.
 ### Install
 
 Copy and paste into PowerShell. `C:\Photobooth` can be any folder without special characters; the
-`Dummy\app` and `Dummy\tools\node24` names inside it are required by the scripts.
+`Sandbox\app` and `Sandbox\tools\node24` names inside it are required by the scripts.
 
 ```powershell
 $root = 'C:\Photobooth'
-New-Item -ItemType Directory -Force "$root\Dummy\tools" | Out-Null
-git clone https://github.com/ChocolateOwO/Photobooth.git "$root\Dummy\app"
+New-Item -ItemType Directory -Force "$root\Sandbox\tools" | Out-Null
+git clone https://github.com/ChocolateOwO/Photobooth.git "$root\Sandbox\app"
 
 # Node.js 24 (portable copy used only by the Photobooth scripts)
 $node = 'v24.21.0'
 Invoke-WebRequest "https://nodejs.org/dist/$node/node-$node-win-x64.zip" -OutFile "$env:TEMP\node-$node.zip"
-Expand-Archive "$env:TEMP\node-$node.zip" "$root\Dummy\tools" -Force
-Rename-Item "$root\Dummy\tools\node-$node-win-x64" node24
+Expand-Archive "$env:TEMP\node-$node.zip" "$root\Sandbox\tools" -Force
+Rename-Item "$root\Sandbox\tools\node-$node-win-x64" node24
 
 # Install the published release into C:\Photobooth\Main
-Set-Location "$root\Dummy\app"
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-main.ps1 -Release dummy-patch-008-sticker-corner-handles
+Set-Location "$root\Sandbox\app"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-main.ps1 -Release sandbox-patch-008-sticker-corner-handles
 ```
 
 The installer checks the release tag (approved commit, approval and test records), builds the booth
@@ -139,15 +139,15 @@ C:\Photobooth\Main\app\backend\.venv\Scripts\python.exe -m photobooth backup --e
 
 No data, password or photo is part of this repository.
 
-## For developers (the Dummy instance)
+## For developers (the Sandbox instance)
 
-The `dummy` branch is the development source. A development instance ("Dummy", with a DUMMY badge,
-Vite on port 5191 and its own data) runs from `<folder>\Dummy\app`; Main is a separate clone made by
+The `sandbox` branch is the development source. A development instance ("Sandbox", with a SANDBOX badge,
+Vite on port 5191 and its own data) runs from `<folder>\Sandbox\app`; Main is a separate clone made by
 `scripts\install-main.ps1` from an approved milestone tag (see `Project_Docs\PROJECT_RULES.md`).
 ### Layout
 
 ```
-Dummy\
+Sandbox\
   app\        this repo (backend, frontend, e2e, scripts)
   data\       runtime only: db, storage, backups, logs, verify records (never in git)
   config\     photobooth.env + runtime\pairing.code (never in git)
@@ -162,28 +162,28 @@ Dummy\
   `verify.ps1` fails on any drift (`scripts\guards\python_lock.py check`). After an intentional
   dependency change, install it and regenerate with `python_lock.py write`.
 - Frontend/e2e: `npm ci` (package-lock.json) with Node 24.
-- Node 24 LTS only (`.nvmrc`, `engines`, `engine-strict`). Scripts put `Dummy\tools\node24` first on PATH.
+- Node 24 LTS only (`.nvmrc`, `engines`, `engine-strict`). Scripts put `Sandbox\tools\node24` first on PATH.
 - `git config --local core.hooksPath .githooks` enables the staged-content guard.
 
-### Commands (PowerShell, from `Dummy\app`)
+### Commands (PowerShell, from `Sandbox\app`)
 
 | Purpose | Command |
 |---|---|
-| Start Dummy + pair browser | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-dummy.ps1` |
-| Re-pair browser | `... -File scripts\run-dummy.ps1 -PairOnly` |
-| Stop Dummy | `... -File scripts\stop-dummy.ps1` |
+| Start Sandbox + pair browser | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-sandbox.ps1` |
+| Re-pair browser | `... -File scripts\run-sandbox.ps1 -PairOnly` |
+| Stop Sandbox | `... -File scripts\stop-sandbox.ps1` |
 | Full gate | `... -File scripts\verify.ps1` |
 | E2E only | `... -File scripts\e2e.ps1` |
 | Secret guard | `... -File scripts\check-staged.ps1 -Tracked` |
-| Set admin password (booth stopped) | `backend\.venv\Scripts\python.exe -m photobooth admin-set-password --env-file ..\config\photobooth.env --expect-root <Dummy root> --expect-profile dev` |
+| Set admin password (booth stopped) | `backend\.venv\Scripts\python.exe -m photobooth admin-set-password --env-file ..\config\photobooth.env --expect-root <Sandbox root> --expect-profile dev` |
 | Patch dry run | `... -File scripts\make-patch.ps1 -Number 001 -Slug project-foundation -Commit <sha> -DryRun` |
 
 ### Ports
 
 | Instance | Kiosk API (127.0.0.1) | Delivery (LAN) | UI |
 |---|---|---|---|
-| Dummy dev | 8111 | 8113 | Vite 5191 |
-| Dummy e2e (temp instance) | 8112 | 8114 (127.0.0.1) | preview 5192 |
+| Sandbox dev | 8111 | 8113 | Vite 5191 |
+| Sandbox e2e (temp instance) | 8112 | 8114 (127.0.0.1) | preview 5192 |
 | Main | 8121 | 8123 | served by kiosk |
 
 ### Photo templates (Phase 2)
@@ -227,7 +227,7 @@ Frames are not uploaded here: organizers make finished transparent PNG frames ou
 
 ### Admin UI (Phase 4)
 
-Open `/admin` on the paired kiosk browser (Dummy dev: `http://127.0.0.1:5191/admin`). Create the admin
+Open `/admin` on the paired kiosk browser (Sandbox dev: `http://127.0.0.1:5191/admin`). Create the admin
 account first with `admin-set-password` while the booth is stopped.
 
 - Sign in / sign out; an expired session returns to the sign-in form without showing data.
@@ -239,7 +239,7 @@ account first with `admin-set-password` while the booth is stopped.
   in `frontend/src/features/admin/api/`.
 
 UI pages in `frontend/src/features/admin/{pages,components}` were produced by Antigravity running as the
-restricted Windows account `pb-ui-agent` (write access only to `Dummy\ui-work\frontend\src` and `public`),
+restricted Windows account `pb-ui-agent` (write access only to `Sandbox\ui-work\frontend\src` and `public`),
 then reviewed and integrated by Claude. See `Project_Docs\DECISIONS.md` (P4 rows).
 
 ### Security groundwork
@@ -256,6 +256,6 @@ then reviewed and integrated by Claude. See `Project_Docs\DECISIONS.md` (P4 rows
 - Booth/admin mutations require the device cookie **and** an exact allowed `Origin` (this instance's kiosk
   and UI ports) **and** the `X-Photobooth-Device-Key` issued at pairing (delivered only in the redirect
   fragment, kept in the UI origin's storage, never returned by any endpoint).
-- Playwright browsers are installed only into `Dummy\data\playwright-browsers`
+- Playwright browsers are installed only into `Sandbox\data\playwright-browsers`
   (`PLAYWRIGHT_BROWSERS_PATH`); the shared user browser cache is never used or modified.
 - Logs redact delivery tokens, pairing codes, device cookies and secret assignments.

@@ -132,7 +132,7 @@ def test_oversized_upload_is_refused_with_413(
 def test_assets_require_admin(kiosk_client: TestClient, container: Container) -> None:
     headers = login(kiosk_client, container)
     _, logo = _upload(kiosk_client, headers, "logo", png())
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
     assert kiosk_client.get(f"/api/admin/assets/{logo['id']}").status_code == 401
     assert kiosk_client.get(f"/api/admin/assets/{logo['id']}/content").status_code == 401
     assert _upload(kiosk_client, headers, "logo", png((32, 32)))[0] == 401
@@ -164,7 +164,7 @@ def test_unauthenticated_upload_is_rejected_before_multipart_parsing(
     )
     assert no_device.status_code == 401
     headers = login(kiosk_client, container)
-    kiosk_client.cookies.delete("pb_admin_dummy", path="/api/admin")
+    kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
     no_admin = _upload(kiosk_client, headers, "logo", big)
     assert no_admin[0] == 401
     assert parsed == []

@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 
 from photobooth.core.errors import ConfigurationError
 
-Instance = Literal["dummy", "main"]
+Instance = Literal["sandbox", "main"]
 Profile = Literal["dev", "e2e", "test", "prod"]
 
 KIOSK_ALLOWED_HOSTS: tuple[str, ...] = ("localhost", "127.0.0.1")

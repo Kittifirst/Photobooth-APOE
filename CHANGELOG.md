@@ -2,6 +2,8 @@
 
 ## 2026-12-05 · Codex
 
+- Production builds use the Main pairing identity by default. Admin recovers a stale pairing through MICE Hub. Renamed the isolated development instance to Sandbox.
+
 - Keep saving a photo through a preview interruption and retry short camera interruptions at capture.
 
 - Moved the camera, photo resolution and TV connection controls into a dedicated Admin page.

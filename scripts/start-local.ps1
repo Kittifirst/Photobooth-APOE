@@ -1,12 +1,12 @@
-# Start the Dummy instance: backend (kiosk 127.0.0.1:8111 + delivery 0.0.0.0:8113) and Vite dev UI
+# Start the Sandbox instance: backend (kiosk 127.0.0.1:8111 + delivery 0.0.0.0:8113) and Vite dev UI
 # (127.0.0.1:5191), then pair this browser as the kiosk. Never touches Main.
 #   -NoBrowser   start only; print how to pair
-#   -PairOnly    rotate the pairing code and open the pairing URL for an already-running Dummy
+#   -PairOnly    rotate the pairing code and open the pairing URL for an already-running Sandbox
 [CmdletBinding()]
 param([switch] $NoBrowser, [switch] $PairOnly)
 
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
-$script:InstanceRoot = Join-Path $script:AppRoot '.local\Dummy'
+$script:InstanceRoot = Join-Path $script:AppRoot '.local\Sandbox'
 $script:ProjectRoot = Split-Path -Parent $script:InstanceRoot
 New-Item -ItemType Directory -Force -Path $script:InstanceRoot | Out-Null
 $Host.UI.RawUI.WindowTitle = 'APOE PHOTOBOOTH'
@@ -50,7 +50,7 @@ function Open-Pairing {
             Start-Sleep -Milliseconds 1100
         }
     }
-    if (-not $rotated) { throw 'Could not rotate pairing code (is Dummy running?)' }
+    if (-not $rotated) { throw 'Could not rotate pairing code (is Sandbox running?)' }
     $code = [System.IO.File]::ReadAllText($pairingFile).Trim()
     $url = "$studioUrl/kiosk/pair?code=$([uri]::EscapeDataString($code))"
     Start-Process $url
@@ -87,12 +87,12 @@ if (Test-Path $pidFile) {
 
 }
 foreach ($port in $kioskPort, $deliveryPort, $uiPort) {
-    if (-not (Test-PortFree -Port $port)) { throw "Port $port is busy; Dummy not started" }
+    if (-not (Test-PortFree -Port $port)) { throw "Port $port is busy; Sandbox not started" }
 }
 
 $intent = @('--expect-root', $script:InstanceRoot, '--expect-profile', 'dev')
 if (-not (Test-Path $envFile)) {
-    Invoke-Native $python @('-m', 'photobooth', 'init-env', '--instance', 'dummy', '--profile', 'dev',
+    Invoke-Native $python @('-m', 'photobooth', 'init-env', '--instance', 'sandbox', '--profile', 'dev',
         '--instance-root', $script:InstanceRoot, '--output', $envFile)
 }
 Invoke-Native $python (@('-m', 'photobooth', 'db-upgrade', '--env-file', $envFile) + $intent)
@@ -101,7 +101,7 @@ Invoke-Native $python (@('-m', 'photobooth', 'admin-set-password', '--env-file',
     '--use-or-create-password-file', $adminPasswordFile) + $intent)
 $commit = 'local-workspace'
 $env:PHOTOBOOTH_GIT_COMMIT = $commit
-$env:PHOTOBOOTH_INSTANCE = 'dummy'
+$env:PHOTOBOOTH_INSTANCE = 'sandbox'
 $env:PHOTOBOOTH_KIOSK_PORT = "$kioskPort"
 
 $frontend = Join-Path $script:AppRoot 'frontend'

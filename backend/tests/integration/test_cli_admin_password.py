@@ -34,7 +34,7 @@ def test_sets_and_changes_password_from_stdin(
     args = ["admin-set-password", "--env-file", str(env), "--password-stdin"]
     assert main([*args, "--expect-root", str(thai_root), "--expect-profile", "test"]) == 0
     out = capsys.readouterr()
-    assert json.loads(out.out) == {"username": "admin", "instance": "dummy"}
+    assert json.loads(out.out) == {"username": "admin", "instance": "sandbox"}
     assert PASSWORD not in out.out + out.err
     first = _hash(thai_root)
     assert first.startswith("$argon2id$")

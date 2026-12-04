@@ -17,7 +17,7 @@ describe('AdminGate', () => {
   it('asks to pair the kiosk when this browser has no device key', async () => {
     const { server } = renderAdmin('/admin', { paired: false })
     expect(await screen.findByRole('heading', { name: 'Kiosk not paired' })).toBeInTheDocument()
-    expect(screen.getByText(/run scripts\\run-dummy\.ps1 -PairOnly/)).toBeInTheDocument()
+    expect(screen.getByText(/Open this app from the booth computer/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
     expect(server.requests.filter((r) => r.path.startsWith('/api/admin'))).toEqual([])
   })

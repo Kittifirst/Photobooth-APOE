@@ -62,7 +62,7 @@ def _identity(proc: subprocess.Popen[bytes]) -> dict[str, object]:
 def pid_file() -> Iterator[Path]:
     folder = Path(tempfile.mkdtemp(prefix="pb-stop-test-"))
     try:
-        yield folder / "dummy-processes.json"
+        yield folder / "sandbox-processes.json"
     finally:
         for item in folder.glob("*"):
             item.unlink()
@@ -71,7 +71,7 @@ def pid_file() -> Iterator[Path]:
 
 def _write(pid_file: Path, entries: list[dict[str, object]]) -> None:
     record = {
-        "instance": "dummy",
+        "instance": "sandbox",
         "started_at": datetime.now(UTC).isoformat(),
         "processes": entries,
     }

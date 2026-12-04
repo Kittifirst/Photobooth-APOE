@@ -97,7 +97,7 @@
 }
 
 .exit:focus-visible {
-  outline: 4px solid var(--ev-focus-ring, var(--pb-color-dummy));
+  outline: 4px solid var(--ev-focus-ring, var(--pb-color-sandbox));
   outline-offset: 3px;
 }
 

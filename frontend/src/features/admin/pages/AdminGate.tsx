@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 
 import { AdminApiError } from '../../../shared/api/adminClient'
 import { buildInstance } from '../../../shared/config/instance'
@@ -8,6 +8,8 @@ import { useAdminAuth } from '../api/AdminAuthProvider'
 import { AdminLayout } from '../components/AdminLayout'
 import styles from './AdminGate.module.css'
 
+const PAIR_RETRY_KEY = 'photobooth.adminPairRecovery'
+
 export function AdminGate({ children }: { children: ReactNode }) {
   const { status, username, login, logout, recheck } = useAdminAuth()
 
@@ -15,6 +17,26 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const [passwordInput, setPasswordInput] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [recovering, setRecovering] = useState(false)
+
+  useEffect(() => {
+    if (status !== 'not-paired') {
+      if (status === 'signed-out' || status === 'signed-in') {
+        sessionStorage.removeItem(PAIR_RETRY_KEY)
+      }
+      return
+    }
+    if (buildInstance !== 'main') return
+    if (Date.now() - Number(sessionStorage.getItem(PAIR_RETRY_KEY)) < 20_000) return
+    sessionStorage.setItem(PAIR_RETRY_KEY, String(Date.now()))
+    setRecovering(true)
+    void fetch('/kiosk/recover-admin', { method: 'POST', credentials: 'same-origin' })
+      .then((response) => {
+        if (response.status === 204) window.location.replace('/admin')
+        else setRecovering(false)
+      })
+      .catch(() => setRecovering(false))
+  }, [status])
 
   const handleSignIn = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -58,13 +80,13 @@ export function AdminGate({ children }: { children: ReactNode }) {
     return (
       <div className={styles.centeredContainer}>
         <div className={styles.card}>
-          <h1 className={styles.heading}>Kiosk not paired</h1>
+          <h1 className={styles.heading}>{recovering ? 'กำลังเชื่อมต่อใหม่…' : 'Kiosk not paired'}</h1>
           <p className={styles.text}>
             {buildInstance === 'main'
               ? 'เปิด START-WEB-APP.cmd จากโฟลเดอร์ Photobooth แล้วเข้าหน้าจัดการจากแท็บที่เปิดขึ้น'
-              : 'Pair this browser from the booth computer: run scripts\\run-dummy.ps1 -PairOnly, then reload.'}
+              : 'Open this app from the booth computer, then check the connection again.'}
           </p>
-          <BigButton type="button" onClick={recheck}>
+          <BigButton type="button" disabled={recovering} onClick={recheck}>
             Check again
           </BigButton>
         </div>

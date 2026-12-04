@@ -87,7 +87,7 @@ def test_populated_credentials_rejected(repo: Path, rel: str, content: str, rule
 
 
 def test_env_example_with_empty_values_passes(repo: Path) -> None:
-    _stage(repo, ".env.example", "PHOTOBOOTH_INSTANCE=dummy\nPHOTOBOOTH_ADMIN_PASSWORD=\n")
+    _stage(repo, ".env.example", "PHOTOBOOTH_INSTANCE=sandbox\nPHOTOBOOTH_ADMIN_PASSWORD=\n")
     result = _run(repo)
     assert result.returncode == 0, result.stderr
 

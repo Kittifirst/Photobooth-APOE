@@ -42,7 +42,7 @@
 
 .uploading {
   font-weight: 600;
-  color: var(--pb-color-dummy);
+  color: var(--pb-color-sandbox);
   margin: 4px 0;
 }
 

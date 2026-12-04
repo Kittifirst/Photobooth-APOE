@@ -76,7 +76,7 @@ def test_each_revision_steps_up_and_down_with_seeded_data(thai_root: Path) -> No
         migrator.downgrade("-1")
         migrator.upgrade(revision)
     with sqlite3.connect(db) as conn:
-        conn.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('instance', 'dummy')")
+        conn.execute("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('instance', 'sandbox')")
         conn.commit()
         count = conn.execute("SELECT COUNT(*) FROM app_meta").fetchone()[0]
     assert count >= 1

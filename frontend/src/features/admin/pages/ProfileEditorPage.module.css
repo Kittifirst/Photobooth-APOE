@@ -405,10 +405,10 @@
 }
 
 .inlineLink:hover {
-  text-decoration-color: var(--pb-color-dummy);
+  text-decoration-color: var(--pb-color-sandbox);
 }
 
 .inlineLink:focus-visible {
-  outline: 3px solid var(--pb-color-dummy);
+  outline: 3px solid var(--pb-color-sandbox);
   outline-offset: 2px;
 }

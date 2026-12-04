@@ -4,7 +4,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$instance = Join-Path $repo '.local\Dummy'
+$instance = Join-Path $repo '.local\Sandbox'
 $tools = Join-Path $instance 'tools'
 $nodeDir = Join-Path $tools 'node24'
 $uvDir = Join-Path $tools 'uv'

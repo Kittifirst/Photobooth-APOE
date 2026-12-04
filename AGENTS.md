@@ -18,5 +18,5 @@
 ## ตรวจการแก้ไข
 
 - Backend ใช้ `backend/.venv/Scripts/python.exe -m pytest backend/tests` และ migration อยู่ที่ `backend/alembic/versions/`
-- Frontend ใช้ `npm run build` และ `npm test` ใน `frontend/` ถ้า Node ยังไม่อยู่ใน PATH หลังตั้งค่า ให้ใช้ Node ใน `.local/Dummy/tools/node24/`
+- Frontend ใช้ `npm run build` และ `npm test` ใน `frontend/` ถ้า Node ยังไม่อยู่ใน PATH หลังตั้งค่า ให้ใช้ Node ใน `.local/Sandbox/tools/node24/`
 - กรอบและสติกเกอร์ที่ติดมากับแอปอยู่ที่ `backend/src/photobooth/frames_data/builtin/` และ `backend/src/photobooth/stickers_data/builtin/` กรอบใหม่ต้องโปร่งใสตรงช่องรูปตาม template และมี migration ลงทะเบียนโดยรักษากรอบเดิม

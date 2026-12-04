@@ -11,7 +11,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,7 +21,14 @@ from starlette.responses import Response as StarletteResponse
 from photobooth import __version__
 from photobooth.core.config import KIOSK_ALLOWED_HOSTS
 from photobooth.core.host_guard import BodySizeLimitMiddleware, HostAllowlistMiddleware
-from photobooth.core.web import REGISTRY_STATE_KEY, ServiceRegistry, is_device_paired
+from photobooth.core.web import (
+    REGISTRY_STATE_KEY,
+    DeviceCookieSettings,
+    ServiceRegistry,
+    is_device_paired,
+    is_screen_request,
+    provide,
+)
 from photobooth.modules.activity.api import AdminAudit, registry_service
 from photobooth.modules.activity.api import router as activity_router
 from photobooth.modules.assets.api import router as assets_router
@@ -107,6 +114,23 @@ def _mount_spa(app: FastAPI, dist: Path, hub_admin_entry: str | None = None) -> 
         app.mount("/assets", StaticFiles(directory=assets), name="assets")
     index = dist / "index.html"
     dist_real = dist.resolve()
+
+    if hub_admin_entry:
+
+        @app.post("/kiosk/recover-admin", include_in_schema=False)
+        def recover_admin(
+            request: Request,
+            cookies: DeviceCookieSettings = Depends(provide(DeviceCookieSettings)),
+        ) -> Response:
+            # This only clears a stale cookie. Hub still authorizes and issues the new pairing.
+            if (
+                is_screen_request(request)
+                or request.headers.get("origin") not in cookies.allowed_origins
+            ):
+                raise HTTPException(status.HTTP_403_FORBIDDEN)
+            response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+            response.delete_cookie(cookies.cookie_name, httponly=True, samesite="strict")
+            return response
 
     @app.get("/{path:path}", include_in_schema=False, response_model=None)
     def spa(path: str, request: Request) -> FileResponse | RedirectResponse:

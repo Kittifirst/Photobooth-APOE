@@ -4,7 +4,7 @@ param([switch] $NoBrowser)
 
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 $script:InstanceRoot = Join-Path $script:AppRoot '.local\Main'
-$nodeDir = Join-Path $script:AppRoot '.local\Dummy\tools\node24'
+$nodeDir = Join-Path $script:AppRoot '.local\Sandbox\tools\node24'
 $config = Join-Path $script:InstanceRoot 'config'
 $logs = Join-Path $script:InstanceRoot 'data\logs'
 $recordPath = Join-Path $script:InstanceRoot 'data\run\main-processes.json'
@@ -95,7 +95,7 @@ if ($revisionStatus -in 3, 4) {
 } elseif ($revisionStatus -ne 0) {
     throw 'Could not verify the Main database.'
 }
-$previousPassword = Join-Path $script:AppRoot '.local\Dummy\config\admin-password.txt'
+$previousPassword = Join-Path $script:AppRoot '.local\Sandbox\config\admin-password.txt'
 if (-not (Test-Path $password) -and (Test-Path $previousPassword)) {
     $previousValue = [IO.File]::ReadAllText($previousPassword).TrimEnd([char[]]"`r`n")
     if ($previousValue.Length -ge 4 -and $previousValue.Length -le 256 -and
