@@ -1499,7 +1499,7 @@ export interface components {
         /** CameraChoice */
         CameraChoice: {
             /** Capture Width */
-            capture_width?: (1920 | 2560 | 3840) | null;
+            capture_width?: (1920 | 2048 | 2560 | 3840) | null;
             /** Index */
             index?: number | null;
         };

@@ -21,7 +21,7 @@ from photobooth.modules.screen.domain import (
 )
 
 Clock = Callable[[], float]
-CAPTURE_WIDTHS = (1920, 2560, 3840)
+CAPTURE_WIDTHS = (1920, 2048, 2560, 3840)
 DEFAULT_CAPTURE_WIDTH = CAPTURE_WIDTHS[-1]
 
 

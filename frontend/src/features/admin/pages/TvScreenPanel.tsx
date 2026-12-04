@@ -134,6 +134,7 @@ export function TvScreenPanel() {
               }}
             >
               <option value={1920}>1080p (Full HD)</option>
+              <option value={2048}>2K (2048 px)</option>
               <option value={2560}>1440p (QHD)</option>
               <option value={3840}>2160p (4K)</option>
             </select>

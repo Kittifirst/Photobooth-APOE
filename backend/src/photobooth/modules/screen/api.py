@@ -152,7 +152,7 @@ class ScreenResponse(BaseModel):
 
 class CameraChoice(BaseModel):
     index: int | None = Field(default=None, ge=0, le=899)
-    capture_width: Literal[1920, 2560, 3840] | None = None
+    capture_width: Literal[1920, 2048, 2560, 3840] | None = None
 
 
 @booth_camera_router.get("/source", response_model=CameraSourceResponse)

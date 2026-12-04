@@ -369,7 +369,7 @@ export class HubAwareBrowserCamera extends BrowserCamera {
     const source = await this.source()
     if (source.hub === true) return new PcCamera(this.fetchSource).open()
     const width = source.capture_width
-    return super.open(deviceId, width === 1920 || width === 2560 ? width : CAMERA_IDEAL_WIDTH)
+    return super.open(deviceId, width === 1920 || width === 2048 || width === 2560 ? width : CAMERA_IDEAL_WIDTH)
   }
 }
 

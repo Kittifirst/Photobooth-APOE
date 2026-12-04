@@ -195,13 +195,13 @@ def test_the_paired_tv_gets_pictures_of_the_chosen_camera(
     assert tv_client.get("/api/booth/camera/frame.jpg?preview=true").status_code == 200
     assert cameras.asked[-1] == (1, 960)
     reduced = kiosk_client.put(
-        "/api/admin/screen/camera", json={"capture_width": 1920}, headers=headers
+        "/api/admin/screen/camera", json={"capture_width": 2048}, headers=headers
     )
     assert reduced.status_code == 200
     assert reduced.json()["camera_index"] == 1
-    assert reduced.json()["capture_width"] == 1920
+    assert reduced.json()["capture_width"] == 2048
     assert tv_client.get("/api/booth/camera/frame.jpg").status_code == 200
-    assert cameras.asked[-1] == (1, 1920)
+    assert cameras.asked[-1] == (1, 2048)
 
 
 def test_a_missing_camera_answers_503(

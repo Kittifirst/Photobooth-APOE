@@ -3,7 +3,7 @@
 ## 2026-12-05 · Codex
 
 - The Guest start page extends the event background behind its reserved back-button row.
-- Admin can choose 1080p, 1440p or 4K capture output for Photobooth APOE.
+- Admin can choose 1080p, 2K (2048 px), 1440p or 4K capture output for Photobooth APOE.
 
 ## 2026-12-04 · Codex
 
