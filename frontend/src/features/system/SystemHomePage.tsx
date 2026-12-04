@@ -16,7 +16,7 @@ function Version() {
   const v = version.data
   return (
     <p data-testid="version" className={styles.version}>
-      Version {v.app_version} · API {v.api_version} · {v.instance} · database {v.schema_revision ?? 'unknown'} · code {v.git_commit?.slice(0, 12) ?? 'unknown'}
+      Version {v.app_version} · API {v.api_version} · database {v.schema_revision ?? 'unknown'} · code {v.git_commit?.slice(0, 12) ?? 'unknown'}
     </p>
   )
 }
@@ -53,7 +53,7 @@ export function SystemHomePage({ instance }: { instance: InstanceName }) {
         </ol>
         {instance === 'dummy' && (
           <section className={styles.status} aria-label="สถานะเครื่อง">
-            <div><h2>สถานะเครื่องทดสอบ</h2><PairingStatus /><Version /></div>
+            <div><h2>สถานะเครื่อง</h2><PairingStatus /><Version /></div>
             <HealthStatus expectedInstance={instance} />
           </section>
         )}
