@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 from html import escape
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -136,6 +136,7 @@ def booth_frame(cameras: Cameras, preview: Annotated[bool, Query()] = False) -> 
 
 class CameraSourceResponse(BaseModel):
     hub: bool
+    capture_width: int
 
 
 class PcCameraResponse(BaseModel):
@@ -146,16 +147,18 @@ class PcCameraResponse(BaseModel):
 class ScreenResponse(BaseModel):
     tv_url: str | None
     camera_index: int | None
+    capture_width: int
 
 
 class CameraChoice(BaseModel):
     index: int | None = Field(default=None, ge=0, le=899)
+    capture_width: Literal[1920, 2560, 3840] | None = None
 
 
 @booth_camera_router.get("/source", response_model=CameraSourceResponse)
 def booth_source(cameras: Cameras, response: Response) -> CameraSourceResponse:
     response.headers["Cache-Control"] = "no-store"
-    return CameraSourceResponse(hub=cameras.chosen_is_hub())
+    return CameraSourceResponse(hub=cameras.chosen_is_hub(), capture_width=cameras.capture_width())
 
 
 class TvCodeResponse(BaseModel):
@@ -167,7 +170,7 @@ class TvCodeResponse(BaseModel):
 @admin_router.get("", response_model=ScreenResponse)
 def screen(cameras: Cameras, address: Address, response: Response) -> ScreenResponse:
     response.headers["Cache-Control"] = "no-store"
-    return ScreenResponse(tv_url=address.url, camera_index=cameras.chosen())
+    return _screen_details(cameras, address)
 
 
 @admin_router.get("/cameras", response_model=list[PcCameraResponse])
@@ -178,8 +181,17 @@ def list_cameras(cameras: Cameras, response: Response) -> list[PcCameraResponse]
 
 @admin_router.put("/camera", response_model=ScreenResponse)
 def choose_camera(body: CameraChoice, cameras: Cameras, address: Address) -> ScreenResponse:
-    cameras.choose(body.index)
-    return ScreenResponse(tv_url=address.url, camera_index=cameras.chosen())
+    if "index" in body.model_fields_set:
+        cameras.choose(body.index)
+    if body.capture_width is not None:
+        cameras.set_capture_width(body.capture_width)
+    return _screen_details(cameras, address)
+
+
+def _screen_details(cameras: PcCameraService, address: TvAddress) -> ScreenResponse:
+    return ScreenResponse(
+        tv_url=address.url, camera_index=cameras.chosen(), capture_width=cameras.capture_width()
+    )
 
 
 @admin_router.get("/cameras/{index}.jpg", response_class=Response)

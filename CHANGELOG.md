@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 · Codex
+
+- The Guest start page extends the event background behind its reserved back-button row.
+- Admin can choose 1080p, 1440p or 4K capture output for Photobooth APOE.
+
 ## 2026-12-04 · Codex
 
 - Added 13 Christmas frames, including six Anniversary layouts. The seven original Christmas frames are hidden from the participant picker and retained for past sessions. Existing events can enable the new layouts under Photo sizes.

@@ -119,6 +119,26 @@ export function TvScreenPanel() {
               ))}
             </select>
           </label>
+          <label className={styles.field}>
+            <span className={styles.label}>Photo resolution</span>
+            <select
+              className={styles.select}
+              value={screen.capture_width ?? 3840}
+              onChange={async (event) => {
+                try {
+                  setScreen(await admin.chooseCaptureWidth(Number(event.target.value)))
+                  setProblem(null)
+                } catch {
+                  setProblem('The photo resolution could not be saved. Try again.')
+                }
+              }}
+            >
+              <option value={1920}>1080p (Full HD)</option>
+              <option value={2560}>1440p (QHD)</option>
+              <option value={3840}>2160p (4K)</option>
+            </select>
+            <span className={styles.hint}>Applies to the next photo session. Actual size depends on the camera.</span>
+          </label>
           {cameras !== null && cameras.length === 0 && (
             <p className={styles.hint}>No camera answered. Plug one in, then reload this page.</p>
           )}

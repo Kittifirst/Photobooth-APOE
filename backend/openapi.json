@@ -314,6 +314,22 @@
       },
       "CameraChoice": {
         "properties": {
+          "capture_width": {
+            "anyOf": [
+              {
+                "enum": [
+                  1920,
+                  2560,
+                  3840
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capture Width"
+          },
           "index": {
             "anyOf": [
               {
@@ -333,13 +349,18 @@
       },
       "CameraSourceResponse": {
         "properties": {
+          "capture_width": {
+            "title": "Capture Width",
+            "type": "integer"
+          },
           "hub": {
             "title": "Hub",
             "type": "boolean"
           }
         },
         "required": [
-          "hub"
+          "hub",
+          "capture_width"
         ],
         "title": "CameraSourceResponse",
         "type": "object"
@@ -1803,7 +1824,7 @@
                   "pattern": "^[a-z0-9_]{1,64}$",
                   "type": "string"
                 },
-                "maxItems": 16,
+                "maxItems": 24,
                 "type": "array"
               },
               {
@@ -2060,7 +2081,7 @@
               "pattern": "^[a-z0-9_]{1,64}$",
               "type": "string"
             },
-            "maxItems": 16,
+            "maxItems": 24,
             "title": "Enabled Layouts",
             "type": "array"
           },
@@ -2592,6 +2613,10 @@
             ],
             "title": "Camera Index"
           },
+          "capture_width": {
+            "title": "Capture Width",
+            "type": "integer"
+          },
           "tv_url": {
             "anyOf": [
               {
@@ -2606,7 +2631,8 @@
         },
         "required": [
           "tv_url",
-          "camera_index"
+          "camera_index",
+          "capture_width"
         ],
         "title": "ScreenResponse",
         "type": "object"

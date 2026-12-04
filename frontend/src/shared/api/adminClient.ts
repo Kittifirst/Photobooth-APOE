@@ -463,6 +463,8 @@ export function createAdminApiClient(
     pcCameras: () => send<PcCamera[]>('GET', '/api/admin/screen/cameras'),
     choosePcCamera: (index: number | null) =>
       send<ScreenDetails>('PUT', '/api/admin/screen/camera', { json: { index } }),
+    chooseCaptureWidth: (captureWidth: number) =>
+      send<ScreenDetails>('PUT', '/api/admin/screen/camera', { json: { capture_width: captureWidth } }),
     /** A new six-digit code to type on the TV (replaces the previous one). */
     tvCode: () => send<TvCode>('POST', '/api/admin/screen/tv-code'),
     /** A deleted event for good, with its visits: a dry run counts only. */

@@ -40,7 +40,14 @@ class FakeCameras:
 def cameras(container: Container) -> FakeCameras:
     fake = FakeCameras()
     store = JsonCameraChoiceStore(container.settings.config_dir / "pc-camera.json")
-    container.registry.register(PcCameraService, PcCameraService(fake, store))
+    container.registry.register(
+        PcCameraService,
+        PcCameraService(
+            fake,
+            store,
+            resolution=JsonCameraChoiceStore(container.settings.config_dir / "capture-width.json"),
+        ),
+    )
     return fake
 
 
@@ -99,7 +106,6 @@ def test_a_host_name_is_refused_only_ip_addresses_count(container: Container) ->
     )
     with TestClient(app, base_url="http://evil.example:18125") as client:
         assert client.get("/api/health").status_code == 400
-
 
 
 def test_managed_tv_reuses_a_guest_only_session(container: Container) -> None:
@@ -188,6 +194,14 @@ def test_the_paired_tv_gets_pictures_of_the_chosen_camera(
     assert tv_client.get("/api/booth/camera/frame.jpg").content.endswith(b"-1")
     assert tv_client.get("/api/booth/camera/frame.jpg?preview=true").status_code == 200
     assert cameras.asked[-1] == (1, 960)
+    reduced = kiosk_client.put(
+        "/api/admin/screen/camera", json={"capture_width": 1920}, headers=headers
+    )
+    assert reduced.status_code == 200
+    assert reduced.json()["camera_index"] == 1
+    assert reduced.json()["capture_width"] == 1920
+    assert tv_client.get("/api/booth/camera/frame.jpg").status_code == 200
+    assert cameras.asked[-1] == (1, 1920)
 
 
 def test_a_missing_camera_answers_503(

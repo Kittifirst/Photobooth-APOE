@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { useApiClient } from '../../shared/api/ApiClientContext'
 import { useEnterImmersive } from '../../shared/ui/immersive'
 import { Reconnecting } from './BoothSafety'
+import { useBoothZoom } from './boothZoom'
 import { useBoothServices } from './boothServices'
 import { BackToActivities } from './BackToActivities'
 import { useBackToActivities } from './useBackToActivities'
@@ -22,8 +23,12 @@ import styles from './BoothShell.module.css'
  * not), and when the booth's own server stops answering the screen says so and waits, rather
  * than half-working underneath.
  */
-export function BoothShell({ children }: { children: ReactNode }) {
+export function BoothShell({ children, startBackground }: {
+  children: ReactNode
+  startBackground?: { color: string | undefined; image: string | null }
+}) {
   useEnterImmersive()
+  const { zoom, tall } = useBoothZoom()
   const api = useApiClient()
   const booth = useBoothServices()
   useKioskMode(!booth.isTest)
@@ -53,7 +58,17 @@ export function BoothShell({ children }: { children: ReactNode }) {
   const back = useBackToActivities(!booth.isTest)
 
   return (
-    <div className={styles.shell} data-testid="booth-shell">
+    <div
+      className={styles.shell}
+      data-testid="booth-shell"
+      data-tall-kiosk={tall ? '' : undefined}
+      data-start-background={startBackground ? '' : undefined}
+      style={{
+        '--pb-booth-zoom': String(zoom),
+        backgroundColor: startBackground?.color,
+        backgroundImage: startBackground?.image ? `url("${startBackground.image}")` : undefined,
+      } as CSSProperties}
+    >
       {back && <div className={styles.backBar}><BackToActivities href={back} /></div>}
       <div
         className={styles.screen}

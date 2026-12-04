@@ -1054,6 +1054,7 @@ class Container:
             cameras,
             JsonCameraChoiceStore(settings.config_dir / "pc-camera.json"),
             cameras.default_hub_camera,
+            JsonCameraChoiceStore(settings.config_dir / "capture-width.json"),
         )
         self.launcher = LauncherCredential(
             RuntimeSecretFile(settings.runtime_dir, LAUNCHER_TOKEN_FILENAME)

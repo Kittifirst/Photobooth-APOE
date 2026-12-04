@@ -1498,11 +1498,15 @@ export interface components {
         };
         /** CameraChoice */
         CameraChoice: {
+            /** Capture Width */
+            capture_width?: (1920 | 2560 | 3840) | null;
             /** Index */
             index?: number | null;
         };
         /** CameraSourceResponse */
         CameraSourceResponse: {
+            /** Capture Width */
+            capture_width: number;
             /** Hub */
             hub: boolean;
         };
@@ -2516,6 +2520,8 @@ export interface components {
         ScreenResponse: {
             /** Camera Index */
             camera_index: number | null;
+            /** Capture Width */
+            capture_width: number;
             /** Tv Url */
             tv_url: string | null;
         };

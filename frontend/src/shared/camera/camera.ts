@@ -124,7 +124,7 @@ export class BrowserCamera implements CameraSource {
       }))
   }
 
-  async open(deviceId?: string): Promise<CameraView> {
+  async open(deviceId?: string, captureWidth = CAMERA_IDEAL_WIDTH): Promise<CameraView> {
     if (!navigator.mediaDevices?.getUserMedia) {
       // Browsers hand out cameras only to secure pages (127.0.0.1 counts, a LAN address does not).
       throw new CameraError('insecure', cameraMessage('insecure'))
@@ -133,8 +133,8 @@ export class BrowserCamera implements CameraSource {
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          width: { ideal: CAMERA_IDEAL_WIDTH },
-          height: { ideal: CAMERA_IDEAL_HEIGHT },
+          width: { ideal: captureWidth, max: captureWidth },
+          height: { ideal: Math.round(captureWidth * 9 / 16) },
           ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
         },
         audio: false,
@@ -354,20 +354,22 @@ export class HubAwareBrowserCamera extends BrowserCamera {
     this.fetchSource = fetcher
   }
 
-  private async hubChosen(): Promise<boolean> {
+  private async source(): Promise<{ hub?: boolean; capture_width?: number }> {
     try {
       const response = await this.fetchSource(SOURCE_PATH)
-      if (!response.ok) return false
+      if (!response.ok) return {}
       const body: unknown = await response.json()
-      return typeof body === 'object' && body !== null && (body as { hub?: unknown }).hub === true
+      return typeof body === 'object' && body !== null ? body : {}
     } catch {
-      return false
+      return {}
     }
   }
 
   override async open(deviceId?: string): Promise<CameraView> {
-    if (await this.hubChosen()) return new PcCamera(this.fetchSource).open()
-    return super.open(deviceId)
+    const source = await this.source()
+    if (source.hub === true) return new PcCamera(this.fetchSource).open()
+    const width = source.capture_width
+    return super.open(deviceId, width === 1920 || width === 2560 ? width : CAMERA_IDEAL_WIDTH)
   }
 }
 

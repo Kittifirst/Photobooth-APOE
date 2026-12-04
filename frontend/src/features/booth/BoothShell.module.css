@@ -67,3 +67,14 @@
   justify-content: center;
   overflow-x: visible;
 }
+
+/* One background across the start screen and its navigation, with room for both controls. */
+.shell[data-start-background] {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.shell[data-start-background] .screen > [data-event-theme] {
+  background-color: transparent;
+}
