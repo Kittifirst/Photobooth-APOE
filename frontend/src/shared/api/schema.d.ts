@@ -810,6 +810,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booth/camera/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Booth Source */
+        get: operations["booth_source_api_booth_camera_source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booth/decorations": {
         parameters: {
             query?: never;
@@ -1484,6 +1501,11 @@ export interface components {
             /** Index */
             index?: number | null;
         };
+        /** CameraSourceResponse */
+        CameraSourceResponse: {
+            /** Hub */
+            hub: boolean;
+        };
         /** CaptureResponse */
         CaptureResponse: {
             /** Attempt No */
@@ -1668,6 +1690,10 @@ export interface components {
          * @description Complete event theme: one colour per semantic token (every key in `tokens` is required).
          */
         EventThemeBody: {
+            /** Countdown Colour */
+            countdown_colour?: string | null;
+            /** Countdown Outline */
+            countdown_outline?: string | null;
             /**
              * Palette
              * @description Swatches extracted from the background image (source=extracted)
@@ -1677,6 +1703,8 @@ export interface components {
             preset?: string | null;
             /** @default custom */
             source: components["schemas"]["ThemeSource"];
+            /** Text Outline */
+            text_outline?: string | null;
             /**
              * Tokens
              * @description Every semantic token, e.g. background, primary_bg, primary_text, ...
@@ -1938,6 +1966,12 @@ export interface components {
              * @example #2F6FD6
              */
             button: string;
+            /**
+             * Exact
+             * @description Preserve explicitly chosen colours
+             * @default false
+             */
+            exact: boolean;
             /**
              * Text
              * @description Text colour (headings and participant text)
@@ -4636,6 +4670,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    booth_source_api_booth_camera_source_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraSourceResponse"];
                 };
             };
         };

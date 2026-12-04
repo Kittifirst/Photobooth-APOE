@@ -54,6 +54,8 @@ class AppSettings(BaseSettings):
     screen_host: str = "0.0.0.0"  # noqa: S104 - the TV screen listener is LAN-facing by intent
     screen_port: int | None = Field(default=None, ge=1, le=65535)
 
+    hub_url: str | None = None
+
     frontend_dist: Path | None = None
     git_commit: str | None = None
     max_request_bytes: int = 15 * 1024 * 1024

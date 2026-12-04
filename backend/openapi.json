@@ -317,7 +317,7 @@
           "index": {
             "anyOf": [
               {
-                "maximum": 9.0,
+                "maximum": 899.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -329,6 +329,19 @@
           }
         },
         "title": "CameraChoice",
+        "type": "object"
+      },
+      "CameraSourceResponse": {
+        "properties": {
+          "hub": {
+            "title": "Hub",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hub"
+        ],
+        "title": "CameraSourceResponse",
         "type": "object"
       },
       "CaptureResponse": {
@@ -757,6 +770,36 @@
         "additionalProperties": false,
         "description": "Complete event theme: one colour per semantic token (every key in `tokens` is required).",
         "properties": {
+          "countdown_colour": {
+            "anyOf": [
+              {
+                "examples": [
+                  "#2F6FD6"
+                ],
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countdown Colour"
+          },
+          "countdown_outline": {
+            "anyOf": [
+              {
+                "examples": [
+                  "#2F6FD6"
+                ],
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countdown Outline"
+          },
           "palette": {
             "description": "Swatches extracted from the background image (source=extracted)",
             "items": {
@@ -785,6 +828,21 @@
           "source": {
             "$ref": "#/components/schemas/ThemeSource",
             "default": "custom"
+          },
+          "text_outline": {
+            "anyOf": [
+              {
+                "examples": [
+                  "#2F6FD6"
+                ],
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Outline"
           },
           "tokens": {
             "description": "Every semantic token, e.g. background, primary_bg, primary_text, ...",
@@ -1384,6 +1442,12 @@
             "pattern": "^#[0-9A-Fa-f]{6}$",
             "title": "Button",
             "type": "string"
+          },
+          "exact": {
+            "default": false,
+            "description": "Preserve explicitly chosen colours",
+            "title": "Exact",
+            "type": "boolean"
           },
           "text": {
             "description": "Text colour (headings and participant text)",
@@ -6214,6 +6278,27 @@
           }
         },
         "summary": "Booth Frame",
+        "tags": [
+          "screen"
+        ]
+      }
+    },
+    "/api/booth/camera/source": {
+      "get": {
+        "operationId": "booth_source_api_booth_camera_source_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CameraSourceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Booth Source",
         "tags": [
           "screen"
         ]

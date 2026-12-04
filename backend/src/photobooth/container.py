@@ -108,6 +108,7 @@ from photobooth.modules.retention.files import InstanceFolders
 from photobooth.modules.retention.repository import SqlRetentionRepository
 from photobooth.modules.retention.service import RetentionService
 from photobooth.modules.screen.domain import TvAddress
+from photobooth.modules.screen.hub import HubCameras, parse_hub_url
 from photobooth.modules.screen.opencv import JsonCameraChoiceStore, OpenCvCameras
 from photobooth.modules.screen.service import PcCameraService, TvPairingService
 from photobooth.modules.sessions.domain import (
@@ -200,7 +201,7 @@ class _BoothEvent:
         return EventOffer(
             layouts=settings.enabled_layouts,
             allow_surprise_me=settings.allow_surprise_me,
-            theme_tokens=dict(settings.theme.tokens),
+            theme_tokens=settings.theme.participant_tokens(),
             start_button_text=settings.start_button_text,
             logo_asset_id=settings.logo_asset_id,
             background_asset_id=settings.background_asset_id,
@@ -1047,8 +1048,12 @@ class Container:
         self.pairing = PairingService(self.pairing_store, self.device_credentials, clock=clock)
         self.kiosk_pairing_service = KioskPairingService(self.pairing)
         self.tv_pairing = TvPairingService(self.device_credentials, clock=clock)
+        hub_base = parse_hub_url(settings.hub_url)
+        cameras = OpenCvCameras(HubCameras(hub_base) if hub_base else None)
         self.pc_cameras = PcCameraService(
-            OpenCvCameras(), JsonCameraChoiceStore(settings.config_dir / "pc-camera.json")
+            cameras,
+            JsonCameraChoiceStore(settings.config_dir / "pc-camera.json"),
+            cameras.default_hub_camera,
         )
         self.launcher = LauncherCredential(
             RuntimeSecretFile(settings.runtime_dir, LAUNCHER_TOKEN_FILENAME)
