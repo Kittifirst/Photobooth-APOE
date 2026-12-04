@@ -202,7 +202,7 @@ export function DecoratePage() {
   const many = outputs.length > 1
 
   return (
-    <BoothShell>
+    <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Decorate your photos">
         {(stage === 'loading' || stage === 'making') && (
           <div className={styles.making} role="status" data-testid="making-photos">

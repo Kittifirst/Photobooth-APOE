@@ -31,7 +31,7 @@ export function BoothStartPage() {
 
   const screen = menu.data.start_screen
   return (
-    <BoothShell startBackground={{ color: menu.data.theme.background, image: screen.background_url }}>
+    <BoothShell tokens={menu.data.theme} startBackground={screen.background_url}>
       <StartScreen
         tokens={menu.data.theme}
         logoUrl={screen.logo_url}

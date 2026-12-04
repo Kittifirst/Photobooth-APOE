@@ -68,13 +68,28 @@
   overflow-x: visible;
 }
 
-/* One background across the start screen and its navigation, with room for both controls. */
-.shell[data-start-background] {
+/* The reserved navigation row and the content share the active event surface. */
+.shell[data-themed] {
+  background-color: var(--ev-background, var(--pb-color-bg));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-.shell[data-start-background] .screen > [data-event-theme] {
+.shell[data-themed] .screen > [data-event-theme] {
   background-color: transparent;
+}
+
+.backLink {
+  background: var(--ev-primary-bg, #343434);
+  color: var(--ev-primary-text, #fff);
+}
+
+.backLink:hover {
+  background: var(--ev-primary-hover, var(--ev-primary-bg, #343434));
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--ev-focus-ring, currentColor);
+  outline-offset: 2px;
 }

@@ -424,7 +424,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
   }
 
   return (
-    <BoothShell>
+    <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Photo session">
         <div className={styles.header}>
           <EventHeading level={1}>

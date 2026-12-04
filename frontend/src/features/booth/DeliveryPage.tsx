@@ -138,7 +138,7 @@ export function DeliveryPage() {
   const qrImage = link ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qr_svg)}` : ''
 
   return (
-    <BoothShell>
+    <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Your photos">
         {stage === 'loading' && (
           <div className={styles.making} role="status" data-testid="loading-photos">
