@@ -8,8 +8,10 @@ import hmac
 import secrets
 import time
 import webbrowser
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from photobooth.modules.delivery.drive import (
@@ -23,16 +25,21 @@ from photobooth.modules.delivery.drive import (
 )
 
 
-def connect_drive(client_file: Path, config_file: Path, folder_url: str = "") -> str:
-    target = ""
-    if folder_url:
-        folder = urlsplit(folder_url)
-        if (folder.scheme, folder.netloc) != ("https", "drive.google.com") or not (
-            folder.path.startswith("/drive/folders/")
-        ):
-            raise DriveError("Use the Google Drive folder link")
-        target = drive_id(folder.path.removeprefix("/drive/folders/").rstrip("/"))
-    installed = read_json(client_file).get("installed")
+def folder_target(folder_url: str) -> str:
+    """The folder ID in a Drive folder link; "" when no link was given."""
+    if not folder_url:
+        return ""
+    folder = urlsplit(folder_url)
+    if (folder.scheme, folder.netloc) != ("https", "drive.google.com") or not (
+        folder.path.startswith("/drive/folders/")
+    ):
+        raise DriveError("Use the Google Drive folder link")
+    return drive_id(folder.path.removeprefix("/drive/folders/").rstrip("/"))
+
+
+def client_credentials(client: dict[str, Any]) -> dict[str, str]:
+    """The id and secret of a Desktop OAuth client JSON, refusing anything else."""
+    installed = client.get("installed")
     if not isinstance(installed, dict):
         raise DriveError("Download an OAuth client JSON with application type Desktop app")
     credentials: dict[str, str] = {}
@@ -41,6 +48,17 @@ def connect_drive(client_file: Path, config_file: Path, folder_url: str = "") ->
         if not isinstance(value, str) or not value:
             raise DriveError("The Desktop OAuth client JSON is incomplete")
         credentials[key] = value
+    return credentials
+
+
+def connect_drive(
+    client_file: Path,
+    config_file: Path,
+    folder_url: str = "",
+    on_link: Callable[[str], None] | None = None,
+) -> str:
+    target = folder_target(folder_url)
+    credentials = client_credentials(read_json(client_file))
 
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
@@ -107,7 +125,7 @@ def connect_drive(client_file: Path, config_file: Path, folder_url: str = "") ->
             "code_challenge": challenge.rstrip(b"=").decode("ascii"),
             "code_challenge_method": "S256",
             "access_type": "offline",
-            "prompt": "consent",
+            "prompt": "select_account consent",
         }
         if target:
             parameters.update(
@@ -120,6 +138,8 @@ def connect_drive(client_file: Path, config_file: Path, folder_url: str = "") ->
         authorize_url = f"https://accounts.google.com/o/oauth2/v2/auth?{query}"
         login_url = f"http://127.0.0.1:{server.server_port}/connect"
         print(f"Open this link to connect Google Drive: {login_url}", flush=True)
+        if on_link:
+            on_link(login_url)
         webbrowser.open(login_url)
         server.timeout = 1
         deadline = time.monotonic() + 300

@@ -6,6 +6,7 @@ import json
 import re
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -235,9 +236,26 @@ class GoogleDrive:
         )
 
 
+EVENT_FOLDERS_NAME = "google-drive-events.json"
+
+
+def event_folders(path: Path) -> dict[str, str]:
+    """The Drive folder chosen for each event (profile ID to folder ID); empty when none."""
+    if not path.is_file():
+        return {}
+    return {str(key): drive_id(value) for key, value in read_json(path).items()}
+
+
 class DriveDelivery:
-    def __init__(self, config: Path, records: Path, outputs: VisitExports) -> None:
+    def __init__(
+        self,
+        config: Path,
+        records: Path,
+        outputs: VisitExports,
+        event_of: Callable[[str], str | None] | None = None,
+    ) -> None:
         self.config = config
+        self._event_of = event_of
         self._records = records
         self._outputs = outputs
 
@@ -248,6 +266,8 @@ class DriveDelivery:
             raise DeliveryUnavailableError("this visit has no finished photos")
         credentials = read_json(self.config)
         root = drive_id(credentials.get("root_id"))
+        if self._event_of and (event := self._event_of(session_id)):
+            root = event_folders(self.config.with_name(EVENT_FOLDERS_NAME)).get(event, root)
         outputs = [file.key for file in files]
         record_path = self._records / f"{uuid.UUID(session_id)}.json"
         drive = GoogleDrive(credentials)
@@ -257,7 +277,9 @@ class DriveDelivery:
             folder, *allocated = drive.allocate(len(files) + 1)
             record = {"root": root, "folder": folder, "photos": allocated, "outputs": outputs}
             save_json(record_path, record)
-        if record.get("root") != root or record.get("outputs") != outputs:
+        # A visit already started stays in its folder when the event's folder is changed later.
+        root = drive_id(record.get("root"))
+        if record.get("outputs") != outputs:
             raise DriveError("The saved Drive export does not match this finished visit")
         folder = drive_id(record.get("folder"))
         published_now = record.get("published") is not True
