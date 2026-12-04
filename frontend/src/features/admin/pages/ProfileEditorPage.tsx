@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   AdminApiError,
   COUNTDOWN_LIMITS,
+  FOOTER_LIMITS,
   INACTIVITY_LIMITS,
   newProfileSettings,
   presetTheme,
@@ -27,6 +28,7 @@ import {
   useUpdateProfile,
 } from '../api/hooks'
 import { AssetPicker } from '../components/AssetPicker'
+import { FooterSettings } from '../components/FooterSettings'
 import { CountdownControl } from '../components/CountdownControl'
 import { EventPreview } from '../components/EventPreview'
 import { PhotoSizesSelector } from '../components/PhotoSizesSelector'
@@ -69,6 +71,23 @@ function validateSettings(settings: ProfileSettings): FieldProblem[] {
     problems.push({
       fieldId: 'field-countdown',
       message: `Countdown must be a whole number from ${COUNTDOWN_LIMITS.min} to ${COUNTDOWN_LIMITS.max} seconds.`,
+    })
+  }
+  const footerHeight = settings.footer_height_pct ?? FOOTER_LIMITS.default
+  if (
+    !Number.isInteger(footerHeight) ||
+    footerHeight < FOOTER_LIMITS.min ||
+    footerHeight > FOOTER_LIMITS.max
+  ) {
+    problems.push({
+      fieldId: 'field-footer-height',
+      message: `The bottom logo height must be ${FOOTER_LIMITS.min}–${FOOTER_LIMITS.max}% of the screen.`,
+    })
+  }
+  if (settings.footer_mode === 'image' && !settings.footer_logo_asset_id) {
+    problems.push({
+      fieldId: 'asset-input-footer',
+      message: 'Upload the bottom logo picture, or choose words or nothing.',
     })
   }
   const decorate = settings.decorate_seconds
@@ -171,14 +190,15 @@ function ProfileEditorForm({
   const [currentRevision, setCurrentRevision] = useState<number>(() => initialRevision)
   const [isSaving, setIsSaving] = useState(false)
   // Saving while an image upload is in flight would store the previous asset id.
-  const [uploading, setUploading] = useState({ logo: false, background: false })
+  const [uploading, setUploading] = useState({ logo: false, background: false, footer: false })
   const extractMutation = useExtractTheme()
   // Every extraction gets a number; a theme edit or a newer background invalidates older ones, so
   // a late answer never overwrites a newer choice (P5R-002).
   const extractionSeq = useRef(0)
   const [pendingExtraction, setPendingExtraction] = useState<number | null>(null)
   // Saving mid-upload would store the previous asset; mid-extraction, the previous theme.
-  const uploadPending = uploading.logo || uploading.background || pendingExtraction !== null
+  const uploadPending =
+    uploading.logo || uploading.background || uploading.footer || pendingExtraction !== null
   const [themeHistory, setThemeHistory] = useState<EventTheme[]>([])
   const [extractError, setExtractError] = useState<string | null>(null)
   const themeRef = useRef(initialSettings.theme)
@@ -558,6 +578,14 @@ function ProfileEditorForm({
             </p>
           )}
         </section>
+
+        <FooterSettings
+          settings={settings}
+          onChange={(change) => setSettings((current) => ({ ...current, ...change }))}
+          onUploadingChange={(active) => setUploading((u) => ({ ...u, footer: active }))}
+          disabled={isDeleted || isSaving}
+          heightError={fieldError('field-footer-height')}
+        />
 
         <PhotoSizesSelector
           templates={templates}

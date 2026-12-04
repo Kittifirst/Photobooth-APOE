@@ -84,6 +84,17 @@ export const COUNTDOWN_LIMITS = { min: 1, max: 10, default: 5 } as const
 export const FRAME_LIMITS = { maxBytes: 25 * 1024 * 1024, mime: 'image/png' } as const
 /** Upload with this layout: any size, and each transparent hole becomes a photo. */
 export const ANY_SIZE_LAYOUT = 'auto'
+/**
+ * The client's mark in the band at the bottom of the booth screens. Height is a share of the
+ * screen height; the band under the raised controls is 16 %, so the mark never leaves it.
+ */
+export const FOOTER_LIMITS = {
+  min: 4,
+  max: 16,
+  default: 10,
+  textMax: 60,
+  defaultText: 'a Place on earth',
+} as const
 export const TEXT_LIMITS = { name: 80, title: 120, subtitle: 240, startButtonText: 40 } as const
 
 export type AdminErrorKind =
@@ -509,6 +520,10 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     shot_advance: 'auto',
     decorate_seconds: 180,
     hidden_frames: [],
+    footer_mode: 'text',
+    footer_text: FOOTER_LIMITS.defaultText,
+    footer_logo_asset_id: null,
+    footer_height_pct: FOOTER_LIMITS.default,
     delivery_mode: 'local_link',
   }
 }

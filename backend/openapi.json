@@ -1002,6 +1002,58 @@
         "title": "FilterResponse",
         "type": "object"
       },
+      "FooterMode": {
+        "enum": [
+          "text",
+          "image",
+          "none"
+        ],
+        "title": "FooterMode",
+        "type": "string"
+      },
+      "FooterResponse": {
+        "description": "The client's mark in the band at the bottom of the booth screens.",
+        "properties": {
+          "height_pct": {
+            "description": "Height of the mark as a share of the screen height",
+            "title": "Height Pct",
+            "type": "integer"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The uploaded mark when mode is image",
+            "title": "Image Url"
+          },
+          "mode": {
+            "enum": [
+              "text",
+              "image",
+              "none"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "text",
+          "image_url",
+          "height_pct"
+        ],
+        "title": "FooterResponse",
+        "type": "object"
+      },
       "FrameMenuResponse": {
         "properties": {
           "allow_surprise_me": {
@@ -1012,6 +1064,9 @@
             "description": "Seconds counted down before each photo",
             "title": "Countdown Seconds",
             "type": "integer"
+          },
+          "footer": {
+            "$ref": "#/components/schemas/FooterResponse"
           },
           "frames": {
             "description": "Offered frames in a stable order",
@@ -1047,7 +1102,8 @@
           "allow_surprise_me",
           "theme",
           "start_screen",
-          "countdown_seconds"
+          "countdown_seconds",
+          "footer"
         ],
         "title": "FrameMenuResponse",
         "type": "object"
@@ -1861,6 +1917,38 @@
             "description": "Photo sizes (layout keys) participants may use; every valid frame of these sizes is offered. Omit when creating a profile to offer every size.",
             "title": "Enabled Layouts"
           },
+          "footer_height_pct": {
+            "default": 10,
+            "description": "Height of the bottom mark as a share of the screen height (%)",
+            "maximum": 16.0,
+            "minimum": 4.0,
+            "title": "Footer Height Pct",
+            "type": "integer"
+          },
+          "footer_logo_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded logo shown in the bottom band (footer_mode image)",
+            "title": "Footer Logo Asset Id"
+          },
+          "footer_mode": {
+            "$ref": "#/components/schemas/FooterMode",
+            "default": "text",
+            "description": "The bottom band of the booth: the client's words, its picture, or nothing"
+          },
+          "footer_text": {
+            "default": "a Place on earth",
+            "maxLength": 60,
+            "title": "Footer Text",
+            "type": "string"
+          },
           "hidden_frames": {
             "description": "Frames of the chosen photo sizes this event does not show",
             "items": {
@@ -2021,6 +2109,38 @@
             "title": "Enabled Layouts",
             "type": "array"
           },
+          "footer_height_pct": {
+            "default": 10,
+            "description": "Height of the bottom mark as a share of the screen height (%)",
+            "maximum": 16.0,
+            "minimum": 4.0,
+            "title": "Footer Height Pct",
+            "type": "integer"
+          },
+          "footer_logo_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded logo shown in the bottom band (footer_mode image)",
+            "title": "Footer Logo Asset Id"
+          },
+          "footer_mode": {
+            "$ref": "#/components/schemas/FooterMode",
+            "default": "text",
+            "description": "The bottom band of the booth: the client's words, its picture, or nothing"
+          },
+          "footer_text": {
+            "default": "a Place on earth",
+            "maxLength": 60,
+            "title": "Footer Text",
+            "type": "string"
+          },
           "hidden_frames": {
             "description": "Frames of the chosen photo sizes this event does not show",
             "items": {
@@ -2173,6 +2293,38 @@
             "maxItems": 24,
             "title": "Enabled Layouts",
             "type": "array"
+          },
+          "footer_height_pct": {
+            "default": 10,
+            "description": "Height of the bottom mark as a share of the screen height (%)",
+            "maximum": 16.0,
+            "minimum": 4.0,
+            "title": "Footer Height Pct",
+            "type": "integer"
+          },
+          "footer_logo_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded logo shown in the bottom band (footer_mode image)",
+            "title": "Footer Logo Asset Id"
+          },
+          "footer_mode": {
+            "$ref": "#/components/schemas/FooterMode",
+            "default": "text",
+            "description": "The bottom band of the booth: the client's words, its picture, or nothing"
+          },
+          "footer_text": {
+            "default": "a Place on earth",
+            "maxLength": 60,
+            "title": "Footer Text",
+            "type": "string"
           },
           "hidden_frames": {
             "description": "Frames of the chosen photo sizes this event does not show",
@@ -7324,7 +7476,8 @@
             "schema": {
               "enum": [
                 "logo",
-                "background"
+                "background",
+                "footer"
               ],
               "title": "Kind",
               "type": "string"

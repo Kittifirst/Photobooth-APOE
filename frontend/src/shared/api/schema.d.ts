@@ -1772,6 +1772,34 @@ export interface components {
              */
             matrix: number[];
         };
+        /**
+         * FooterMode
+         * @enum {string}
+         */
+        FooterMode: "text" | "image" | "none";
+        /**
+         * FooterResponse
+         * @description The client's mark in the band at the bottom of the booth screens.
+         */
+        FooterResponse: {
+            /**
+             * Height Pct
+             * @description Height of the mark as a share of the screen height
+             */
+            height_pct: number;
+            /**
+             * Image Url
+             * @description The uploaded mark when mode is image
+             */
+            image_url: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "text" | "image" | "none";
+            /** Text */
+            text: string;
+        };
         /** FrameMenuResponse */
         FrameMenuResponse: {
             /** Allow Surprise Me */
@@ -1781,6 +1809,7 @@ export interface components {
              * @description Seconds counted down before each photo
              */
             countdown_seconds: number;
+            footer: components["schemas"]["FooterResponse"];
             /**
              * Frames
              * @description Offered frames in a stable order
@@ -2187,6 +2216,27 @@ export interface components {
              */
             enabled_layouts?: string[] | null;
             /**
+             * Footer Height Pct
+             * @description Height of the bottom mark as a share of the screen height (%)
+             * @default 10
+             */
+            footer_height_pct: number;
+            /**
+             * Footer Logo Asset Id
+             * @description An uploaded logo shown in the bottom band (footer_mode image)
+             */
+            footer_logo_asset_id?: string | null;
+            /**
+             * @description The bottom band of the booth: the client's words, its picture, or nothing
+             * @default text
+             */
+            footer_mode: components["schemas"]["FooterMode"];
+            /**
+             * Footer Text
+             * @default a Place on earth
+             */
+            footer_text: string;
+            /**
              * Hidden Frames
              * @description Frames of the chosen photo sizes this event does not show
              */
@@ -2272,6 +2322,27 @@ export interface components {
             /** Enabled Layouts */
             enabled_layouts: string[];
             /**
+             * Footer Height Pct
+             * @description Height of the bottom mark as a share of the screen height (%)
+             * @default 10
+             */
+            footer_height_pct: number;
+            /**
+             * Footer Logo Asset Id
+             * @description An uploaded logo shown in the bottom band (footer_mode image)
+             */
+            footer_logo_asset_id?: string | null;
+            /**
+             * @description The bottom band of the booth: the client's words, its picture, or nothing
+             * @default text
+             */
+            footer_mode: components["schemas"]["FooterMode"];
+            /**
+             * Footer Text
+             * @default a Place on earth
+             */
+            footer_text: string;
+            /**
              * Hidden Frames
              * @description Frames of the chosen photo sizes this event does not show
              */
@@ -2352,6 +2423,27 @@ export interface components {
              * @description Photo sizes (layout keys) participants may use
              */
             enabled_layouts: string[];
+            /**
+             * Footer Height Pct
+             * @description Height of the bottom mark as a share of the screen height (%)
+             * @default 10
+             */
+            footer_height_pct: number;
+            /**
+             * Footer Logo Asset Id
+             * @description An uploaded logo shown in the bottom band (footer_mode image)
+             */
+            footer_logo_asset_id?: string | null;
+            /**
+             * @description The bottom band of the booth: the client's words, its picture, or nothing
+             * @default text
+             */
+            footer_mode: components["schemas"]["FooterMode"];
+            /**
+             * Footer Text
+             * @default a Place on earth
+             */
+            footer_text: string;
             /**
              * Hidden Frames
              * @description Frames of the chosen photo sizes this event does not show
@@ -5404,7 +5496,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "logo" | "background";
+                kind: "logo" | "background" | "footer";
             };
             cookie?: never;
         };

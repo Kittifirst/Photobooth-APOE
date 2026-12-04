@@ -32,6 +32,7 @@ function menu(start: FrameMenu['start_screen']): FrameMenu {
     theme: THEME,
     start_screen: start,
     countdown_seconds: 5,
+    footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
   }
 }
 

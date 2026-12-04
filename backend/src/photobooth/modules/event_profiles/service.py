@@ -86,6 +86,10 @@ class EventProfileService:
             normalized.logo_asset_id, "logo"
         ):
             problems.append("logo_asset_id does not refer to an uploaded logo")
+        if normalized.footer_logo_asset_id is not None and not self._assets.exists(
+            normalized.footer_logo_asset_id, "logo"
+        ):
+            problems.append("footer_logo_asset_id does not refer to an uploaded logo")
         if normalized.background_asset_id is not None and not self._assets.exists(
             normalized.background_asset_id, "background"
         ):

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 · Claude (preview: logo area)
+
+- Preview, not for main yet: every booth screen shows the client's mark in the band at the bottom (the space under the raised controls). Each Event Profile chooses words (a wordmark, "a Place on earth" by default), its own logo picture (fitted automatically, never cropped) or nothing, and the height as 4–16% of the screen (migration 0019).
+
 ## 2026-12-05 · Claude
 
 - Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 180 s, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).

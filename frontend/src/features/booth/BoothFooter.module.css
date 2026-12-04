@@ -1,0 +1,72 @@
+/* The client's mark at the bottom of the booth. Its height is a share of the screen height
+   (--pb-footer-h, in %); the booth zoom also enlarges screen units, hence the division. */
+.footer {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: calc(var(--pb-footer-h) * 1vh / var(--pb-booth-zoom, 1));
+  height: calc(var(--pb-footer-h) * 1dvh / var(--pb-booth-zoom, 1));
+  width: 100%;
+  padding: 0.6vh 6vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--ev-heading, currentColor);
+  /* The wordmark scales with the band: its letters are a share of the mark's height. */
+  container-type: size;
+}
+
+/* Fitted inside the band whatever its size: never cropped, never stretched. */
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  width: 100%;
+  /* A share of the band's height, but never wider than the band: about 16 letters fit. */
+  font-size: min(34cqh, 4.4cqw);
+  line-height: 1;
+}
+
+.rule {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 14cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.words {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lead {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.15em;
+  opacity: 0.85;
+}
+
+.main {
+  font-family: Georgia, 'Times New Roman', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-weight: 400;
+}

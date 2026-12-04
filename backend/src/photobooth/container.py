@@ -51,6 +51,7 @@ from photobooth.modules.auth.repository import SqlAdminUserRepository
 from photobooth.modules.auth.service import AuthService
 from photobooth.modules.auth.sessions import InMemoryAdminSessionStore
 from photobooth.modules.booth.domain import (
+    AssetKind,
     EventImage,
     EventOffer,
     LayoutFacts,
@@ -58,7 +59,6 @@ from photobooth.modules.booth.domain import (
     PhotoSlot,
     PreviewBusyError,
     PreviewFailedError,
-    StartImageKind,
     layout_label,
 )
 from photobooth.modules.booth.service import BoothService
@@ -208,6 +208,10 @@ class _BoothEvent:
             background_asset_id=settings.background_asset_id,
             countdown_seconds=settings.countdown_seconds,
             hidden_frames=settings.hidden_frames,
+            footer_mode=settings.footer_mode.value,
+            footer_text=settings.footer_text,
+            footer_logo_asset_id=settings.footer_logo_asset_id,
+            footer_height_pct=settings.footer_height_pct,
         )
 
 
@@ -241,7 +245,7 @@ class _BoothImages:
                 self._copies.pop(next(iter(self._copies)))
         return copy
 
-    def version(self, asset_id: str, kind: StartImageKind) -> str | None:
+    def version(self, asset_id: str, kind: AssetKind) -> str | None:
         if not self._assets.exists(asset_id, kind):
             return None
         try:
@@ -249,7 +253,7 @@ class _BoothImages:
         except AssetNotFoundError:
             return None
 
-    def image(self, asset_id: str, kind: StartImageKind) -> EventImage | None:
+    def image(self, asset_id: str, kind: AssetKind) -> EventImage | None:
         if not self._assets.exists(asset_id, kind):
             return None
         try:

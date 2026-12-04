@@ -14,6 +14,11 @@ from photobooth.modules.event_profiles.domain import (
     DECORATE_MAX_S,
     DECORATE_MIN_S,
     DECORATE_SECONDS,
+    FOOTER_HEIGHT_MAX,
+    FOOTER_HEIGHT_MIN,
+    FOOTER_HEIGHT_PCT,
+    FOOTER_TEXT,
+    FOOTER_TEXT_MAX,
     INACTIVITY_MAX_S,
     INACTIVITY_MIN_S,
     MAX_LAYOUTS,
@@ -22,6 +27,7 @@ from photobooth.modules.event_profiles.domain import (
     RETAKES_PER_PHOTO,
     DeliveryMode,
     EventProfile,
+    FooterMode,
     ProfileSettings,
     RetakeMode,
     ShotAdvance,
@@ -145,6 +151,20 @@ class ProfileSettingsBody(BaseModel):
         max_length=500,
         description="Frames of the chosen photo sizes this event does not show",
     )
+    footer_mode: FooterMode = Field(
+        default=FooterMode.TEXT,
+        description="The bottom band of the booth: the client's words, its picture, or nothing",
+    )
+    footer_text: str = Field(default=FOOTER_TEXT, max_length=FOOTER_TEXT_MAX)
+    footer_logo_asset_id: AssetId | None = Field(
+        default=None, description="An uploaded logo shown in the bottom band (footer_mode image)"
+    )
+    footer_height_pct: int = Field(
+        default=FOOTER_HEIGHT_PCT,
+        ge=FOOTER_HEIGHT_MIN,
+        le=FOOTER_HEIGHT_MAX,
+        description="Height of the bottom mark as a share of the screen height (%)",
+    )
     delivery_mode: DeliveryMode = DeliveryMode.LOCAL_LINK
     retention_policy_id: str | None = Field(
         default=None,
@@ -175,6 +195,10 @@ class ProfileSettingsBody(BaseModel):
             shot_advance=self.shot_advance,
             decorate_seconds=self.decorate_seconds,
             hidden_frames=tuple(self.hidden_frames),
+            footer_mode=self.footer_mode,
+            footer_text=self.footer_text.strip(),
+            footer_logo_asset_id=self.footer_logo_asset_id,
+            footer_height_pct=self.footer_height_pct,
             delivery_mode=self.delivery_mode,
             retention_policy_id=self.retention_policy_id,
         )
@@ -199,6 +223,10 @@ class ProfileSettingsBody(BaseModel):
             shot_advance=settings.shot_advance,
             decorate_seconds=settings.decorate_seconds,
             hidden_frames=list(settings.hidden_frames),
+            footer_mode=settings.footer_mode,
+            footer_text=settings.footer_text,
+            footer_logo_asset_id=settings.footer_logo_asset_id,
+            footer_height_pct=settings.footer_height_pct,
             delivery_mode=settings.delivery_mode,
             retention_policy_id=settings.retention_policy_id,
         )

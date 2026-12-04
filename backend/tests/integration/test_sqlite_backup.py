@@ -54,11 +54,9 @@ def test_backup_contains_uncheckpointed_wal_rows(thai_root: Path) -> None:
     assert backup.is_file()
     assert "ทดสอบ" in record.path
     assert record.integrity == "ok"
-    assert record.alembic_revision == "0018_booth_flow_and_frames"
+    assert record.alembic_revision == "0019_footer_logo"
     assert record.instance == "sandbox"
-    assert backup.name.startswith("sandbox-") and backup.name.endswith(
-        "-0018_booth_flow_and_frames.sqlite"
-    )
+    assert backup.name.startswith("sandbox-") and backup.name.endswith("-0019_footer_logo.sqlite")
     assert not backup.with_name(backup.name + "-wal").exists()
     with sqlite3.connect(backup) as conn:
         rows = conn.execute("SELECT COUNT(*) FROM app_meta WHERE key LIKE 'row-%'").fetchone()[0]
