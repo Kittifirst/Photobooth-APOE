@@ -5,7 +5,7 @@ import { useAdminApi } from '../../../shared/api/AdminApiContext'
 import styles from './BoothTestPage.module.css'
 
 /**
- * Camera and TV settings for the participant booth.
+ * Camera and guest devices settings for the participant booth.
  *
  * The organizer picks which of this PC's cameras the TV booth uses (a still of each tells them
  * apart) and shows a six-digit code to type on the TV. Admin itself never opens on the TV.
@@ -28,7 +28,7 @@ export function CameraScreenPage() {
         setScreen(details)
         setCameras(found)
       } catch {
-        if (alive) setProblem('The TV screen settings could not be loaded. Reload the page.')
+        if (alive) setProblem('The guest device settings could not be loaded. Reload the page.')
       }
     })()
     return () => {
@@ -68,7 +68,7 @@ export function CameraScreenPage() {
       setCode(await admin.tvCode())
       setProblem(null)
     } catch {
-      setProblem('A TV code could not be made. Try again.')
+      setProblem('A pairing code could not be made. Try again.')
     }
   }
 
@@ -78,9 +78,9 @@ export function CameraScreenPage() {
 
   return (
     <section className={styles.page} aria-labelledby="camera-screen-heading">
-      <h1 id="camera-screen-heading" className={styles.heading}>Camera and TV</h1>
+      <h1 id="camera-screen-heading" className={styles.heading}>Camera and guest devices</h1>
       <p className={styles.intro}>
-        Choose the camera and photo resolution, or connect a guest TV on the same network.
+        Choose the camera and photo resolution, or connect a phone, tablet, computer or TV on the same network.
       </p>
 
       {loading && <p className={styles.hint}>Loading…</p>}
@@ -92,7 +92,7 @@ export function CameraScreenPage() {
 
       {screen && !screen.tv_url && (
         <p className={styles.hint}>
-          The TV screen is switched off for this booth. Add PHOTOBOOTH_SCREEN_PORT to its settings
+          Guest device access is switched off for this booth. Add PHOTOBOOTH_SCREEN_PORT to its settings
           file and start the booth again.
         </p>
       )}
@@ -161,9 +161,9 @@ export function CameraScreenPage() {
 
           {screen.tv_url && (
             <div className={styles.field}>
-              <h2 className={styles.subheading}>Connect a guest TV</h2>
+              <h2 className={styles.subheading}>Connect a guest device</h2>
               <p className={styles.hint}>
-                On the TV, open <strong className={styles.address}>{screen.tv_url}</strong> and
+                On the guest device, open <strong className={styles.address}>{screen.tv_url}</strong> and
                 type the code.
               </p>
               {code ? (
@@ -173,7 +173,7 @@ export function CameraScreenPage() {
                 </p>
               ) : null}
               <button type="button" className={styles.start} onClick={() => void showCode()}>
-                {code ? 'Show a new TV code' : 'Show TV code'}
+                {code ? 'Show a new pairing code' : 'Show pairing code'}
               </button>
             </div>
           )}

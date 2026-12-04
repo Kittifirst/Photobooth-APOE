@@ -12,7 +12,7 @@ const menu = [
   { path:'/admin/history', label:'History', thai:'รูปและประวัติ', mark:'▤', group:'INSIGHTS' },
   { path:'/admin/statistics', label:'Statistics', thai:'สถิติการใช้งาน', mark:'▥' },
   { path:'/admin/activity', label:'Activity log', thai:'บันทึกกิจกรรม', mark:'≡' },
-  { path:'/admin/camera', label:'Camera and TV', thai:'กล้องและจอ TV', mark:'◉', group:'SETTINGS' },
+  { path:'/admin/camera', label:'Camera and guest devices', thai:'กล้องและอุปกรณ์ผู้ร่วมงาน', mark:'◉', group:'SETTINGS' },
   { path:'/admin/retention', label:'Retention', thai:'การเก็บรักษารูป', mark:'◷' },
   { path:'/admin/system', label:'System', thai:'ระบบและอุปกรณ์', mark:'⚙' },
 ]
