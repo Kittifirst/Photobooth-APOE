@@ -77,6 +77,8 @@ from photobooth.modules.delivery.drive import (
     DriveError,
     ExportFile,
 )
+from photobooth.modules.delivery.drive_setup import LocalDriveSetup
+from photobooth.modules.delivery.drive_setup_domain import DriveSetup
 from photobooth.modules.delivery.qr import SegnoQrEncoder
 from photobooth.modules.delivery.repository import SqlDeliveryTokenRepository
 from photobooth.modules.delivery.service import DeliveryService, RequestBudget
@@ -645,6 +647,10 @@ class _VisitDownloads:
         self._storage = storage
         self._finished = _DeliveredOutputs(sessions, storage)
 
+    def event_of(self, session_id: str) -> str | None:
+        visit = self._sessions.get(session_id)
+        return visit.event_profile_id if visit else None
+
     def _rendered(self, session_id: str) -> list[OutputAsset]:
         return [
             output
@@ -1176,6 +1182,7 @@ class Container:
                     settings.config_dir / DRIVE_CONFIG_NAME,
                     settings.data_dir / "drive-deliveries",
                     visit_downloads,
+                    visit_downloads.event_of,
                 ),
                 visit_downloads,
                 qr,
@@ -1184,6 +1191,7 @@ class Container:
             activity=_SessionActivity(self.activity_service),
         )
         self.registry.register(BoothSessionService, self.session_service)
+        self.registry.register(DriveSetup, LocalDriveSetup(settings.config_dir))
         self.retention_service = RetentionService(
             self.retention_repository,
             _VisitRetention(self.session_service),
