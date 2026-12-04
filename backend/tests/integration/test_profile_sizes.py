@@ -65,7 +65,10 @@ def test_a_new_profile_offers_every_size_and_so_every_frame_including_later_uplo
     assert profile["settings"]["enabled_layouts"] == sorted((*LAYOUTS, SINGLE_STRIP, *christmas))
     assert profile["settings"]["allow_surprise_me"] is False
     assert activate(kiosk_client, headers, profile).status_code == 200
-    assert set(menu_ids(kiosk_client)) == {frame.id for frame in builtin_frames()}
+    active_families = {family.id for family in CHRISTMAS_FAMILIES}
+    assert set(menu_ids(kiosk_client)) == {
+        frame.id for frame in builtin_frames() if frame.family.id not in active_families
+    }
 
     # An upload made later is offered at once: no profile edit needed.
     _s, mine = upload(kiosk_client, headers, key="strip_2x6", name="Mine")
