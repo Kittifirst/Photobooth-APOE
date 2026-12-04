@@ -60,6 +60,30 @@ describe('the booth camera', () => {
     await expect(new PcCamera(fetcher).open()).rejects.toMatchObject({ problem: 'lost' })
   })
 
+  it('retries a temporary failure fetching the full photo at the shutter', async () => {
+    const bitmap = { width: 1920, height: 1080, close: vi.fn() } as unknown as ImageBitmap
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => bitmap))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      callback(new Blob(['full photo'], { type: 'image/jpeg' }))
+    })
+    let attempts = 0
+    const camera = new PcCamera(async (path) => {
+      if (!path.includes('?') && ++attempts === 1) return new Response(null, { status: 503 })
+      return new Response(new Blob(['jpeg']))
+    })
+    const view = await camera.open()
+    try {
+      expect((await view.photo()).type).toBe('image/jpeg')
+      expect(attempts).toBe(2)
+    } finally {
+      view.stop()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("is always the machine's own camera; the drawn one can not be asked for", () => {
     expect(chooseCamera().kind).toBe('browser')
     expect(chooseCamera()).toBeInstanceOf(BrowserCamera)
