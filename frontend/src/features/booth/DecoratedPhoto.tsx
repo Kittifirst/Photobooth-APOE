@@ -125,7 +125,9 @@ export function DecoratedPhoto({
     const svg = svgRef.current
     if (!svg) return undefined
     const measure = () => {
-      const shown = svg.getBoundingClientRect().width
+      // The width as laid out (CSS pixels): on a screen the booth enlarges (a 4K display), the
+      // handles grow with everything else instead of staying at their full HD size.
+      const shown = svg.clientWidth || svg.getBoundingClientRect().width
       setUnit(shown > 0 ? W / shown : 1)
     }
     measure()

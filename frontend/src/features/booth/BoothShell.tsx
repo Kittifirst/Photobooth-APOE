@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { useApiClient } from '../../shared/api/ApiClientContext'
 import { useEnterImmersive } from '../../shared/ui/immersive'
 import { Reconnecting } from './BoothSafety'
+import { useBoothZoom } from './boothZoom'
 import { useBoothServices } from './boothServices'
 import { BackToActivities } from './BackToActivities'
 import { useBackToActivities } from './useBackToActivities'
@@ -24,6 +25,7 @@ import styles from './BoothShell.module.css'
  */
 export function BoothShell({ children }: { children: ReactNode }) {
   useEnterImmersive()
+  const { zoom, tall } = useBoothZoom()
   const api = useApiClient()
   const booth = useBoothServices()
   useKioskMode(!booth.isTest)
@@ -53,7 +55,12 @@ export function BoothShell({ children }: { children: ReactNode }) {
   const back = useBackToActivities(!booth.isTest)
 
   return (
-    <div className={styles.shell} data-testid="booth-shell">
+    <div
+      className={styles.shell}
+      data-testid="booth-shell"
+      data-tall-kiosk={tall ? '' : undefined}
+      style={{ '--pb-booth-zoom': String(zoom) } as CSSProperties}
+    >
       {back && <div className={styles.backBar}><BackToActivities href={back} /></div>}
       <div
         className={styles.screen}

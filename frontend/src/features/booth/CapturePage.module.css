@@ -75,6 +75,14 @@
   background-color: var(--ev-surface);
 }
 
+/* On a tall portrait kiosk the camera, and then the photos taken, fill all the room between the
+   title and the buttons (the same picture before and after the shot, never a smaller box). */
+[data-tall-kiosk] .frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
 /* The stored photo is never flipped; what is shown follows the print's mirror setting. */
 .preview[data-mirrored],
 .big[data-mirrored] {

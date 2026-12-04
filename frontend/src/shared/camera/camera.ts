@@ -47,8 +47,12 @@ export interface CameraSource {
   open(deviceId?: string): Promise<CameraView>
 }
 
+/** The size of a photo when the camera has not said its own (and of the drawn test camera). */
 export const CAPTURE_WIDTH = 1280
 export const CAPTURE_HEIGHT = 960
+/** What the booth asks a real camera for: 4K, or the nearest the camera can give. */
+export const CAMERA_IDEAL_WIDTH = 3840
+export const CAMERA_IDEAL_HEIGHT = 2160
 const JPEG_QUALITY = 0.95
 
 function problemOf(error: unknown): CameraProblem {
@@ -129,8 +133,8 @@ export class BrowserCamera implements CameraSource {
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          width: { ideal: CAPTURE_WIDTH },
-          height: { ideal: CAPTURE_HEIGHT },
+          width: { ideal: CAMERA_IDEAL_WIDTH },
+          height: { ideal: CAMERA_IDEAL_HEIGHT },
           ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
         },
         audio: false,
@@ -158,12 +162,13 @@ export class BrowserCamera implements CameraSource {
         if (!stream.getVideoTracks().some((track) => track.readyState === 'live')) {
           throw new CameraError('lost', cameraMessage('lost'))
         }
-        drawCover(
-          video,
-          video.videoWidth || CAPTURE_WIDTH,
-          video.videoHeight || CAPTURE_HEIGHT,
-          canvas,
-        )
+        // The whole picture at the camera's own size (4K on a 4K camera): nothing is cut here,
+        // the print crops it to its photo slot.
+        const width = video.videoWidth || CAPTURE_WIDTH
+        const height = video.videoHeight || CAPTURE_HEIGHT
+        canvas.width = width
+        canvas.height = height
+        drawCover(video, width, height, canvas)
         return toJpeg(canvas)
       },
       stop() {
@@ -278,9 +283,10 @@ export class PcCamera implements CameraSource {
 
   async open(): Promise<CameraView> {
     const first = await this.still(true) // no picture: the booth says so before any countdown
+    // The live picture keeps the camera's own shape; each photo is the camera's full picture.
     const canvas = document.createElement('canvas')
-    canvas.width = CAPTURE_WIDTH
-    canvas.height = CAPTURE_HEIGHT
+    canvas.width = first.width || CAPTURE_WIDTH
+    canvas.height = first.height || CAPTURE_HEIGHT
     const photoCanvas = document.createElement('canvas')
     const show = (picture: ImageBitmap) => {
       drawCover(picture, picture.width, picture.height, canvas)
@@ -315,9 +321,8 @@ export class PcCamera implements CameraSource {
       photo: async () => {
         if (!live()) throw new CameraError('lost', cameraMessage('lost'))
         const picture = await this.still(false)
-        const scale = Math.min(picture.width / CAPTURE_WIDTH, picture.height / CAPTURE_HEIGHT)
-        photoCanvas.width = Math.max(1, Math.floor(CAPTURE_WIDTH * scale))
-        photoCanvas.height = Math.max(1, Math.floor(CAPTURE_HEIGHT * scale))
+        photoCanvas.width = picture.width || CAPTURE_WIDTH
+        photoCanvas.height = picture.height || CAPTURE_HEIGHT
         drawCover(picture, picture.width, picture.height, photoCanvas)
         picture.close()
         return toJpeg(photoCanvas)
