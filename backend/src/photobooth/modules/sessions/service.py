@@ -1098,8 +1098,12 @@ class BoothSessionService:
         # A photo that was never taken starts at attempt 1; a retake moves the number on.
         if attempt_no != expected:
             raise StaleAttemptError(shot_index, expected)
-        if attempt_no > MAX_ATTEMPTS_PER_SHOT:
+        if attempt_no > self._max_attempts(session_id):
             raise TooManyCapturesError(shot_index)
+
+    def _max_attempts(self, session_id: str) -> int:
+        session = self._repository.get(session_id)
+        return session.profile.max_attempts if session is not None else MAX_ATTEMPTS_PER_SHOT
 
     def _check_attempt_room(self, session_id: str, shot_index: int) -> None:
         attempts = [
@@ -1107,7 +1111,7 @@ class BoothSessionService:
             for capture in self._repository.captures(session_id)
             if capture.shot_index == shot_index
         ]
-        if max(attempts, default=0) + 1 > MAX_ATTEMPTS_PER_SHOT:
+        if max(attempts, default=0) + 1 > self._max_attempts(session_id):
             raise TooManyCapturesError(shot_index)
 
     def _owned(self, device_id: str, session_id: str) -> BoothSession:

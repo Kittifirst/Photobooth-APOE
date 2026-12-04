@@ -190,7 +190,12 @@ class EventProfileService:
         if not profile.deleted:
             if not profile.settings.enabled_layouts:
                 raise ProfileConflictError(NO_SIZES_FOR_ACTIVE)
-            if self._frames.valid_frame_count(profile.settings.enabled_layouts) == 0:
+            if (
+                self._frames.valid_frame_count(
+                    profile.settings.enabled_layouts, profile.settings.hidden_frames
+                )
+                == 0
+            ):
                 raise ProfileConflictError(NO_FRAMES_FOR_ACTIVE)
         return self._repository.activate(profile_id, self._clock())
 

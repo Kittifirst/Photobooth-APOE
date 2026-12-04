@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-05 · Claude
+
+- Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 180 s, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
+- The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.
+- The camera preview has the shape of the frame's photo area, so what guests see is what the photo shows.
+- One steady light around the preview from the first photo until the last, instead of a white flash for each photo.
+- Done on the QR page asks "Have you got your photos?" before leaving.
+- The decorate page has smaller tools and a larger photo on a tall kiosk, and shows progress messages while the photos are made; photos are decoded at their slot size, so they are made faster.
+- Built-in frames can be renamed and replaced (not deleted). A frame of any size can be uploaded: its transparent holes become a new photo size.
+- Christmas frames are event frames, no longer built-in; "(New)" is removed from their names and the seven original Christmas frames are deleted (migration 0018).
+- Fixed the booth screen height so the frame picker is visible again.
+
 ## 2026-12-05 · Codex
 
 - Use device-neutral camera and pairing labels for phones, tablets, computers and TVs.

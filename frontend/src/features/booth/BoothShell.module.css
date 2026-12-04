@@ -12,6 +12,9 @@
   height: calc(100vh / var(--pb-booth-zoom, 1));
   height: calc(100dvh / var(--pb-booth-zoom, 1));
   z-index: 50;
+  /* The navigation row and the screen stack; the screen takes the rest of the height. */
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
   /* Notches and rounded corners: the booth keeps its controls out of them. */

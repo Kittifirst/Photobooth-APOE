@@ -23,7 +23,6 @@ from photobooth.core.migrations import Migrator
 from photobooth.main import KioskAppOptions, create_kiosk_app
 from photobooth.modules.frames.builtin import builtin_frame_id
 from photobooth.modules.sessions.domain import (
-    MAX_ATTEMPTS_PER_SHOT,
     CaptureAsset,
     CaptureStatus,
     Operation,
@@ -398,9 +397,18 @@ def test_a_photo_may_not_be_retaken_endlessly(
     kiosk_client: TestClient, container: Container
 ) -> None:
     admin, device = booth(kiosk_client, container)
-    activate(kiosk_client, admin, enabled_layouts=["print_3x4"], retake_mode="per_photo")
+    # The event allows two retakes of each photo: three attempts in all.
+    activate(
+        kiosk_client,
+        admin,
+        enabled_layouts=["print_3x4"],
+        retake_mode="per_photo",
+        retakes_per_photo=2,
+    )
     session = choose(kiosk_client, device, start(kiosk_client, device)["id"], PRINT34)
-    for attempt in range(1, MAX_ATTEMPTS_PER_SHOT + 1):
+    assert session["retakes_per_photo"] == 2
+    attempts = 3
+    for attempt in range(1, attempts + 1):
         assert (
             send(
                 kiosk_client, device, session["id"], 1, attempt=attempt, key=f"a{attempt}"
@@ -410,7 +418,7 @@ def test_a_photo_may_not_be_retaken_endlessly(
         retaken = kiosk_client.post(
             f"{SESSIONS}/{session['id']}/retake", json={"shot_index": 1}, headers=device
         )
-        if attempt == MAX_ATTEMPTS_PER_SHOT:
+        if attempt == attempts:
             assert retaken.status_code == 409
         else:
             assert retaken.status_code == 200, retaken.text
