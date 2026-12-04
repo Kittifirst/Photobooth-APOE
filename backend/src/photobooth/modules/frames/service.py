@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Protocol
 
-from photobooth.modules.frames.builtin import BuiltinFrame, builtin_frames
+from photobooth.modules.frames.builtin import BuiltinFrame, builtin_frames, christmas_builtin_frames
 from photobooth.modules.frames.domain import (
     AssetStore,
     FrameAsset,
@@ -21,6 +21,8 @@ from photobooth.modules.frames.domain import (
     check_frame_name,
 )
 from photobooth.modules.templates.domain import PhotoTemplate, TemplateNotFoundError
+
+RETIRED_CHRISTMAS_FRAME_IDS = frozenset(frame.id for frame in christmas_builtin_frames())
 
 
 class TemplateLookup(Protocol):
@@ -191,7 +193,7 @@ class FrameService:
         offered: list[FrameAsset] = []
         for layout in layouts:
             for frame in self._repository.list_frames(layout):
-                if frame.status is not FrameStatus.VALID:
+                if frame.status is not FrameStatus.VALID or frame.id in RETIRED_CHRISTMAS_FRAME_IDS:
                     continue
                 try:
                     self._templates.get(frame.template_key, frame.template_version)
