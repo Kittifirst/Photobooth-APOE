@@ -42,6 +42,7 @@ def test_single_linear_head_is_baseline() -> None:
         "0014_frame_collection",
         "0015_couple_collection",
         "0016_christmas_frames",
+        "0017_anniversary_frames",
     ]
     migrator = Migrator(Path("unused.sqlite"))
     assert migrator.head_revision() == _all_revisions()[-1]

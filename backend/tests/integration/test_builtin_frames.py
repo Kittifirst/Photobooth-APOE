@@ -10,7 +10,9 @@ from fastapi.testclient import TestClient
 
 from photobooth.container import Container
 from photobooth.modules.frames.builtin import (
+    ANNIVERSARY_FAMILIES,
     CHRISTMAS_FAMILIES,
+    CHRISTMAS_VARIANTS,
     COUPLE_FAMILIES,
     FAMILIES,
     LAYOUTS,
@@ -38,7 +40,9 @@ def test_every_packaged_frame_is_valid_for_its_layout(frame: Any) -> None:
     template = TEMPLATES[frame.template_key]
     report = PillowFrameValidator().validate(frame.read(), template)
     assert (report.width, report.height) == (template.width_px, template.height_px)
-    assert all(ratio == 1.0 for ratio in report.slot_transparency)
+    new_families = ANNIVERSARY_FAMILIES + CHRISTMAS_VARIANTS
+    minimum = template.frame_rules.slot_min_transparency if frame.family in new_families else 1.0
+    assert all(ratio >= minimum for ratio in report.slot_transparency)
     assert report.warnings == ()
 
 
@@ -49,9 +53,13 @@ def test_each_frame_family_covers_every_layout() -> None:
         (family.id, key)
         for family in FAMILIES + NEW_FAMILIES + COUPLE_FAMILIES
         for key in (*LAYOUTS, SINGLE_STRIP)
-    } | {(family.id, family.id) for family in CHRISTMAS_FAMILIES}
-    # Each Christmas design has its own photo layout, named after its family.
-    assert set(TEMPLATES) == {*LAYOUTS, SINGLE_STRIP} | {f.id for f in CHRISTMAS_FAMILIES}
+    } | {(family.id, family.id) for family in CHRISTMAS_FAMILIES + ANNIVERSARY_FAMILIES} | {
+        (variant.id, original.id)
+        for variant, original in zip(CHRISTMAS_VARIANTS, CHRISTMAS_FAMILIES, strict=True)
+    }
+    assert set(TEMPLATES) == {*LAYOUTS, SINGLE_STRIP} | {
+        f.id for f in CHRISTMAS_FAMILIES + ANNIVERSARY_FAMILIES
+    }
     ids = [f.id for f in builtin_frames()]
     assert len(set(ids)) == len(ids)  # fixed, distinct ids
     assert builtin_frame_id("midnight", "strip_2x6") == builtin_frame_id("midnight", "strip_2x6")

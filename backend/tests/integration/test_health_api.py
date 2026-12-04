@@ -20,7 +20,7 @@ def test_version_contract(kiosk_client: TestClient) -> None:
     assert body["app_version"] == "0.1.0"
     assert body["api_version"] == 1
     assert body["instance"] == "dummy"
-    assert body["schema_revision"] == "0016_christmas_frames"
+    assert body["schema_revision"] == "0017_anniversary_frames"
 
 
 def test_health_reports_database_error(container: Container) -> None:
@@ -111,6 +111,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
         "/api/admin/retention/events/{profile_id}/remove",
         "/api/admin/system",
         "/api/booth/camera/frame.jpg",
+        "/api/booth/camera/source",
         "/api/admin/screen",
         "/api/admin/screen/cameras",
         "/api/admin/screen/camera",

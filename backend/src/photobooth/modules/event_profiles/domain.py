@@ -17,7 +17,7 @@ COUNTDOWN_MAX_S = 10
 NAME_MAX_LENGTH = 80
 INACTIVITY_MIN_S = 30
 INACTIVITY_MAX_S = 900
-MAX_LAYOUTS = 16
+MAX_LAYOUTS = 24
 NO_SIZES_FOR_ACTIVE = (
     "No photo sizes are available to participants. Choose at least one photo size before this "
     "profile can be the active event."
