@@ -440,6 +440,32 @@ describe('CapturePage (booth)', () => {
     expect(sent[0]?.fields.idempotency_key).toBe(sent[1]?.fields.idempotency_key)
   })
 
+  it('keeps a captured photo when the preview drops during its upload', async () => {
+    const booth = server(visit({ expected_captures: 1 }))
+    let resumeUpload!: () => void
+    const paused = new Promise<void>((resolve) => { resumeUpload = resolve })
+    let uploading = false
+    const { sent } = renderCapture(async (path, init) => {
+      if (path.endsWith('/captures')) {
+        uploading = true
+        await paused
+      }
+      return booth.handler(path, init)
+    })
+    await screen.findByTestId('capture-progress')
+    await oneShot()
+    await waitFor(() => expect(uploading).toBe(true))
+
+    camera.alive = false
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    await act(async () => { resumeUpload() })
+    expect(await screen.findByText('All photos taken')).toBeInTheDocument()
+    expect(sent).toHaveLength(1)
+    expect(camera.photos).toBe(1)
+  })
+
   it('continues where the visit stood after a reload, never repeating a photo', async () => {
     const booth = server(visit({ expected_captures: 6, taken: 4 }))
     const { sent } = renderCapture(booth.handler)

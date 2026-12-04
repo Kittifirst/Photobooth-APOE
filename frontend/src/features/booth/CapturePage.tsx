@@ -211,7 +211,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
       pending.current = null
     }
     if (!waiting) {
-      if (!view || !view.live()) {
+      if (!view) {
         setProblem({ text: cameraMessage('lost'), kind: 'lost' })
         setPhase('ready')
         return
@@ -298,18 +298,18 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
     if (problem) clearTimers()
   }, [clearTimers, problem])
 
-  // The booth watches the camera even between photos, so an unplugged one is noticed at once
-  // instead of leaving the screen counting down towards a picture that can not be taken.
+  // The preview watches for a lost camera between shots. While taking or saving a photo,
+  // that operation owns its error state and the preview cannot interrupt it.
   useEffect(() => {
-    if (!live || problem) return undefined
+    if (!live || problem || !['ready', 'counting', 'between'].includes(phase)) return undefined
     const watch = window.setInterval(() => {
       if (!live.live()) {
         setProblem({ text: cameraMessage('lost'), kind: 'lost' })
-        setPhase((current) => (current === 'complete' ? current : 'ready'))
+        setPhase('ready')
       }
     }, 700)
     return () => window.clearInterval(watch)
-  }, [live, problem])
+  }, [live, phase, problem])
 
   // ---- what the participant can do ---------------------------------------------------------
   const leave = useCallback(

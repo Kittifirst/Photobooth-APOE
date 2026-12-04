@@ -238,7 +238,8 @@ export class TestCamera implements CameraSource {
 const PC_FRAME_PATH = '/api/booth/camera/frame.jpg'
 const PC_PREVIEW_PAUSE_MS = 60
 const PC_RETRY_PAUSE_MS = 500
-const PC_FAILURES_UNTIL_LOST = 3
+const PC_PREVIEW_LOST_MS = 3500
+const PC_SHOT_RETRY_MS = 250
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
@@ -281,6 +282,21 @@ export class PcCamera implements CameraSource {
     }
   }
 
+  private async capture(): Promise<ImageBitmap> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.still(false)
+      } catch (error) {
+        if (
+          attempt === 3 ||
+          !(error instanceof CameraError) ||
+          (error.problem !== 'missing' && error.problem !== 'lost')
+        ) throw error
+        await pause(PC_SHOT_RETRY_MS)
+      }
+    }
+  }
+
   async open(): Promise<CameraView> {
     const first = await this.still(true) // no picture: the booth says so before any countdown
     // The live picture keeps the camera's own shape; each photo is the camera's full picture.
@@ -294,7 +310,7 @@ export class PcCamera implements CameraSource {
     }
     show(first)
     let stopped = false
-    let failures = 0
+    let lastPreview = performance.now()
     void (async () => {
       while (!stopped) {
         try {
@@ -304,23 +320,22 @@ export class PcCamera implements CameraSource {
             break
           }
           show(picture)
-          failures = 0
+          lastPreview = performance.now()
           await pause(PC_PREVIEW_PAUSE_MS)
         } catch {
-          failures += 1
           await pause(PC_RETRY_PAUSE_MS)
         }
       }
     })()
     const stream =
       typeof canvas.captureStream === 'function' ? canvas.captureStream(15) : new MediaStream()
-    const live = () => !stopped && failures < PC_FAILURES_UNTIL_LOST
+    const live = () => !stopped && performance.now() - lastPreview < PC_PREVIEW_LOST_MS
     return {
       stream,
       live,
       photo: async () => {
-        if (!live()) throw new CameraError('lost', cameraMessage('lost'))
-        const picture = await this.still(false)
+        if (stopped) throw new CameraError('lost', cameraMessage('lost'))
+        const picture = await this.capture()
         photoCanvas.width = picture.width || CAPTURE_WIDTH
         photoCanvas.height = picture.height || CAPTURE_HEIGHT
         drawCover(picture, picture.width, picture.height, photoCanvas)

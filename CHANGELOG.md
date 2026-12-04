@@ -2,6 +2,8 @@
 
 ## 2026-12-05 · Codex
 
+- Keep saving a photo through a preview interruption and retry short camera interruptions at capture.
+
 - Moved the camera, photo resolution and TV connection controls into a dedicated Admin page.
 
 - Moved camera, photo resolution, and guest TV settings to their own Admin page.
