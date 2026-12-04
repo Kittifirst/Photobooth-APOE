@@ -19,6 +19,7 @@ import { useBoothMenu } from './boothMenu'
 import { useBoothServices } from './boothServices'
 import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import { DecoratedPhoto } from './DecoratedPhoto'
+import { arrangement, together } from './decorateArrangement'
 import { FilterSwatch } from './FilterSwatch'
 import { FinishDialog } from './FinishDialog'
 import {
@@ -227,6 +228,50 @@ export function DecoratePage() {
   )
   const many = outputs.length > 1
 
+  // ---- photos beside the tools or above them: whichever shows the photos larger here --------
+  const [room, setRoom] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
+  const observer = useRef<ResizeObserver | null>(null)
+  const measureBody = useCallback((body: HTMLDivElement | null) => {
+    observer.current?.disconnect()
+    observer.current = null
+    if (!body || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      // Layout pixels, like the tools' minimum width (the booth may be zoomed).
+      if (body.clientWidth > 0 && body.clientHeight > 0) {
+        setRoom({ width: body.clientWidth, height: body.clientHeight })
+      }
+    }
+    observer.current = new ResizeObserver(measure)
+    observer.current.observe(body)
+    measure()
+  }, [])
+  const arranged = arrangement(outputs, room)
+
+  // Each photo gets exactly its own shape at the largest size the photo area allows, so the
+  // marked photo's outline is the photo itself (not a taller box around it).
+  const [photoArea, setPhotoArea] = useState<{ width: number; height: number } | null>(null)
+  const areaObserver = useRef<ResizeObserver | null>(null)
+  const measureArea = useCallback((list: HTMLUListElement | null) => {
+    areaObserver.current?.disconnect()
+    areaObserver.current = null
+    if (!list || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      // Layout pixels (clientWidth), not getBoundingClientRect: the booth may be zoomed, and
+      // the sizes set below are layout pixels too.
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0
+      const width = list.clientWidth - gap * (list.children.length - 1)
+      if (width > 0 && list.clientHeight > 0) setPhotoArea({ width, height: list.clientHeight })
+    }
+    areaObserver.current = new ResizeObserver(measure)
+    areaObserver.current.observe(list)
+    measure()
+  }, [])
+  const all = together(outputs)
+  const fit =
+    photoArea && all.width > 0 && all.height > 0
+      ? Math.min(photoArea.width / all.width, photoArea.height / all.height)
+      : null
+
   return (
     <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Decorate your photos">
@@ -270,8 +315,18 @@ export function DecoratePage() {
               </EventText>
             </div>
 
-            <div className={styles.body}>
-              <ul className={styles.outputs} data-count={outputs.length} aria-label="Your photos">
+            <div
+              className={styles.body}
+              ref={measureBody}
+              data-arrangement={arranged}
+              data-testid="decorate-body"
+            >
+              <ul
+                className={styles.outputs}
+                data-count={outputs.length}
+                aria-label="Your photos"
+                ref={measureArea}
+              >
                 {outputs.map((output) => {
                   const index = output.output_index
                   return (
@@ -279,6 +334,15 @@ export function DecoratePage() {
                       key={index}
                       className={styles.output}
                       data-active={!many || index === active ? '' : undefined}
+                      style={
+                        fit
+                          ? {
+                              width: Math.floor(output.width * fit),
+                              height: Math.floor(output.height * fit),
+                              flex: '0 0 auto',
+                            }
+                          : undefined
+                      }
                     >
                       <DecoratedPhoto
                         output={output}

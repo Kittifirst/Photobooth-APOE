@@ -280,3 +280,20 @@
   padding: 5px;
   font-size: 13px;
 }
+
+/* Photos beside the tools or above them, chosen from the frame's shape and the screen
+   (decorateArrangement.ts). These come last so they decide on every screen. */
+.body[data-arrangement='side'] {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 36%, 520px);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.body[data-arrangement='stack'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
+}
+
+/* Beside a tall strip the tools are a narrow column: the tabs and choices stack tighter. */
+.body[data-arrangement='side'] .stickers {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+}

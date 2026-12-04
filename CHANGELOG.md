@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 · Claude (preview: decorate layout)
+
+- Preview, not for main yet: the decorate page places the photos beside the tools or above them, whichever shows them larger on this screen. A tall strip sits on the left with the tools on its right; a squat frame sits on top with the tools below; a landscape computer usually keeps the tools beside the photo. Each photo is drawn at its own shape, so the marked photo's outline is the photo itself.
+
 ## 2026-12-05 · Claude
 
 - Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 180 s, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).

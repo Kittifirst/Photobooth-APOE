@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+
+import { arrangement, together } from './decorateArrangement'
+
+const portraitTv = { width: 1080, height: 1500 }
+const landscapePc = { width: 1600, height: 760 }
+const strip = { width: 600, height: 1800 } // 2x6
+const print4x6 = { width: 1200, height: 1800 }
+const squat = { width: 1500, height: 1200 } // wider than tall
+const wide = { width: 1800, height: 900 }
+
+describe('where the decorating tools go', () => {
+  it('puts a tall strip on the left and the tools on its right, even on a portrait TV', () => {
+    expect(arrangement([strip], portraitTv)).toBe('side')
+    expect(arrangement([strip], landscapePc)).toBe('side')
+  })
+
+  it('puts a squat or wide frame on top and the tools below on a portrait TV', () => {
+    expect(arrangement([squat], portraitTv)).toBe('stack')
+    expect(arrangement([wide], portraitTv)).toBe('stack')
+  })
+
+  it('keeps the tools beside the photo on a landscape computer', () => {
+    expect(arrangement([print4x6], landscapePc)).toBe('side')
+    expect(arrangement([squat], landscapePc)).toBe('side')
+  })
+
+  it('treats two strips shown together as one picture', () => {
+    expect(together([strip, strip])).toEqual({ width: 1200, height: 1800 })
+  })
+
+  it('falls back to the screen shape before sizes are known', () => {
+    expect(arrangement([], portraitTv)).toBe('stack')
+    expect(arrangement([], landscapePc)).toBe('side')
+  })
+})
