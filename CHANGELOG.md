@@ -2,6 +2,10 @@
 
 ## 2026-12-05 · Codex
 
+- Moved the camera, photo resolution and TV connection controls into a dedicated Admin page.
+
+- Moved camera, photo resolution, and guest TV settings to their own Admin page.
+
 - The Guest start page extends the event background behind its reserved back-button row.
 - Admin can choose 1080p, 2K (2048 px), 1440p or 4K capture output for Photobooth APOE.
 

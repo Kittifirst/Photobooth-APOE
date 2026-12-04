@@ -4,6 +4,7 @@ import { AdminAuthProvider } from '../features/admin/api/AdminAuthProvider'
 import { ActivityPage } from '../features/admin/pages/ActivityPage'
 import { AdminGate } from '../features/admin/pages/AdminGate'
 import { BoothTestPage } from '../features/admin/pages/BoothTestPage'
+import { CameraScreenPage } from '../features/admin/pages/CameraScreenPage'
 import { FrameManagerPage } from '../features/admin/pages/FrameManagerPage'
 import { HistoryPage } from '../features/admin/pages/HistoryPage'
 import { ProfileEditorPage } from '../features/admin/pages/ProfileEditorPage'
@@ -42,6 +43,7 @@ export const routes = [
       { path: 'history', element: <HistoryPage /> },
       { path: 'statistics', element: <StatisticsPage /> },
       { path: 'activity', element: <ActivityPage /> },
+      { path: 'camera', element: <CameraScreenPage /> },
       { path: 'retention', element: <RetentionPage /> },
       { path: 'system', element: <SystemPage /> },
     ],

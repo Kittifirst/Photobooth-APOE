@@ -5,12 +5,12 @@ import { useAdminApi } from '../../../shared/api/AdminApiContext'
 import styles from './BoothTestPage.module.css'
 
 /**
- * "TV screen": the booth on a TV's browser, photographing with this PC's camera.
+ * Camera and TV settings for the participant booth.
  *
  * The organizer picks which of this PC's cameras the TV booth uses (a still of each tells them
  * apart) and shows a six-digit code to type on the TV. Admin itself never opens on the TV.
  */
-export function TvScreenPanel() {
+export function CameraScreenPage() {
   const admin = useAdminApi()
   const [screen, setScreen] = useState<ScreenDetails | null>(null)
   const [cameras, setCameras] = useState<PcCamera[] | null>(null)
@@ -77,13 +77,10 @@ export function TvScreenPanel() {
   const loading = screen === null && problem === null
 
   return (
-    <section className={styles.tv} aria-labelledby="tv-screen-heading">
-      <h2 id="tv-screen-heading" className={styles.subheading}>
-        TV screen
-      </h2>
+    <section className={styles.page} aria-labelledby="camera-screen-heading">
+      <h1 id="camera-screen-heading" className={styles.heading}>Camera and TV</h1>
       <p className={styles.intro}>
-        Guests can use the booth on a TV on the same Wi-Fi. The TV shows the booth and takes the
-        touches; this PC&apos;s camera takes the photos.
+        Choose the camera and photo resolution, or connect a guest TV on the same network.
       </p>
 
       {loading && <p className={styles.hint}>Loading…</p>}
@@ -103,7 +100,7 @@ export function TvScreenPanel() {
       {screen && (
         <>
           <label className={styles.field}>
-            <span className={styles.label}>Camera for the TV booth</span>
+            <span className={styles.label}>Booth PC camera</span>
             <select
               className={styles.select}
               value={chosen === null ? '' : String(chosen)}
@@ -164,7 +161,7 @@ export function TvScreenPanel() {
 
           {screen.tv_url && (
             <div className={styles.field}>
-              <span className={styles.label}>Connect a TV</span>
+              <h2 className={styles.subheading}>Connect a guest TV</h2>
               <p className={styles.hint}>
                 On the TV, open <strong className={styles.address}>{screen.tv_url}</strong> and
                 type the code.
