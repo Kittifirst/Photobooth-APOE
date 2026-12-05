@@ -66,7 +66,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
         container.settings.config_dir / drive.DRIVE_CONFIG_NAME,
         {
             "client_id": "client",
-            "client_secret": "secret",
+            "client_secret": "SYNTHETIC-TEST-VALUE",  # a placeholder the secrets guard accepts
             "refresh_token": "refresh",
             "root_id": "studio-root",
         },

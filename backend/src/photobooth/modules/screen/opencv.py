@@ -181,8 +181,10 @@ class OpenCvCameras:
         if self._hub is None:
             return {}
         with self._lock:
-            if (self._hub_asked_at is not None
-                    and time.monotonic() - self._hub_asked_at < HUB_RETRY_SECONDS):
+            if (
+                self._hub_asked_at is not None
+                and time.monotonic() - self._hub_asked_at < HUB_RETRY_SECONDS
+            ):
                 return self._hub_known
         fresh = {camera.index: camera for camera in self._hub.list()}
         with self._lock:

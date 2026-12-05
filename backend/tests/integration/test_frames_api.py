@@ -22,8 +22,13 @@ BASE = "/api/admin/frames"
 
 
 def custom(frames: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Only the frames an admin uploaded (the built-in library is always there)."""
-    return [frame for frame in frames if not frame["builtin"]]
+    """Only the frames an admin uploaded (the built-in library and the Christmas event frames,
+    which ship with the app, are always there)."""
+    return [
+        frame
+        for frame in frames
+        if not frame["builtin"] and not frame["template_key"].startswith("xmas_")
+    ]
 
 
 def upload(

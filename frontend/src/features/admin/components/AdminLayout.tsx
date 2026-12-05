@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useImmersive } from '../../../shared/ui/immersive'
 import { StudioMark } from '../../../shared/ui/StudioArtwork'
+import { useStudioBrand } from '../../../shared/ui/studioBrand'
 import styles from './AdminLayout.module.css'
 
 const menu = [
@@ -20,6 +21,7 @@ export function AdminLayout({ username, onLogout, children }: {
   username:string|null; onLogout:()=>Promise<void>; children:ReactNode
 }) {
   const [signingOut,setSigningOut] = useState(false)
+  const brand = useStudioBrand()
   const [logoutFailed,setLogoutFailed] = useState(false)
   const immersive = useImmersive()
   const { pathname } = useLocation()
@@ -32,7 +34,7 @@ export function AdminLayout({ username, onLogout, children }: {
   return <div className={styles.layout} data-admin-shell="" data-immersive={immersive?'':undefined}>
     {!immersive && <>
       <aside className={styles.sidebar}>
-        <Link to="/admin/overview" className={styles.brand} aria-label="APOE Photobooth overview"><span className={styles.brandMark}><StudioMark /></span><span>APOE<span className={styles.brandSmall}>PHOTOBOOTH STUDIO</span></span></Link>
+        <Link to="/admin/overview" className={styles.brand} aria-label={`${brand.name} overview`}><span className={styles.brandMark}><StudioMark /></span><span>{brand.name}<span className={styles.brandSmall}>{`${brand.tagline} STUDIO`.trim()}</span></span></Link>
         <nav className={styles.nav} aria-label="Admin navigation">
           {menu.map(item=><div key={item.path}>
             {item.group && <p className={styles.group}>{item.group}</p>}

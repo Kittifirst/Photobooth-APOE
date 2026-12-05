@@ -249,6 +249,7 @@ def test_start_screen_gives_only_presentation_data(
         "theme",
         "start_screen",
         "countdown_seconds",
+        "footer",
     }
     # No asset ids, storage, profile internals or admin-only texts reach participants.
     text = menu.text

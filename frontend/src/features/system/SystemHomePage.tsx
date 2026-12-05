@@ -5,6 +5,7 @@ import photoStrips from '../../assets/studio-photo-strips.webp'
 import { useApiClient } from '../../shared/api/ApiClientContext'
 import type { InstanceName } from '../../shared/config/instance'
 import { StudioMark } from '../../shared/ui/StudioArtwork'
+import { useStudioBrand } from '../../shared/ui/studioBrand'
 import { HealthStatus } from './HealthStatus'
 import { PairingStatus } from './PairingStatus'
 import styles from './SystemHomePage.module.css'
@@ -22,12 +23,13 @@ function Version() {
 }
 
 export function SystemHomePage({ instance }: { instance: InstanceName }) {
+  const brand = useStudioBrand()
   return (
     <div className={styles.page} lang="th">
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
           <span className={styles.brandIcon}><StudioMark /></span>
-          <span>APOE<small>PHOTOBOOTH</small></span>
+          <span>{brand.name}{brand.tagline && <small>{brand.tagline}</small>}</span>
         </Link>
         <Link to="/admin" className={styles.adminLink}>
           หน้าจัดการ <span aria-hidden="true">↗</span>

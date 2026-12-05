@@ -35,9 +35,7 @@ def _u(value: float) -> float:
     return value * SIDE / 100
 
 
-def _box(
-    left: float, top: float, right: float, bottom: float
-) -> tuple[float, float, float, float]:
+def _box(left: float, top: float, right: float, bottom: float) -> tuple[float, float, float, float]:
     return _u(left), _u(top), _u(right), _u(bottom)
 
 
@@ -45,12 +43,8 @@ def _points(*points: tuple[float, float]) -> list[tuple[float, float]]:
     return [(_u(x), _u(y)) for x, y in points]
 
 
-def _dot(
-    draw: ImageDraw.ImageDraw, x: float, y: float, r: float, fill, outline=None, width=0
-):
-    draw.ellipse(
-        _box(x - r, y - r, x + r, y + r), fill=fill, outline=outline, width=width
-    )
+def _dot(draw: ImageDraw.ImageDraw, x: float, y: float, r: float, fill, outline=None, width=0):
+    draw.ellipse(_box(x - r, y - r, x + r, y + r), fill=fill, outline=outline, width=width)
 
 
 def _stroke(draw: ImageDraw.ImageDraw, points, width: float, fill) -> None:
@@ -66,9 +60,7 @@ def _image(draw: ImageDraw.ImageDraw) -> Image.Image:
     return draw._image  # type: ignore[attr-defined]  # the layer this drawing paints on
 
 
-def _star_points(
-    cx: float, cy: float, outer: float, inner: float, points: int, turn: float = 0
-):
+def _star_points(cx: float, cy: float, outer: float, inner: float, points: int, turn: float = 0):
     result = []
     for i in range(points * 2):
         radius = outer if i % 2 == 0 else inner
@@ -97,12 +89,8 @@ def _santa_hat(draw: ImageDraw.ImageDraw) -> None:
         ),
         fill=XRED,
     )
-    draw.polygon(
-        _points((56, 19), (72, 30), (84, 44), (90, 56), (80, 54), (70, 40)), fill=XRED
-    )
-    draw.polygon(
-        _points((30, 30), (22, 50), (16, 72), (28, 72), (32, 48)), fill=XRED_DARK
-    )
+    draw.polygon(_points((56, 19), (72, 30), (84, 44), (90, 56), (80, 54), (70, 40)), fill=XRED)
+    draw.polygon(_points((30, 30), (22, 50), (16, 72), (28, 72), (32, 48)), fill=XRED_DARK)
     _dot(draw, 88, 58, 10, SNOW, SNOW_SHADE, round(_u(1.4)))
     draw.rounded_rectangle(
         _box(6, 66, 94, 88),
@@ -142,9 +130,7 @@ def _santa_beard(draw: ImageDraw.ImageDraw) -> None:
         draw.ellipse(_box(cx - 16, 29, cx + 16, 44), fill=SNOW)
         _dot(draw, 50 + side * 31, 33, 5, SNOW, SNOW_SHADE, round(_u(1.2)))
     for x in (30, 50, 70):
-        draw.arc(
-            _box(x - 8, 62, x + 8, 78), 20, 160, fill=SNOW_SHADE, width=round(_u(1.6))
-        )
+        draw.arc(_box(x - 8, 62, x + 8, 78), 20, 160, fill=SNOW_SHADE, width=round(_u(1.6)))
 
 
 def _antler(draw: ImageDraw.ImageDraw, side: int) -> None:
@@ -176,9 +162,7 @@ def _xmas_tree(draw: ImageDraw.ImageDraw) -> None:
     )  # bottom y, half width at the bottom, top y
     for bottom, half, _top in tiers:
         draw.polygon(
-            _points(
-                (50 - half - 8, bottom), (50 + half + 8, bottom), (50, bottom - 40)
-            ),
+            _points((50 - half - 8, bottom), (50 + half + 8, bottom), (50, bottom - 40)),
             fill=PINE_DARK,
         )
         draw.polygon(
@@ -315,9 +299,7 @@ def _jingle_bell(draw: ImageDraw.ImageDraw) -> None:
     draw.polygon(bell, fill=GOLD, outline=GOLD_DARK, width=round(_u(1.6)))
     draw.rounded_rectangle(_box(18, 72, 82, 82), radius=_u(5), fill=GOLD_DARK)
     _dot(draw, 50, 86, 7, GOLD_DARK)
-    draw.line(
-        _points((38, 44), (34, 66)), fill=(255, 236, 160, 255), width=round(_u(3.4))
-    )
+    draw.line(_points((38, 44), (34, 66)), fill=(255, 236, 160, 255), width=round(_u(3.4)))
     # The bow on top: two loops and two tails.
     draw.polygon(_points((50, 24), (30, 10), (28, 30)), fill=XRED)
     draw.polygon(_points((50, 24), (70, 10), (72, 30)), fill=XRED)
@@ -377,9 +359,7 @@ def _merry_christmas(draw: ImageDraw.ImageDraw) -> None:
         outline=XRED_DARK,
         width=round(_u(1.4)),
     )
-    draw.rounded_rectangle(
-        _box(6, 26, 94, 74), radius=_u(11), outline=SNOW, width=round(_u(1))
-    )
+    draw.rounded_rectangle(_box(6, 26, 94, 74), radius=_u(11), outline=SNOW, width=round(_u(1)))
     for line, y, size in (("Merry", 40, 19), ("Christmas", 61, 15)):
         font = ImageFont.load_default(size=round(_u(size)))
         box = draw.textbbox((0, 0), line, font=font, stroke_width=round(_u(0.6)))

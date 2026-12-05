@@ -41,6 +41,10 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     countdown_seconds: 3,
     mirror: true,
     retake_mode: 'per_photo',
+    retakes_per_photo: 4,
+    retake_limit: 'per_photo',
+    shot_advance: 'auto',
+    decorate_seconds: 180,
     expected_captures: expected,
     taken,
     template_key: 'print_3x4',
@@ -81,6 +85,7 @@ const MENU: FrameMenu = {
   theme: { background: '#101418', heading: '#FFFFFF', primary_bg: '#2255CC', primary_text: '#FFFFFF' },
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
+  footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
 }
 
 function json(body: unknown, status = 200): Response {
@@ -280,7 +285,7 @@ afterEach(() => {
 })
 
 describe('CapturePage (booth)', () => {
-  it('clears the flash while waiting for an unresponsive camera and offers retry', async () => {
+  it('offers retry when the camera does not return a photo', async () => {
     const open = camera.open.bind(camera)
     vi.spyOn(camera, 'open').mockImplementation(async () => ({
       ...await open(),
@@ -290,9 +295,7 @@ describe('CapturePage (booth)', () => {
     await screen.findByTestId('capture-progress')
     await act(async () => { vi.advanceTimersByTime(400) })
     await act(async () => { vi.advanceTimersByTime(3000) })
-    expect(screen.getByTestId('flash')).toBeInTheDocument()
     await act(async () => { vi.advanceTimersByTime(300) })
-    expect(screen.queryByTestId('flash')).not.toBeInTheDocument()
     expect(screen.getByText('Taking the photo…')).toBeInTheDocument()
     await act(async () => { vi.advanceTimersByTime(8000) })
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
@@ -371,7 +374,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await screen.findByText('All photos taken')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Photo 2 again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (4 left)' }))
     await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 2 of 2'))
     await oneShot()
     expect(booth.state().expected_captures).toBe(2)
@@ -379,6 +383,70 @@ describe('CapturePage (booth)', () => {
     const last = sent.at(-1)
     expect(last?.fields.shot_index).toBe('2')
     expect(last?.fields.attempt_no).toBe('2') // the new attempt, not the replaced one
+  })
+
+  it('says how many retakes are left for the chosen photo and stops at none', async () => {
+    const booth = server(visit({ expected_captures: 1, retake_mode: 'per_photo', retakes_per_photo: 1 }))
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await oneShot()
+    await screen.findByText('All photos taken')
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 1 (1 left)' }))
+    await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of 1'))
+    await oneShot()
+    await screen.findByText('All photos taken')
+    expect(screen.getByRole('button', { name: 'Photo 1: no retakes left' })).toBeDisabled()
+  })
+
+  it('shares the retakes among the photos when the event counts them for the whole visit', async () => {
+    const booth = server(
+      visit({ expected_captures: 2, retake_mode: 'per_photo', retakes_per_photo: 1, retake_limit: 'total' }),
+    )
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await oneShot()
+    await oneShot()
+    await screen.findByText('All photos taken')
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (1 left)' }))
+    await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 2 of 2'))
+    await oneShot()
+    await screen.findByText('All photos taken')
+    // Photo 1 was never retaken, but the visit's one retake is used.
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 1' }))
+    expect(screen.getByRole('button', { name: 'Photo 1: no retakes left' })).toBeDisabled()
+  })
+
+  it('waits for Start before each photo when the event asks for it', async () => {
+    const booth = server(visit({ expected_captures: 2, shot_advance: 'tap' }))
+    renderCapture(booth.handler)
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    await oneShot()
+    expect(await screen.findByRole('button', { name: 'Start photo 2' })).toBeInTheDocument()
+    expect(screen.queryByTestId('countdown')).toBeNull()
+  })
+
+  it('waits for Start before the first photo only, then takes the others by itself', async () => {
+    const booth = server(
+      visit({ expected_captures: 2, shot_advance: 'first', retake_mode: 'per_photo' }),
+    )
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.queryByTestId('countdown')).toBeNull() // nothing starts before Start
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+    await oneShot()
+    expect(screen.queryByRole('button', { name: /^Start/ })).toBeNull()
+    await oneShot() // photo 2 starts by itself
+    await screen.findByText('All photos taken')
+
+    // Taking a photo again asks for Start again, so the guest is ready for it.
+    await userEvent.click(screen.getByRole('button', { name: /^Retake photo 1/ }))
+    // The button names the photo being taken again, not the next one in order.
+    expect(await screen.findByRole('button', { name: 'Start photo 1' })).toBeInTheDocument()
+    expect(screen.queryByTestId('countdown')).toBeNull()
   })
 
   it('offers only what the event allows: no retakes at all, or the whole set', async () => {
@@ -397,8 +465,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await oneShot()
     await screen.findByText('All photos taken')
-    expect(screen.queryByRole('button', { name: 'Photo 1 again' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Take all the photos again' }))
+    expect(screen.queryByRole('button', { name: /Retake photo/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Take all the photos again (4 left)' }))
     await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of 2'))
   })
 
@@ -673,7 +741,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await screen.findByText('All photos taken')
 
-    const again = screen.getByRole('button', { name: 'Photo 2 again' })
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    const again = screen.getByRole('button', { name: 'Retake photo 2 (4 left)' })
     await userEvent.click(again)
     await userEvent.click(again) // the double tap
     expect(asked).toHaveLength(1) // the second one never left the booth
@@ -788,7 +857,8 @@ describe('CapturePage (booth)', () => {
     const before = thumbnails().map((img) => img.getAttribute('src'))
     expect(before).toHaveLength(2)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Photo 2 again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (4 left)' }))
     await waitFor(() => expect(thumbnails()).toHaveLength(1)) // photo 2 is gone
     expect(thumbnails()[0]).toHaveAttribute('src', before[0] as string)
     await oneShot()

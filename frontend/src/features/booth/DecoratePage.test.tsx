@@ -32,6 +32,10 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     countdown_seconds: 3,
     mirror: true,
     retake_mode: 'per_photo',
+    retakes_per_photo: 4,
+    retake_limit: 'per_photo',
+    shot_advance: 'auto',
+    decorate_seconds: 180,
     inactivity_timeout_s: 60,
     expected_captures: 6,
     taken: 6,
@@ -86,6 +90,7 @@ const MENU: FrameMenu = {
   theme: { background: '#101418', heading: '#FFFFFF', primary_bg: '#AA3311', primary_text: '#FFFFFF' },
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
+  footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
 }
 
 function json(body: unknown, status = 200): Response {
