@@ -6,7 +6,9 @@
   height: calc(var(--pb-footer-h) * 1vh / var(--pb-booth-zoom, 1));
   height: calc(var(--pb-footer-h) * 1dvh / var(--pb-booth-zoom, 1));
   width: 100%;
-  padding: 0.6vh 6vw;
+  /* A share of the band's own width: screen units (vw) ignore the booth zoom, and on the
+     zoomed 4K booth 6vw ate almost half the band. */
+  padding: 0 6%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -38,7 +40,8 @@
     sans-serif;
   font-weight: 700;
   letter-spacing: -0.01em;
-  /* A share of the band's height, but never wider than the band. */
-  font-size: min(42cqh, 5.4cqw);
+  /* Half the band's height, but never wider than the band: "a Place on earth ." fills about
+     half the screen width, as large as the start page's heading. */
+  font-size: min(50cqh, 7cqw);
   line-height: 1;
 }
