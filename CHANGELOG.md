@@ -3,6 +3,7 @@
 ## 2026-12-05 · Claude (preview: decorate layout)
 
 - Preview, not for main yet: the decorate page places the photos beside the tools or above them, whichever shows them larger on this screen. A tall strip sits on the left with the tools on its right; a squat frame sits on top with the tools below; a landscape computer usually keeps the tools beside the photo. Each photo is drawn at its own shape, so the marked photo's outline is the photo itself.
+- Beside the photos the tools are a narrow column (two stickers or filters a row, scrolled for more), so two strips also sit side by side with the tools on a 4K portrait TV.
 
 ## 2026-12-05 · Claude
 

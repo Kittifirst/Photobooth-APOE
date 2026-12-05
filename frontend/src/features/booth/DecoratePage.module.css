@@ -284,7 +284,7 @@
 /* Photos beside the tools or above them, chosen from the frame's shape and the screen
    (decorateArrangement.ts). These come last so they decide on every screen. */
 .body[data-arrangement='side'] {
-  grid-template-columns: minmax(0, 1fr) clamp(260px, 36%, 520px);
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 18%, 360px);
   grid-template-rows: minmax(0, 1fr);
 }
 
@@ -293,7 +293,23 @@
   grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
 }
 
-/* Beside a tall strip the tools are a narrow column: the tabs and choices stack tighter. */
-.body[data-arrangement='side'] .stickers {
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+/* Beside a tall strip the tools are a narrow column of two choices a row: the photos get the
+   width, and the guest scrolls the column for more stickers. */
+.body[data-arrangement='side'] .tools {
+  padding: 8px;
+}
+
+.body[data-arrangement='side'] .tabs {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.body[data-arrangement='side'] .panel p {
+  font-size: 0.85em;
+}
+
+.body[data-arrangement='side'] .stickers,
+.body[data-arrangement='side'] .filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }

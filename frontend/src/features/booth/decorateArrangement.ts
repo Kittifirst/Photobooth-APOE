@@ -11,8 +11,8 @@ export type Arrangement = 'side' | 'stack'
 type Size = { width: number; height: number }
 
 /** Share of the width the tools take when beside the photos (never narrower than this). */
-export const SIDE_TOOLS_SHARE = 0.36
-export const SIDE_TOOLS_MIN_PX = 260
+export const SIDE_TOOLS_SHARE = 0.18
+export const SIDE_TOOLS_MIN_PX = 140
 /** Share of the height the tools take when under the photos. */
 export const STACK_TOOLS_SHARE = 0.3
 
