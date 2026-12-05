@@ -2,7 +2,7 @@
 
 ## 2026-12-05 · Claude
 
-- Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 180 s, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
+- Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 300 s, 5 minutes, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
 - The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.
 - The camera preview has the shape of the frame's photo area, so what guests see is what the photo shows.
 - One steady light around the preview from the first photo until the last, instead of a white flash for each photo.

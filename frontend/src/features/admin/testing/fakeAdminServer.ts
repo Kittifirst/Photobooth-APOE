@@ -362,7 +362,7 @@ export class FakeAdminServer {
         retake_mode: 'per_photo',
         retakes_per_photo: 4,
         shot_advance: 'auto',
-        decorate_seconds: 180,
+        decorate_seconds: 300,
         hidden_frames: [],
         delivery_mode: 'local_link',
         ...settings,
