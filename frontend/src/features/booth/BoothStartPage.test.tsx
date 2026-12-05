@@ -69,6 +69,7 @@ describe('BoothStartPage (the real participant start screen)', () => {
   it('shows the background, the logo, the theme and the Start text, and nothing else', async () => {
     renderBooth(() => json(FULL))
     const screenEl = await screen.findByRole('group', { name: 'Start screen' })
+    expect(within(screenEl).getByRole('heading', { name: 'Photobooth' })).toBeInTheDocument()
     expect(screen.getByTestId('booth-shell').style.backgroundImage).toContain('/api/booth/start/background?v=def')
     expect(screenEl.style.getPropertyValue(tokenVar('primary_bg'))).toBe('#AA2244')
     expect(within(screenEl).getAllByRole('img')).toHaveLength(1)
