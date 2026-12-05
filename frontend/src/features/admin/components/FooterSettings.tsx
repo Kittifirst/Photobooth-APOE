@@ -89,8 +89,8 @@ export function FooterSettings({
                 aria-describedby="help-footer-text"
               />
               <p id="help-footer-text" className={page.helperText}>
-                Up to {FOOTER_LIMITS.textMax} characters. A short first word (“a”, “the”) is set
-                small and italic.
+                Up to {FOOTER_LIMITS.textMax} characters, shown exactly as typed (capitals and
+                small letters as you write them), in heavy Century Gothic letters.
               </p>
             </div>
           )}
