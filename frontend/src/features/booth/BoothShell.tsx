@@ -1,3 +1,4 @@
+import { useActivityToolbarTheme } from './useActivityToolbarTheme'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 import { themeStyle, type ThemeTokens } from '../../shared/eventTheme/theme'
@@ -29,6 +30,7 @@ export function BoothShell({ children, tokens, startBackground }: {
   tokens?: ThemeTokens
   startBackground?: string | null
 }) {
+  useActivityToolbarTheme()
   useEnterImmersive()
   const { zoom, tall } = useBoothZoom()
   const api = useApiClient()
