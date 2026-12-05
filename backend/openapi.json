@@ -273,7 +273,7 @@
             "type": "integer"
           },
           "shot_advance": {
-            "description": "auto: photos start by themselves; tap: guest presses Start",
+            "description": "auto: photos start by themselves; tap: guest presses Start before each; first: guest presses Start once, then the others start by themselves",
             "title": "Shot Advance",
             "type": "string"
           },
@@ -2056,7 +2056,7 @@
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
             "default": "auto",
-            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {
             "default": "Start",
@@ -2246,7 +2246,7 @@
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
             "default": "auto",
-            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {
             "default": "Start",
@@ -2439,7 +2439,7 @@
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
             "default": "auto",
-            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {
             "default": "Start",
@@ -2967,7 +2967,8 @@
         "description": "How the next photo of a session starts.",
         "enum": [
           "auto",
-          "tap"
+          "tap",
+          "first"
         ],
         "title": "ShotAdvance",
         "type": "string"

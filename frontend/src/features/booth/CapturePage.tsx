@@ -285,9 +285,13 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
     }, seconds * 1000)
   }, [clearTimers, later, live, next, problem, sendPhoto, session])
 
-  // The next photo starts by itself once the booth is ready for it, unless the event asks the
-  // guest to press Start before each photo.
-  const byTap = session?.shot_advance === 'tap'
+  // The next photo starts by itself once the booth is ready for it, unless the guest has to
+  // press Start first: before each photo ('tap'), or once ('first'), after which the other
+  // photos follow by themselves. Taking a photo again asks for Start again in 'first', so the
+  // guest is ready for it.
+  const [pressedStart, setPressedStart] = useState(false)
+  const byTap =
+    session?.shot_advance === 'tap' || (session?.shot_advance === 'first' && !pressedStart)
   useEffect(() => {
     if (byTap || phase !== 'ready' || problem || !next || !live) return
     const start = window.setTimeout(() => startCountdown(), 400)
@@ -359,6 +363,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
       // The version says which state of the visit this answers, so a second tap that arrives
       // after a new photo can not throw that photo away (P67-006).
       const updated = await api.retakeCapture(session.id, shotIndex, session.state_version)
+      setPressedStart(false)
       setSession(updated)
       setPhase('ready')
     } catch {
@@ -494,9 +499,12 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
               <EventButton
                 variant="primary"
                 className={styles.startShot}
-                onClick={() => startCountdown()}
+                onClick={() => {
+                  setPressedStart(true)
+                  startCountdown()
+                }}
               >
-                {taken === 0 ? 'Start' : `Start photo ${Math.min(taken + 1, total)}`}
+                {taken === 0 ? 'Start' : `Start photo ${next?.shot_index ?? Math.min(taken + 1, total)}`}
               </EventButton>
             )}
             {phase === 'sending' && (

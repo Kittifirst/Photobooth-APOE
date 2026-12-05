@@ -138,7 +138,9 @@ class ProfileSettingsBody(BaseModel):
     )
     shot_advance: ShotAdvance = Field(
         default=ShotAdvance.AUTO,
-        description="auto: each photo's countdown starts by itself; tap: the guest presses Start",
+        description="auto: each photo's countdown starts by itself; tap: the guest presses "
+        "Start before each photo; first: the guest presses Start once, then the others start "
+        "by themselves",
     )
     decorate_seconds: int = Field(
         default=DECORATE_SECONDS,

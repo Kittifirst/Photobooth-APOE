@@ -1,5 +1,7 @@
 # Changelog
 
+- Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
+
 ## 2026-12-05 · Claude (preview: logo area)
 
 - Preview, not for main yet: every booth screen from choosing a frame on shows the client's mark in the band at the bottom (the space under the raised controls); the start page has its large logo instead. Each Event Profile chooses words (a wordmark, "a Place on earth ." by default), its own logo picture (fitted automatically, never cropped) or nothing, and the height as 4–16% of the screen (migration 0019).
@@ -8,6 +10,7 @@
 
 ## 2026-12-05 · Claude
 
+- Event Profiles can ask guests to press Start for the first photo only; the other photos then start by themselves. When a photo is taken again, its Start button names that photo.
 - Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 300 s, 5 minutes, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
 - The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.
 - The camera preview has the shape of the frame's photo area, so what guests see is what the photo shows.
