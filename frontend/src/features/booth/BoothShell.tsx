@@ -68,7 +68,9 @@ export function BoothShell({ children, tokens, startBackground }: {
       style={{
         '--pb-booth-zoom': String(zoom),
         ...themeStyle(tokens ?? {}),
-        backgroundImage: startBackground ? `url("${startBackground}")` : undefined,
+        backgroundImage: startBackground
+          ? `linear-gradient(180deg, transparent 7%, #111b2d38 33%, #111b2d21 56%, transparent 82%), url("${startBackground}")`
+          : undefined,
       } as CSSProperties}
     >
       {back && <div className={styles.backBar}><BackToActivities href={back} /></div>}

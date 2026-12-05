@@ -58,21 +58,44 @@
 }
 
 .activityName {
-  /* Text in the theme's heading colour inside a halo of its surface colour. The theme keeps those
-     two apart and the heading readable on the background, so the name stands out on any theme;
-     the halo also keeps it readable on a background picture. */
   transform: translateY(clamp(-64px, -3cqw, -18px));
   margin: 0 0 calc(-0.5 * clamp(24px, 7cqw, 96px));
   max-width: 100%;
-  color: var(--ev-heading);
+  color: var(--booth-title-fill, var(--ev-heading));
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(44px, 10.75cqw, 138px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -.045em;
-  -webkit-text-stroke: .09em var(--ev-surface);
+  -webkit-text-stroke: .095em var(--booth-title-outline);
   paint-order: stroke fill;
-  text-shadow: 0 .05em .12em color-mix(in srgb, var(--ev-heading) 45%, transparent);
+  text-shadow: 0 .045em .065em var(--booth-title-glow);
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+@media (orientation: portrait) and (min-height: 1400px) {
+  .activityName {
+    font-size: clamp(43px, 10.7cqw, 132px);
+    transform: translateY(-18px);
+    margin-bottom: calc(-.72 * clamp(24px, 7cqw, 96px));
+  }
+}
+
+/* The embedded landscape booth has less vertical space than the portrait kiosk. Keep
+   its title in normal flow, and fit the whole stack using the available height. */
+@media (orientation: landscape) {
+  .start { padding-block: clamp(8px, 3vh, 36px); }
+  .center { gap: clamp(8px, 3.5vh, 42px); }
+  .logo, .mark { max-height: 34vh; }
+  .startButton {
+    min-height: clamp(44px, 13vh, 144px);
+    padding-block: clamp(6px, 1.7vh, 22px);
+    font-size: clamp(20px, 6vh, 64px);
+  }
+  .activityName {
+    margin: 0;
+    transform: none;
+    font-size: clamp(26px, min(7cqw, 11vh), 112px);
+  }
 }

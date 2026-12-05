@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import type { ThemeTokens } from '../eventTheme/theme'
 import { EventButton, EventScreen } from './EventUi'
 import styles from './StartScreen.module.css'
+
+// Guest activity label needs consistent contrast over arbitrary event photography.
+const activityTitleStyle = {
+  '--booth-title-fill': '#111111',
+  '--booth-title-outline': '#ffffff',
+  '--booth-title-glow': '#ffffffb3',
+} as CSSProperties
 
 interface StartScreenProps {
   tokens: ThemeTokens
@@ -61,7 +68,7 @@ export function StartScreen({
       label={label}
     >
       <div className={styles.center} data-testid="start-screen">
-        {activityName && <h1 className={styles.activityName}>{activityName}</h1>}
+        {activityName && <h1 className={styles.activityName} style={activityTitleStyle}>{activityName}</h1>}
         {showLogo && logoUrl ? (
           <img
             src={logoUrl}
