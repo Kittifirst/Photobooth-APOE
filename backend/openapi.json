@@ -263,12 +263,17 @@
             "title": "Outputs",
             "type": "array"
           },
+          "retake_limit": {
+            "description": "per_photo: retakes_per_photo for each photo; total: retakes_per_photo for the whole visit, shared by its photos",
+            "title": "Retake Limit",
+            "type": "string"
+          },
           "retake_mode": {
             "title": "Retake Mode",
             "type": "string"
           },
           "retakes_per_photo": {
-            "description": "How many times one photo may be taken again",
+            "description": "How many retakes the guest has: per photo, or for the whole visit",
             "title": "Retakes Per Photo",
             "type": "integer"
           },
@@ -317,6 +322,7 @@
           "mirror",
           "retake_mode",
           "retakes_per_photo",
+          "retake_limit",
           "shot_advance",
           "decorate_seconds",
           "inactivity_timeout_s",
@@ -2028,13 +2034,18 @@
             "title": "Name",
             "type": "string"
           },
+          "retake_limit": {
+            "$ref": "#/components/schemas/RetakeLimit",
+            "default": "per_photo",
+            "description": "per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos"
+          },
           "retake_mode": {
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
           "retakes_per_photo": {
             "default": 2,
-            "description": "How many times a guest may take one photo again",
+            "description": "How many retakes a guest has: per photo, or for the whole visit (see retake_limit)",
             "maximum": 10.0,
             "minimum": 1.0,
             "title": "Retakes Per Photo",
@@ -2220,13 +2231,18 @@
             "title": "Name",
             "type": "string"
           },
+          "retake_limit": {
+            "$ref": "#/components/schemas/RetakeLimit",
+            "default": "per_photo",
+            "description": "per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos"
+          },
           "retake_mode": {
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
           "retakes_per_photo": {
             "default": 2,
-            "description": "How many times a guest may take one photo again",
+            "description": "How many retakes a guest has: per photo, or for the whole visit (see retake_limit)",
             "maximum": 10.0,
             "minimum": 1.0,
             "title": "Retakes Per Photo",
@@ -2405,13 +2421,18 @@
             "title": "Name",
             "type": "string"
           },
+          "retake_limit": {
+            "$ref": "#/components/schemas/RetakeLimit",
+            "default": "per_photo",
+            "description": "per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos"
+          },
           "retake_mode": {
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
           "retakes_per_photo": {
             "default": 2,
-            "description": "How many times a guest may take one photo again",
+            "description": "How many retakes a guest has: per photo, or for the whole visit (see retake_limit)",
             "maximum": 10.0,
             "minimum": 1.0,
             "title": "Retakes Per Photo",
@@ -2609,6 +2630,15 @@
         },
         "title": "RetakeBody",
         "type": "object"
+      },
+      "RetakeLimit": {
+        "description": "What the retake number counts.",
+        "enum": [
+          "per_photo",
+          "total"
+        ],
+        "title": "RetakeLimit",
+        "type": "string"
       },
       "RetakeMode": {
         "enum": [

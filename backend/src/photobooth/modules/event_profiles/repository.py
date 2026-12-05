@@ -51,6 +51,7 @@ from photobooth.modules.event_profiles.domain import (
     ProfileNotFoundError,
     ProfileSettings,
     ProfileValidationError,
+    RetakeLimit,
     RetakeMode,
     ShotAdvance,
 )
@@ -125,12 +126,16 @@ class EventProfileRow(Base):
     retake_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     # Migration 0018: how photos start, decorating time, retakes, frames this event hides.
     # The server defaults stay as migration 0018 wrote them; new profiles get the
-    # domain defaults (5 retakes, Start once then auto) from the application.
+    # domain defaults (2 retakes, Start once then auto) from the application.
     retakes_per_photo: Mapped[int] = mapped_column(
         Integer, nullable=False, default=RETAKES_PER_PHOTO, server_default="4"
     )
     shot_advance: Mapped[str] = mapped_column(
         String(8), nullable=False, default="first", server_default="auto"
+    )
+    # Migration 0020: whether the retake number is per photo or for the whole visit.
+    retake_limit: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="per_photo", server_default="per_photo"
     )
     decorate_seconds: Mapped[int] = mapped_column(
         Integer, nullable=False, default=DECORATE_SECONDS, server_default=str(DECORATE_SECONDS)
@@ -183,6 +188,7 @@ class EventProfileRow(Base):
         self.inactivity_timeout_s = settings.inactivity_timeout_s
         self.retake_mode = settings.retake_mode.value
         self.retakes_per_photo = settings.retakes_per_photo
+        self.retake_limit = settings.retake_limit.value
         self.shot_advance = settings.shot_advance.value
         self.decorate_seconds = settings.decorate_seconds
         self.hidden_frames = json.dumps(list(settings.hidden_frames))
@@ -212,6 +218,7 @@ class EventProfileRow(Base):
                 inactivity_timeout_s=self.inactivity_timeout_s,
                 retake_mode=RetakeMode(self.retake_mode),
                 retakes_per_photo=self.retakes_per_photo,
+                retake_limit=RetakeLimit(self.retake_limit),
                 shot_advance=ShotAdvance(self.shot_advance),
                 decorate_seconds=self.decorate_seconds,
                 hidden_frames=tuple(str(f) for f in json.loads(self.hidden_frames or "[]")),

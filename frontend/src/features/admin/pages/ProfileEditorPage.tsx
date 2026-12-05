@@ -789,7 +789,7 @@ function ProfileEditorForm({
           {settings.retake_mode !== 'none' && (
             <div className={styles.field}>
               <label htmlFor="field-retakes-per-photo" className={styles.label}>
-                Retakes allowed per photo
+                {settings.retake_limit === 'total' ? 'Retakes allowed per visit' : 'Retakes allowed per photo'}
               </label>
               <input
                 id="field-retakes-per-photo"
@@ -810,6 +810,41 @@ function ProfileEditorForm({
                 Guests see how many retakes are left (1–10).
               </p>
             </div>
+          )}
+          {settings.retake_mode !== 'none' && (
+            <fieldset
+              className={styles.fieldset}
+              disabled={isDeleted}
+              aria-describedby="help-retake-limit"
+            >
+              <legend className={styles.legend}>Count retakes</legend>
+              <label className={styles.radioLabel}>
+                <input
+                  type="radio"
+                  name="retake_limit"
+                  value="per_photo"
+                  checked={settings.retake_limit !== 'total'}
+                  onChange={() => setSettings((current) => ({ ...current, retake_limit: 'per_photo' }))}
+                  className={styles.radio}
+                />
+                Per photo: each photo may be taken again that many times
+              </label>
+              <label className={styles.radioLabel}>
+                <input
+                  type="radio"
+                  name="retake_limit"
+                  value="total"
+                  checked={settings.retake_limit === 'total'}
+                  onChange={() => setSettings((current) => ({ ...current, retake_limit: 'total' }))}
+                  className={styles.radio}
+                />
+                For the whole visit: the photos share that many retakes
+              </label>
+              <p id="help-retake-limit" className={styles.helperText}>
+                With 2 retakes per photo, a guest with 4 photos may retake up to 8 times; with 2 for
+                the whole visit, 2 times in all.
+              </p>
+            </fieldset>
           )}
 
           <RetentionChoice

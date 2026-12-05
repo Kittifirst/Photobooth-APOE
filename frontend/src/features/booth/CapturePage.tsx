@@ -413,9 +413,21 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
     : undefined
   const canRetakeOne = capturing && session.retake_mode === 'per_photo'
   const canRetakeAll = capturing && session.retake_mode === 'all'
+  // The event counts retakes per photo, or for the whole visit (shared by its photos; retaking
+  // every photo together counts once).
+  const retakenTimes = session.shots.map((shot) => shot.attempt_no - 1)
+  const visitRetakesLeft = Math.max(
+    0,
+    session.retakes_per_photo -
+      (session.retake_mode === 'all'
+        ? Math.max(0, ...retakenTimes)
+        : retakenTimes.reduce((sum, times) => sum + times, 0)),
+  )
   /** How many more times this photo may be taken again (the event sets the number). */
   const retakesLeft = (shot: ShotState) =>
-    Math.max(0, session.retakes_per_photo - (shot.attempt_no - 1))
+    session.retake_limit === 'total'
+      ? visitRetakesLeft
+      : Math.max(0, session.retakes_per_photo - (shot.attempt_no - 1))
   const allRetakesLeft = Math.min(...session.shots.map(retakesLeft))
   // The light stays on from the first photo's countdown until the last photo is taken: it going
   // out tells the guest the photos are done.

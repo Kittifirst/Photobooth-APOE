@@ -522,6 +522,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     inactivity_timeout_s: 120,
     retake_mode: 'per_photo',
     retakes_per_photo: 2,
+    retake_limit: 'per_photo',
     shot_advance: 'first',
     decorate_seconds: 300,
     hidden_frames: [],

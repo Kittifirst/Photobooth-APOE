@@ -424,6 +424,39 @@ def test_a_photo_may_not_be_retaken_endlessly(
             assert retaken.status_code == 200, retaken.text
 
 
+def test_an_event_can_count_retakes_for_the_whole_visit(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    admin, device = booth(kiosk_client, container)
+    # Two retakes for the whole visit, shared by its two photos.
+    activate(
+        kiosk_client,
+        admin,
+        enabled_layouts=["print_3x4"],
+        retake_mode="per_photo",
+        retakes_per_photo=2,
+        retake_limit="total",
+    )
+    session = choose(kiosk_client, device, start(kiosk_client, device)["id"], PRINT34)
+    assert (session["retakes_per_photo"], session["retake_limit"]) == (2, "total")
+    for shot in (1, 2):
+        assert send(kiosk_client, device, session["id"], shot, key=f"t{shot}").status_code == 200
+
+    def retake(shot: int) -> Any:
+        return kiosk_client.post(
+            f"{SESSIONS}/{session['id']}/retake", json={"shot_index": shot}, headers=device
+        )
+
+    assert retake(1).status_code == 200
+    assert send(kiosk_client, device, session["id"], 1, attempt=2, key="r1").status_code == 200
+    assert retake(2).status_code == 200
+    assert send(kiosk_client, device, session["id"], 2, attempt=2, key="r2").status_code == 200
+    # Both retakes are used, though each photo was taken again only once.
+    used_up = retake(1)
+    assert used_up.status_code == 409
+    assert "no retakes left" in used_up.json()["detail"]
+
+
 def test_another_device_can_not_read_or_continue_this_visit(
     kiosk_client: TestClient, container: Container
 ) -> None:

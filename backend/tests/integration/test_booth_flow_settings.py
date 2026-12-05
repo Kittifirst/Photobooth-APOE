@@ -22,6 +22,7 @@ def test_new_profiles_start_with_the_default_flow_and_keep_what_is_chosen(
     assert settings["shot_advance"] == "first"
     assert settings["decorate_seconds"] == 300
     assert settings["retakes_per_photo"] == 2
+    assert settings["retake_limit"] == "per_photo"
     assert settings["hidden_frames"] == []
 
     changed = put(
@@ -47,6 +48,11 @@ def test_new_profiles_start_with_the_default_flow_and_keep_what_is_chosen(
     assert first.json()["settings"]["shot_advance"] == "first"
     unknown = put(kiosk_client, headers, first.json(), shot_advance="sometimes")
     assert unknown.status_code == 422
+
+    total = put(kiosk_client, headers, first.json(), retake_limit="total")
+    assert total.status_code == 200, total.text
+    assert total.json()["settings"]["retake_limit"] == "total"
+    assert put(kiosk_client, headers, total.json(), retake_limit="each").status_code == 422
 
 
 def test_a_hidden_frame_stays_in_the_library_but_leaves_this_event(

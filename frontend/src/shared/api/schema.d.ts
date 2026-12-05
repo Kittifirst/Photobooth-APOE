@@ -1528,11 +1528,16 @@ export interface components {
              * @description The finished photos, once they are made.
              */
             outputs?: components["schemas"]["OutputResponse"][];
+            /**
+             * Retake Limit
+             * @description per_photo: retakes_per_photo for each photo; total: retakes_per_photo for the whole visit, shared by its photos
+             */
+            retake_limit: string;
             /** Retake Mode */
             retake_mode: string;
             /**
              * Retakes Per Photo
-             * @description How many times one photo may be taken again
+             * @description How many retakes the guest has: per photo, or for the whole visit
              */
             retakes_per_photo: number;
             /**
@@ -2312,11 +2317,16 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
+             * @default per_photo
+             */
+            retake_limit: components["schemas"]["RetakeLimit"];
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
             /**
              * Retakes Per Photo
-             * @description How many times a guest may take one photo again
+             * @description How many retakes a guest has: per photo, or for the whole visit (see retake_limit)
              * @default 2
              */
             retakes_per_photo: number;
@@ -2418,11 +2428,16 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
+             * @default per_photo
+             */
+            retake_limit: components["schemas"]["RetakeLimit"];
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
             /**
              * Retakes Per Photo
-             * @description How many times a guest may take one photo again
+             * @description How many retakes a guest has: per photo, or for the whole visit (see retake_limit)
              * @default 2
              */
             retakes_per_photo: number;
@@ -2520,11 +2535,16 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
+             * @default per_photo
+             */
+            retake_limit: components["schemas"]["RetakeLimit"];
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
             /**
              * Retakes Per Photo
-             * @description How many times a guest may take one photo again
+             * @description How many retakes a guest has: per photo, or for the whole visit (see retake_limit)
              * @default 2
              */
             retakes_per_photo: number;
@@ -2614,6 +2634,12 @@ export interface components {
              */
             state_version?: number | null;
         };
+        /**
+         * RetakeLimit
+         * @description What the retake number counts.
+         * @enum {string}
+         */
+        RetakeLimit: "per_photo" | "total";
         /**
          * RetakeMode
          * @enum {string}
