@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 import {
   ApiError,
@@ -19,7 +20,7 @@ import { useBoothMenu } from './boothMenu'
 import { useBoothServices } from './boothServices'
 import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import { DecoratedPhoto } from './DecoratedPhoto'
-import { arrangement, together } from './decorateArrangement'
+import { arrangement, sideTools, together } from './decorateArrangement'
 import { FilterSwatch } from './FilterSwatch'
 import { FinishDialog } from './FinishDialog'
 import {
@@ -246,6 +247,7 @@ export function DecoratePage() {
     measure()
   }, [])
   const arranged = arrangement(outputs, room)
+  const beside = arranged === 'side' ? sideTools(outputs, room) : null
 
   // Each photo gets exactly its own shape at the largest size the photo area allows, so the
   // marked photo's outline is the photo itself (not a taller box around it).
@@ -319,7 +321,16 @@ export function DecoratePage() {
               className={styles.body}
               ref={measureBody}
               data-arrangement={arranged}
+              data-tool-columns={beside?.columns}
               data-testid="decorate-body"
+              style={
+                beside
+                  ? ({
+                      '--pb-side-tools': `${beside.width}px`,
+                      '--pb-tool-columns': String(beside.columns),
+                    } as CSSProperties)
+                  : undefined
+              }
             >
               <ul
                 className={styles.outputs}

@@ -3,8 +3,8 @@
  *
  * Whichever gives the photos more room on this screen wins, so the layout follows both the
  * frame's shape and the device: a tall strip sits on the left with the tools on its right (also
- * on a portrait TV), a squat or wide frame sits on top with the tools below it, and a landscape
- * computer screen usually keeps the tools beside the photo.
+ * on a portrait TV), and a landscape frame (wider than tall) always sits on top with the tools
+ * below it, on every screen. A tall frame on a landscape computer keeps the tools beside it.
  */
 export type Arrangement = 'side' | 'stack'
 
@@ -33,6 +33,8 @@ export function arrangement(outputs: readonly Size[], room: Size): Arrangement {
   if (photo.width <= 0 || photo.height <= 0 || room.width <= 0 || room.height <= 0) {
     return room.width >= room.height ? 'side' : 'stack'
   }
+  // A landscape frame (wider than tall) always has the tools under it, on every screen.
+  if (photo.width > photo.height) return 'stack'
   const tools = Math.max(SIDE_TOOLS_MIN_PX, room.width * SIDE_TOOLS_SHARE)
   const side = scale(photo, { width: room.width - tools, height: room.height })
   const stack = scale(photo, {
@@ -40,4 +42,27 @@ export function arrangement(outputs: readonly Size[], room: Size): Arrangement {
     height: room.height * (1 - STACK_TOOLS_SHARE),
   })
   return side >= stack ? 'side' : 'stack'
+}
+
+/** Most of the width the tools may take beside the photos. */
+export const SIDE_TOOLS_MAX_SHARE = 0.45
+/** Narrowest a sticker or filter tile may get before the column holds one fewer a row. */
+export const TOOL_TILE_MIN_PX = 96
+/** The gap between the photos and the tools (about the page's own gap). */
+const SIDE_GAP_PX = 24
+
+/**
+ * Beside the photos the tools take what the photos leave: the photos keep the width they need at
+ * the full height, and the tools get the rest (at least the usual share, at most 45 %). Their
+ * stickers and filters are then 2, 3 or 4 a row, as many as fit at a comfortable size.
+ */
+export function sideTools(outputs: readonly Size[], room: Size): { width: number; columns: number } {
+  const photo = together(outputs)
+  const least = Math.max(SIDE_TOOLS_MIN_PX, room.width * SIDE_TOOLS_SHARE)
+  const most = Math.max(least, room.width * SIDE_TOOLS_MAX_SHARE)
+  const photoWidth =
+    photo.width > 0 && photo.height > 0 ? (photo.width * room.height) / photo.height : room.width
+  const width = Math.round(Math.min(most, Math.max(least, room.width - photoWidth - SIDE_GAP_PX)))
+  const columns = Math.min(4, Math.max(2, Math.floor(width / TOOL_TILE_MIN_PX)))
+  return { width, columns }
 }

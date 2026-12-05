@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangement, together } from './decorateArrangement'
+import { arrangement, sideTools, together } from './decorateArrangement'
 
 const portraitTv = { width: 1080, height: 1500 }
 const landscapePc = { width: 1600, height: 760 }
@@ -20,9 +20,14 @@ describe('where the decorating tools go', () => {
     expect(arrangement([wide], portraitTv)).toBe('stack')
   })
 
-  it('keeps the tools beside the photo on a landscape computer', () => {
+  it('keeps the tools beside a tall photo on a landscape computer', () => {
     expect(arrangement([print4x6], landscapePc)).toBe('side')
-    expect(arrangement([squat], landscapePc)).toBe('side')
+  })
+
+  it('always puts the tools under a landscape frame, on every screen', () => {
+    expect(arrangement([squat], landscapePc)).toBe('stack')
+    expect(arrangement([wide], landscapePc)).toBe('stack')
+    expect(arrangement([wide], portraitTv)).toBe('stack')
   })
 
   it('treats two strips shown together as one picture', () => {
@@ -32,5 +37,14 @@ describe('where the decorating tools go', () => {
   it('falls back to the screen shape before sizes are known', () => {
     expect(arrangement([], portraitTv)).toBe('stack')
     expect(arrangement([], landscapePc)).toBe('side')
+  })
+
+  it('gives the tools beside the photos the width the photos leave, with 2 to 4 choices a row', () => {
+    // One strip at full height leaves most of the portrait TV: the tools take up to 45 %.
+    expect(sideTools([strip], portraitTv)).toEqual({ width: 486, columns: 4 })
+    // Two strips need most of the width: the tools keep their usual share, two a row.
+    expect(sideTools([strip, strip], portraitTv)).toEqual({ width: 194, columns: 2 })
+    // In between, three a row.
+    expect(sideTools([{ width: 900, height: 1800 }], portraitTv).columns).toBe(3)
   })
 })
