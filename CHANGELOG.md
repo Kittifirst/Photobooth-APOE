@@ -13,6 +13,7 @@
 - Fixed the booth screen height so the frame picker is visible again.
 - A paired booth or TV browser stays paired after the studio restarts (only hashes are kept, in `config/runtime/paired-devices.json`; delete it to unpair every browser).
 - Frame and picture uploads in Admin are no longer stopped by the general 15 MB request cap, so a frame up to 25 MB uploads (their routes check their own limits).
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs on every pull request and push to main: ruff, mypy, import rules, pytest and the OpenAPI check on Windows; types, eslint, vitest, the generated API types and the build for the frontend.
 - Tests check every packaged photo size (spec, blank, guide and sample photos), so a size added later is tested without editing the tests.
 
 ## 2026-12-05 · Codex

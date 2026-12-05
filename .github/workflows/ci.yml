@@ -1,0 +1,98 @@
+# Automated checks for every pull request and every push to main.
+# The same checks as scripts/verify.ps1, minus the parts that need a local booth instance
+# (the Playwright smoke run and the make-patch dry run): run those with verify.ps1 before a release.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (ruff, mypy, import rules, pytest, OpenAPI)
+    # The dependency lock is resolved on Windows, like the booth machines.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the locked dependencies
+        run: |
+          uv venv .venv --python 3.13
+          uv pip sync --python .venv\Scripts\python.exe requirements-dev.lock
+          uv pip install --python .venv\Scripts\python.exe --no-deps --no-build-isolation -e .
+      # Every check runs even when an earlier one fails, so one run shows every problem.
+      - name: ruff
+        if: ${{ !cancelled() }}
+        run: |
+          .venv\Scripts\python.exe -m ruff check src tests alembic ..\scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .venv\Scripts\python.exe -m ruff format --check src tests alembic ..\scripts
+      - name: mypy (strict)
+        if: ${{ !cancelled() }}
+        run: .venv\Scripts\python.exe -m mypy
+      - name: Import rules (import-linter)
+        if: ${{ !cancelled() }}
+        run: .venv\Scripts\lint-imports.exe
+      - name: pytest
+        if: ${{ !cancelled() }}
+        run: .venv\Scripts\python.exe -m pytest -q -p no:warnings
+      - name: openapi.json is current
+        if: ${{ !cancelled() }}
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP 'openapi.json'
+          .venv\Scripts\python.exe -m photobooth export-openapi --output $tmp
+          if ((Get-FileHash $tmp).Hash -ne (Get-FileHash openapi.json).Hash) {
+            throw 'backend/openapi.json is stale: run photobooth export-openapi and npm run gen:api'
+          }
+
+  frontend:
+    name: Frontend (types, eslint, vitest, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Generated API types are current
+        if: ${{ !cancelled() }}
+        run: |
+          npx openapi-typescript ../backend/openapi.json -o "$RUNNER_TEMP/schema.d.ts"
+          diff -u <(tr -d '\r' < src/shared/api/schema.d.ts) <(tr -d '\r' < "$RUNNER_TEMP/schema.d.ts")
+      - name: Typecheck (tsc strict)
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: eslint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: vitest
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Production build
+        if: ${{ !cancelled() }}
+        env:
+          PHOTOBOOTH_INSTANCE: sandbox
+        run: npm run build
