@@ -102,6 +102,12 @@ jobs:
     timeout-minutes: 60
     # The scripts refuse to run outside a <project>\Sandbox\app checkout, and their tests run them,
     # so the repository is checked out in that layout.
+    # The runner's TEMP is a short 8.3 path (C:\Users\RUNNER~1\...); the app resolves paths to their long
+    # form, so tests that compare a temp path with what the app reports would differ. The
+    # runner's own temp folder has a plain long path.
+    env:
+      TEMP: ${{ runner.temp }}
+      TMP: ${{ runner.temp }}
     defaults:
       run:
         shell: pwsh
