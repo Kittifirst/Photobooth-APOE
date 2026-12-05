@@ -102,8 +102,8 @@ export function FooterSettings({
               label="Bottom logo picture"
               help={
                 'Transparent PNG, wide rather than tall: about 5:1, for example 1500 × 300 px ' +
-                '(at least 600 px wide). Up to 5 MB and 4096 px a side. A larger picture is ' +
-                'fitted inside the band automatically, never cropped or stretched.'
+                '(at least 600 px wide). Up to 12 MB and 7680 px a side; a bigger or higher picture ' +
+                'is fine and is fitted inside the band automatically, never cropped or stretched.'
               }
               assetId={settings.footer_logo_asset_id}
               onChange={(id) => onChange({ footer_logo_asset_id: id })}

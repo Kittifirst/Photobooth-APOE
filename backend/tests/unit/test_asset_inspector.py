@@ -72,8 +72,8 @@ def _apng() -> bytes:
         (_apng(), "Animated"),
         (image_bytes("PNG")[:60], "not a valid"),  # truncated
         (image_bytes("PNG", size=(8, 8)), "too small"),
-        (image_bytes("PNG", size=(4097, 20)), "too large"),
-        (_png_header_only(5000, 5000), "too large"),  # header beyond the limit, no pixel data
+        (image_bytes("PNG", size=(7681, 20)), "too large"),
+        (_png_header_only(9000, 9000), "too large"),  # header beyond the limit, no pixel data
         (_png_header_only(60000, 60000), "not a valid"),  # Pillow's bomb guard fires at open
         (image_bytes("PNG", mode="I;16"), "color mode"),
     ],

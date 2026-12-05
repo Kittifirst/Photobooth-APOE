@@ -330,6 +330,45 @@
         "title": "BoothSessionResponse",
         "type": "object"
       },
+      "BrandBody": {
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "tagline": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Tagline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "BrandBody",
+        "type": "object"
+      },
+      "BrandResponse": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tagline": {
+            "title": "Tagline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "tagline"
+        ],
+        "title": "BrandResponse",
+        "type": "object"
+      },
       "CameraChoice": {
         "properties": {
           "capture_width": {
@@ -4551,6 +4590,48 @@
         ]
       }
     },
+    "/api/admin/brand": {
+      "put": {
+        "description": "Rename the studio on the start page and in Admin.",
+        "operationId": "change_brand_api_admin_brand_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Brand",
+        "tags": [
+          "admin-system"
+        ]
+      }
+    },
     "/api/admin/drive": {
       "get": {
         "operationId": "drive_status_api_admin_drive_get",
@@ -7506,6 +7587,28 @@
         "summary": "Start Image",
         "tags": [
           "booth"
+        ]
+      }
+    },
+    "/api/brand": {
+      "get": {
+        "description": "The studio's name for the start page and Admin (public, like the page itself).",
+        "operationId": "brand_api_brand_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Brand",
+        "tags": [
+          "system"
         ]
       }
     },

@@ -42,6 +42,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
     paths = set(kiosk_client.get("/api/openapi.json").json()["paths"])
     assert paths == {
         "/api/health",
+        "/api/brand",
         "/api/version",
         "/api/kiosk/status",
         "/kiosk/pairing-code/rotate",
@@ -110,6 +111,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
         "/api/admin/retention/runs",
         "/api/admin/retention/events/{profile_id}/remove",
         "/api/admin/system",
+        "/api/admin/brand",
         "/api/booth/camera/frame.jpg",
         "/api/booth/camera/source",
         "/api/admin/screen",

@@ -3,6 +3,8 @@
 ## 2026-12-05 · Claude (preview: logo area)
 
 - Preview, not for main yet: every booth screen shows the client's mark in the band at the bottom (the space under the raised controls). Each Event Profile chooses words (a wordmark, "a Place on earth" by default), its own logo picture (fitted automatically, never cropped) or nothing, and the height as 4–16% of the screen (migration 0019).
+- The studio's own name ("APOE PHOTOBOOTH" until changed) is set in Admin → System and shown on the start page, the Admin sign-in and the Admin header. It is kept in `app_meta`, so no migration.
+- Logo pictures may be up to 12 MB and 7680 px a side (was 5 MB and 4096 px); a larger picture is fitted automatically.
 
 ## 2026-12-05 · Claude
 

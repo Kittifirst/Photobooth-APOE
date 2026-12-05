@@ -34,7 +34,7 @@ class UploadLimits:
 
 
 LIMITS: dict[AssetKind, UploadLimits] = {
-    AssetKind.LOGO: UploadLimits(max_bytes=5 * 1024 * 1024, max_width=4096, max_height=4096),
+    AssetKind.LOGO: UploadLimits(max_bytes=12 * 1024 * 1024, max_width=7680, max_height=7680),
     AssetKind.BACKGROUND: UploadLimits(max_bytes=12 * 1024 * 1024, max_width=7680, max_height=7680),
     # Frame rules (plan): PNG, exact canvas size, at most 10 MB.
     AssetKind.FRAME: UploadLimits(max_bytes=10 * 1024 * 1024, max_width=7680, max_height=7680),

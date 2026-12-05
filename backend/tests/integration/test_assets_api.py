@@ -109,7 +109,7 @@ def test_invalid_uploads_are_refused_and_nothing_is_stored(
         ("logo", b"<svg xmlns='http://www.w3.org/2000/svg'/>", "image/svg+xml"),
         ("logo", b"GIF89a" + b"\x00" * 64, "image/gif"),
         ("logo", png()[:40], "image/png"),
-        ("logo", png((5000, 20)), "image/png"),
+        ("logo", png((8000, 20)), "image/png"),
         ("background", b"MZ\x90\x00 fake exe", "image/jpeg"),
     ]
     for kind, data, content_type in cases:
@@ -124,7 +124,7 @@ def test_oversized_upload_is_refused_with_413(
     kiosk_client: TestClient, container: Container
 ) -> None:
     headers = login(kiosk_client, container)
-    too_big = b"\x89PNG\r\n\x1a\n" + b"\x00" * (5 * 1024 * 1024 + 1)
+    too_big = b"\x89PNG\r\n\x1a\n" + b"\x00" * (12 * 1024 * 1024 + 1)
     status, _ = _upload(kiosk_client, headers, "logo", too_big)
     assert status == 413
 

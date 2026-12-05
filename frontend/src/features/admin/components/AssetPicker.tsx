@@ -67,7 +67,7 @@ export function AssetPicker({
     const limits = ASSET_LIMITS[kind]
     if (file.size > limits.maxBytes) {
       setClientError(
-        isLogo ? 'Logo must be 5 MB or smaller.' : 'Background must be 12 MB or smaller.',
+        isLogo ? 'Logo must be 12 MB or smaller.' : 'Background must be 12 MB or smaller.',
       )
       e.target.value = ''
       return
@@ -117,7 +117,7 @@ export function AssetPicker({
 
       <p id={`help-asset-${name ?? kind}`} className={styles.helperText}>
         {help ?? (isLogo
-          ? 'PNG or JPEG, up to 5 MB. A transparent PNG works best.'
+          ? 'PNG or JPEG, up to 12 MB. A transparent PNG works best.'
           : 'PNG or JPEG, up to 12 MB. A 16:9 image fills the screen best.')}
       </p>
 

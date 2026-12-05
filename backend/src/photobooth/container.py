@@ -145,7 +145,12 @@ from photobooth.modules.storage.domain import StorageKey
 from photobooth.modules.storage.local import LocalStorageProvider
 from photobooth.modules.system.domain import AppMetaRepository, InstanceFacts
 from photobooth.modules.system.repository import SqlAppMetaRepository
-from photobooth.modules.system.service import SystemDetailsService, SystemIdentity, SystemService
+from photobooth.modules.system.service import (
+    BrandService,
+    SystemDetailsService,
+    SystemIdentity,
+    SystemService,
+)
 from photobooth.modules.templates.custom import LayeredTemplateRepository
 from photobooth.modules.templates.domain import PhotoTemplate, TemplateNotFoundError
 from photobooth.modules.templates.imaging import PillowTemplateArtist
@@ -1130,6 +1135,7 @@ class Container:
         self.registry = ServiceRegistry()
         self.registry.register(BoothBindings, BoothBindings())
         self.registry.register(SystemService, self.system_service)
+        self.registry.register(BrandService, BrandService(self.app_meta))
         self.registry.register(KioskPairingService, self.kiosk_pairing_service)
         self.registry.register(TvPairingService, self.tv_pairing)
         self.registry.register(PcCameraService, self.pc_cameras)

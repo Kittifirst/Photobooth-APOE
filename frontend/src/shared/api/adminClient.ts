@@ -72,7 +72,7 @@ export const ADMIN_CSRF_HEADER = 'X-Photobooth-Admin-CSRF'
 
 /** Limits enforced by the backend (Phase 3); the UI checks them first for friendlier messages. */
 export const ASSET_LIMITS: Record<'logo' | 'background', { maxBytes: number; maxSide: number }> = {
-  logo: { maxBytes: 5 * 1024 * 1024, maxSide: 4096 },
+  logo: { maxBytes: 12 * 1024 * 1024, maxSide: 7680 },
   background: { maxBytes: 12 * 1024 * 1024, maxSide: 7680 },
 }
 /** Only these two kinds are uploaded through /api/admin/assets; frames have their own routes. */
@@ -460,6 +460,11 @@ export function createAdminApiClient(
       }),
     retentionRuns: () => send<RetentionRun[]>('GET', '/api/admin/retention/runs'),
     systemDetails: () => send<SystemDetails>('GET', '/api/admin/system'),
+    /** The studio's own name on the start page and in Admin. */
+    changeBrand: (name: string, tagline: string) =>
+      send<{ name: string; tagline: string }>('PUT', '/api/admin/brand', {
+        json: { name, tagline },
+      }),
     /** Google Drive: the connection, and the folder each event saves to. */
     driveStatus: () => send<DriveStatus>('GET', '/api/admin/drive'),
     connectDrive: (clientJson: string, folderUrl: string) =>

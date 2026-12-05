@@ -201,6 +201,7 @@ export class FakeAdminServer {
     error: null as string | null,
     event_folders: {} as Record<string, string>,
   }
+  brand = { name: 'APOE', tagline: 'PHOTOBOOTH' }
   systemDetails: SystemDetails = {
     instance: 'sandbox',
     profile: 'dev',
@@ -539,6 +540,11 @@ export class FakeAdminServer {
     }
     if (path === '/api/admin/drive' && method === 'GET') {
       return this.signedIn ? json(this.driveStatus) : json({ detail: 'admin login required' }, 401)
+    }
+    if (path === '/api/admin/brand' && method === 'PUT') {
+      if (!this.signedIn) return json({ detail: 'admin login required' }, 401)
+      this.brand = JSON.parse(String(init?.body)) as { name: string; tagline: string }
+      return json(this.brand)
     }
     if (path === '/api/admin/system' && method === 'GET') {
       return this.signedIn ? json(this.systemDetails) : json({ detail: 'admin login required' }, 401)
