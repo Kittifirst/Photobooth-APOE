@@ -1,5 +1,7 @@
 # Changelog
 
+- Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
+
 ## 2026-12-05 · Claude
 
 - Event Profiles can ask guests to press Start for the first photo only; the other photos then start by themselves. When a photo is taken again, its Start button names that photo.
