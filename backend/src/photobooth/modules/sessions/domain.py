@@ -259,7 +259,7 @@ class ProfileSnapshot:
     layouts: tuple[LayoutOffer, ...]
     retention: VisitRetention = field(default_factory=VisitRetention)
     retakes_per_photo: int = RETAKES_PER_PHOTO
-    shot_advance: str = "auto"  # "auto" or "tap" (the guest presses Start before each photo)
+    shot_advance: str = "auto"  # "auto", "tap" (Start before each photo) or "first" (Start once)
     decorate_seconds: int = 300
 
     @property

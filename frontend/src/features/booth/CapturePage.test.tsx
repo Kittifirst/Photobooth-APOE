@@ -388,6 +388,29 @@ describe('CapturePage (booth)', () => {
     expect(screen.queryByTestId('countdown')).toBeNull()
   })
 
+  it('waits for Start before the first photo only, then takes the others by itself', async () => {
+    const booth = server(
+      visit({ expected_captures: 2, shot_advance: 'first', retake_mode: 'per_photo' }),
+    )
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await act(async () => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.queryByTestId('countdown')).toBeNull() // nothing starts before Start
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }))
+    await oneShot()
+    expect(screen.queryByRole('button', { name: /^Start/ })).toBeNull()
+    await oneShot() // photo 2 starts by itself
+    await screen.findByText('All photos taken')
+
+    // Taking a photo again asks for Start again, so the guest is ready for it.
+    await userEvent.click(screen.getByRole('button', { name: /^Retake photo 1/ }))
+    // The button names the photo being taken again, not the next one in order.
+    expect(await screen.findByRole('button', { name: 'Start photo 1' })).toBeInTheDocument()
+    expect(screen.queryByTestId('countdown')).toBeNull()
+  })
+
   it('offers only what the event allows: no retakes at all, or the whole set', async () => {
     const booth = server(visit({ expected_captures: 1, retake_mode: 'none' }))
     renderCapture(booth.handler)

@@ -201,7 +201,8 @@ class BoothSessionResponse(BaseModel):
     retake_mode: str
     retakes_per_photo: int = Field(description="How many times one photo may be taken again")
     shot_advance: str = Field(
-        description="auto: photos start by themselves; tap: guest presses Start"
+        description="auto: photos start by themselves; tap: guest presses Start before each; "
+        "first: guest presses Start once, then the others start by themselves"
     )
     decorate_seconds: int = Field(description="Seconds the guest has to decorate")
     inactivity_timeout_s: int

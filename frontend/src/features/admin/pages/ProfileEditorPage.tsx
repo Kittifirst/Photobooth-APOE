@@ -661,9 +661,20 @@ function ProfileEditorForm({
               />
               The guest presses Start before each photo
             </label>
+            <label className={styles.radioLabel}>
+              <input
+                type="radio"
+                name="shot_advance"
+                value="first"
+                checked={settings.shot_advance === 'first'}
+                onChange={() => setSettings((current) => ({ ...current, shot_advance: 'first' }))}
+                className={styles.radio}
+              />
+              The guest presses Start for the first photo; the others start by themselves
+            </label>
           </fieldset>
           <p id="help-advance" className={styles.helperText}>
-            Pressing Start gives guests time to change pose between photos.
+            Pressing Start gives guests time to get ready, or to change pose between photos.
           </p>
 
           <div className={styles.field}>

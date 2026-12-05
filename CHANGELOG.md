@@ -1,5 +1,7 @@
 # Changelog
 
+- Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
+
 ## 2026-12-05 · Claude (preview: decorate layout)
 
 - Preview, not for main yet: the decorate page places the photos beside the tools or above them, whichever shows them larger on this screen. A tall strip sits on the left with the tools on its right; a squat frame sits on top with the tools below; a landscape computer usually keeps the tools beside the photo. Each photo is drawn at its own shape, so the marked photo's outline is the photo itself.
@@ -7,6 +9,7 @@
 
 ## 2026-12-05 · Claude
 
+- Event Profiles can ask guests to press Start for the first photo only; the other photos then start by themselves. When a photo is taken again, its Start button names that photo.
 - Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 300 s, 5 minutes, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
 - The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.
 - The camera preview has the shape of the frame's photo area, so what guests see is what the photo shows.
