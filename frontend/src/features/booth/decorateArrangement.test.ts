@@ -42,9 +42,12 @@ describe('where the decorating tools go', () => {
   it('gives the tools beside the photos the width the photos leave, with 2 to 4 choices a row', () => {
     // One strip at full height leaves most of the portrait TV: the tools take up to 45 %.
     expect(sideTools([strip], portraitTv)).toEqual({ width: 486, columns: 4 })
-    // Two strips need most of the width: the tools keep their usual share, two a row.
-    expect(sideTools([strip, strip], portraitTv)).toEqual({ width: 194, columns: 2 })
-    // In between, three a row.
-    expect(sideTools([{ width: 900, height: 1800 }], portraitTv).columns).toBe(3)
+    // Two strips need most of the width: the tools keep their usual share.
+    expect(sideTools([strip, strip], portraitTv)).toEqual({ width: 194, columns: 3 })
+    // A 3x4 print on the 4K portrait booth (its layout size): the narrowest tools, still 3 a row.
+    expect(sideTools([{ width: 900, height: 1200 }], { width: 544, height: 658 })).toEqual({
+      width: 160,
+      columns: 3,
+    })
   })
 })

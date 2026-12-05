@@ -284,7 +284,7 @@
 /* Photos beside the tools or above them, chosen from the frame's shape and the screen
    (decorateArrangement.ts). These come last so they decide on every screen. */
 .body[data-arrangement='side'] {
-  grid-template-columns: minmax(0, 1fr) var(--pb-side-tools, clamp(140px, 18%, 360px));
+  grid-template-columns: minmax(0, 1fr) var(--pb-side-tools, clamp(160px, 18%, 360px));
   grid-template-rows: minmax(0, 1fr);
 }
 

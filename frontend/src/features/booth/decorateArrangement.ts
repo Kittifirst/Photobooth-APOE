@@ -12,7 +12,7 @@ type Size = { width: number; height: number }
 
 /** Share of the width the tools take when beside the photos (never narrower than this). */
 export const SIDE_TOOLS_SHARE = 0.18
-export const SIDE_TOOLS_MIN_PX = 140
+export const SIDE_TOOLS_MIN_PX = 160
 /** Share of the height the tools take when under the photos. */
 export const STACK_TOOLS_SHARE = 0.3
 
@@ -46,8 +46,14 @@ export function arrangement(outputs: readonly Size[], room: Size): Arrangement {
 
 /** Most of the width the tools may take beside the photos. */
 export const SIDE_TOOLS_MAX_SHARE = 0.45
-/** Narrowest a sticker or filter tile may get before the column holds one fewer a row. */
-export const TOOL_TILE_MIN_PX = 96
+/**
+ * Narrowest a sticker or filter tile may get before the column holds one fewer a row, in layout
+ * pixels (the booth is zoomed: on a 4K portrait screen 44 is about 175 screen pixels).
+ */
+export const TOOL_TILE_MIN_PX = 44
+/** The tools' own padding (both sides) and the gap between tiles, as in the page's CSS. */
+const TOOLS_PADDING_PX = 16
+const TILE_GAP_PX = 6
 /** The gap between the photos and the tools (about the page's own gap). */
 const SIDE_GAP_PX = 24
 
@@ -63,6 +69,7 @@ export function sideTools(outputs: readonly Size[], room: Size): { width: number
   const photoWidth =
     photo.width > 0 && photo.height > 0 ? (photo.width * room.height) / photo.height : room.width
   const width = Math.round(Math.min(most, Math.max(least, room.width - photoWidth - SIDE_GAP_PX)))
-  const columns = Math.min(4, Math.max(2, Math.floor(width / TOOL_TILE_MIN_PX)))
+  const fits = Math.floor((width - TOOLS_PADDING_PX + TILE_GAP_PX) / (TOOL_TILE_MIN_PX + TILE_GAP_PX))
+  const columns = Math.min(4, Math.max(2, fits))
   return { width, columns }
 }
