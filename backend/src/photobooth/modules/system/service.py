@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from photobooth.core.errors import PhotoboothError
 from photobooth.modules.system.domain import (
-    Brand,
     AppMetaRepository,
+    Brand,
     ComponentState,
     HealthReport,
     InstanceFacts,
