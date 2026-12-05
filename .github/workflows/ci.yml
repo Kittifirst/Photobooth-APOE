@@ -102,12 +102,6 @@ jobs:
     timeout-minutes: 60
     # The scripts refuse to run outside a <project>\Sandbox\app checkout, and their tests run them,
     # so the repository is checked out in that layout.
-    # The runner's TEMP is a short 8.3 path (C:\Users\RUNNER~1\...); the app resolves paths to their long
-    # form, so tests that compare a temp path with what the app reports would differ. The
-    # runner's own temp folder has a plain long path.
-    env:
-      TEMP: ${{ runner.temp }}
-      TMP: ${{ runner.temp }}
     defaults:
       run:
         shell: pwsh
@@ -128,5 +122,12 @@ jobs:
           uv venv .venv --python 3.13
           uv pip sync --python .venv\Scripts\python.exe requirements-dev.lock
           uv pip install --python .venv\Scripts\python.exe --no-deps --no-build-isolation -e .
+      # The runner's TEMP is a short 8.3 path (C:\Users\RUNNER~1\...); the app resolves paths to their
+      # long form, so tests that compare a temp path with what the app reports would differ.
+      # The runner's own temp folder has a plain long path.
+      - name: Use a long temp path
+        run: |
+          "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
       - name: pytest (all)
         run: .venv\Scripts\python.exe -m pytest -q -p no:warnings
