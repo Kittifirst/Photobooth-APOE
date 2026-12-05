@@ -61,15 +61,15 @@
   transform: translateY(clamp(-64px, -3cqw, -18px));
   margin: 0 0 calc(-0.5 * clamp(24px, 7cqw, 96px));
   max-width: 100%;
-  color: #fff8e8;
+  color: var(--ev-surface);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(44px, 10.75cqw, 138px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -.045em;
-  -webkit-text-stroke: .045em #142b49;
+  -webkit-text-stroke: .045em var(--ev-heading);
   paint-order: stroke fill;
-  text-shadow: 0 .045em .045em #142b49b3;
+  text-shadow: 0 .045em .045em color-mix(in srgb, var(--ev-heading) 70%, transparent);
   text-align: center;
   overflow-wrap: anywhere;
 }
