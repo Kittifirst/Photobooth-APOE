@@ -2,7 +2,7 @@
 
 Event Profiles get: how each photo starts (`shot_advance`: by itself, or when the guest presses
 Start), how many times one photo may be taken again (`retakes_per_photo`), how long a guest may
-decorate (`decorate_seconds`, 180 by default) and which frames of their photo sizes they hide
+decorate (`decorate_seconds`, 300 by default) and which frames of their photo sizes they hide
 (`hidden_frames`, a JSON list of frame ids).
 
 Frames: the first seven Christmas designs were drawn wrong and are removed; their corrected
@@ -34,7 +34,7 @@ def upgrade() -> None:
     for column in (
         sa.Column("retakes_per_photo", sa.Integer(), nullable=False, server_default="4"),
         sa.Column("shot_advance", sa.String(8), nullable=False, server_default="auto"),
-        sa.Column("decorate_seconds", sa.Integer(), nullable=False, server_default="180"),
+        sa.Column("decorate_seconds", sa.Integer(), nullable=False, server_default="300"),
         sa.Column("hidden_frames", sa.Text(), nullable=False, server_default="[]"),
     ):
         op.add_column("event_profiles", column)

@@ -523,7 +523,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     retake_mode: 'per_photo',
     retakes_per_photo: 4,
     shot_advance: 'auto',
-    decorate_seconds: 180,
+    decorate_seconds: 300,
     hidden_frames: [],
     footer_mode: 'text',
     footer_text: FOOTER_LIMITS.defaultText,

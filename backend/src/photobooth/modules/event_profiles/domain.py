@@ -18,7 +18,7 @@ NAME_MAX_LENGTH = 80
 INACTIVITY_MIN_S = 30
 INACTIVITY_MAX_S = 900
 # Time a guest has to decorate the finished photos before the booth moves on by itself.
-DECORATE_SECONDS = 180
+DECORATE_SECONDS = 300
 DECORATE_MIN_S = 30
 DECORATE_MAX_S = 900
 # How many times one photo may be taken again (the visit's own cap is this plus the first try).

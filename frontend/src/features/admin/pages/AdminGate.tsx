@@ -31,7 +31,8 @@ export function AdminGate({ children }: { children: ReactNode }) {
     if (buildInstance !== 'main') return
     if (Date.now() - Number(sessionStorage.getItem(PAIR_RETRY_KEY)) < 20_000) return
     sessionStorage.setItem(PAIR_RETRY_KEY, String(Date.now()))
-    setRecovering(true)
+    // Shown from the next microtask: setting state while the effect runs would render twice.
+    queueMicrotask(() => setRecovering(true))
     void fetch('/kiosk/recover-admin', { method: 'POST', credentials: 'same-origin' })
       .then((response) => {
         if (response.status === 204) window.location.replace('/admin')

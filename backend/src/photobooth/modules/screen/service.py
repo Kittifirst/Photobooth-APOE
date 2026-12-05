@@ -29,7 +29,9 @@ class PcCameraService:
     """The camera an organizer chose in Admin for the TV booth."""
 
     def __init__(
-        self, cameras: PcCameras, choice: CameraChoiceStore,
+        self,
+        cameras: PcCameras,
+        choice: CameraChoiceStore,
         default_camera: Callable[[], int | None] = lambda: None,
         resolution: CameraChoiceStore | None = None,
     ) -> None:

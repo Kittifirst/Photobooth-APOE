@@ -2262,7 +2262,7 @@ export interface components {
             /**
              * Decorate Seconds
              * @description Seconds a guest has to decorate before the booth moves on
-             * @default 180
+             * @default 300
              */
             decorate_seconds: number;
             /** @default local_link */
@@ -2371,7 +2371,7 @@ export interface components {
             /**
              * Decorate Seconds
              * @description Seconds a guest has to decorate before the booth moves on
-             * @default 180
+             * @default 300
              */
             decorate_seconds: number;
             /** @default local_link */
@@ -2470,7 +2470,7 @@ export interface components {
             /**
              * Decorate Seconds
              * @description Seconds a guest has to decorate before the booth moves on
-             * @default 180
+             * @default 300
              */
             decorate_seconds: number;
             /** @default local_link */

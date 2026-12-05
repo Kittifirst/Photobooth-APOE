@@ -716,7 +716,7 @@ function ProfileEditorForm({
             {fieldError('field-decorate-seconds')}
             <p id="help-decorate" className={styles.helperText}>
               Guests see the time left; when it runs out the photos are made as they are (30–900,
-              default 180).
+              default 300, 5 minutes).
             </p>
           </div>
 
