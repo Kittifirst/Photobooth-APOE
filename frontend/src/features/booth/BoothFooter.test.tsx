@@ -4,16 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { BoothFooter } from './BoothFooter'
 
 describe('the client mark at the bottom of the booth', () => {
-  it('draws the words as a wordmark, a short first word set apart', () => {
+  it('writes the words exactly as the client does: "a Place on earth ."', () => {
     render(
       <BoothFooter
-        footer={{ mode: 'text', text: 'a Place on earth', image_url: null, height_pct: 10 }}
+        footer={{ mode: 'text', text: 'a Place on earth .', image_url: null, height_pct: 10 }}
       />,
     )
     const footer = screen.getByTestId('booth-footer')
     expect(footer.style.getPropertyValue('--pb-footer-h')).toBe('10')
-    expect(screen.getByLabelText('a Place on earth')).toBeInTheDocument()
-    expect(footer.textContent).toBe('aPlace on earth')
+    expect(footer.textContent).toBe('a Place on earth .')
   })
 
   it('shows the uploaded picture, and never more than the band allows', () => {

@@ -1983,7 +1983,7 @@
             "description": "The bottom band of the booth: the client's words, its picture, or nothing"
           },
           "footer_text": {
-            "default": "a Place on earth",
+            "default": "a Place on earth .",
             "maxLength": 60,
             "title": "Footer Text",
             "type": "string"
@@ -2175,7 +2175,7 @@
             "description": "The bottom band of the booth: the client's words, its picture, or nothing"
           },
           "footer_text": {
-            "default": "a Place on earth",
+            "default": "a Place on earth .",
             "maxLength": 60,
             "title": "Footer Text",
             "type": "string"
@@ -2360,7 +2360,7 @@
             "description": "The bottom band of the booth: the client's words, its picture, or nothing"
           },
           "footer_text": {
-            "default": "a Place on earth",
+            "default": "a Place on earth .",
             "maxLength": 60,
             "title": "Footer Text",
             "type": "string"

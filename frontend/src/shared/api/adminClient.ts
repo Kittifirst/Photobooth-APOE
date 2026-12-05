@@ -93,7 +93,7 @@ export const FOOTER_LIMITS = {
   max: 16,
   default: 10,
   textMax: 60,
-  defaultText: 'a Place on earth',
+  defaultText: 'a Place on earth .',
 } as const
 export const TEXT_LIMITS = { name: 80, title: 120, subtitle: 240, startButtonText: 40 } as const
 

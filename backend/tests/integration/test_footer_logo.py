@@ -24,12 +24,12 @@ def test_every_event_starts_with_the_words_and_can_change_or_remove_them(
     headers = login(kiosk_client, container)
     profile = kiosk_client.post(PROFILES, json=body(), headers=headers).json()
     settings = profile["settings"]
-    assert (settings["footer_mode"], settings["footer_text"]) == ("text", "a Place on earth")
+    assert (settings["footer_mode"], settings["footer_text"]) == ("text", "a Place on earth .")
     assert settings["footer_height_pct"] == 10
     assert activate(kiosk_client, headers, profile).status_code == 200
     assert kiosk_client.get(MENU).json()["footer"] == {
         "mode": "text",
-        "text": "a Place on earth",
+        "text": "a Place on earth .",
         "image_url": None,
         "height_pct": 10,
     }

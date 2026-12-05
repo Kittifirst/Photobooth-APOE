@@ -27,7 +27,7 @@ RETAKES_MIN = 1
 RETAKES_MAX = 10
 # The client's mark in the band at the bottom of the booth screens (the space under the raised
 # controls): its words, its own picture, or nothing. Its height is a share of the screen height.
-FOOTER_TEXT = "a Place on earth"
+FOOTER_TEXT = "a Place on earth ."
 FOOTER_TEXT_MAX = 60
 FOOTER_HEIGHT_PCT = 10
 FOOTER_HEIGHT_MIN = 4

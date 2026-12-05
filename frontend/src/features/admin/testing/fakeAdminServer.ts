@@ -366,7 +366,7 @@ export class FakeAdminServer {
         decorate_seconds: 300,
         hidden_frames: [],
         footer_mode: 'text',
-        footer_text: 'a Place on earth',
+        footer_text: 'a Place on earth .',
         footer_logo_asset_id: null,
         footer_height_pct: 10,
         delivery_mode: 'local_link',

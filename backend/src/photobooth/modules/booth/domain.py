@@ -140,7 +140,7 @@ class EventOffer:
     countdown_seconds: int = 5
     hidden_frames: Sequence[str] = ()  # frames of those sizes this event does not show
     footer_mode: str = "text"  # the bottom band: the client's words, its picture, or nothing
-    footer_text: str = "a Place on earth"
+    footer_text: str = "a Place on earth ."
     footer_logo_asset_id: str | None = None
     footer_height_pct: int = 10
 

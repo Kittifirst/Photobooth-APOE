@@ -37,22 +37,9 @@ export function BoothFooter({ footer }: { footer: FooterMark | undefined }) {
 }
 
 /**
- * The words as a quiet wordmark: a short leading word ("a", "the") set small and italic, the
- * rest in capitals with wide spacing, between two fine rules.
+ * The words as the client writes them, in the heavy geometric letters of their logo ("a Place" /
+ * "on earth ."): a small single-storey "a", a capital "P". Nothing is changed to capitals.
  */
 export function Wordmark({ text }: { text: string }) {
-  const words = text.trim().split(/\s+/)
-  const first = words[0] ?? ''
-  const lead = words.length > 1 && first.length <= 3 ? first : null
-  const rest = (lead ? words.slice(1) : words).join(' ')
-  return (
-    <span className={styles.wordmark} aria-label={text.trim()}>
-      <span className={styles.rule} aria-hidden="true" />
-      <span className={styles.words} aria-hidden="true">
-        {lead && <span className={styles.lead}>{lead}</span>}
-        <span className={styles.main}>{rest}</span>
-      </span>
-      <span className={styles.rule} aria-hidden="true" />
-    </span>
-  )
+  return <span className={styles.wordmark}>{text.trim()}</span>
 }

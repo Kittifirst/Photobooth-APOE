@@ -2290,7 +2290,7 @@ export interface components {
             footer_mode: components["schemas"]["FooterMode"];
             /**
              * Footer Text
-             * @default a Place on earth
+             * @default a Place on earth .
              */
             footer_text: string;
             /**
@@ -2396,7 +2396,7 @@ export interface components {
             footer_mode: components["schemas"]["FooterMode"];
             /**
              * Footer Text
-             * @default a Place on earth
+             * @default a Place on earth .
              */
             footer_text: string;
             /**
@@ -2498,7 +2498,7 @@ export interface components {
             footer_mode: components["schemas"]["FooterMode"];
             /**
              * Footer Text
-             * @default a Place on earth
+             * @default a Place on earth .
              */
             footer_text: string;
             /**

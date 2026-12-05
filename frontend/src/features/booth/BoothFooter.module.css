@@ -26,47 +26,19 @@
   object-fit: contain;
 }
 
+/* The logo's lettering: Century Gothic Bold (on Windows with Office), whose "a" is the small
+   single-storey one of the logo; similar geometric faces after it. The words stay as typed. */
 .wordmark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3cqw;
-  width: 100%;
-  /* A share of the band's height, but never wider than the band: about 16 letters fit. */
-  font-size: min(34cqh, 4.4cqw);
-  line-height: 1;
-}
-
-.rule {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 14cqw;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.35;
-}
-
-.words {
-  flex: 0 1 auto;
-  min-width: 0;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35em;
-  white-space: nowrap;
+  display: block;
+  max-width: 100%;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.lead {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 1.15em;
-  opacity: 0.85;
-}
-
-.main {
-  font-family: Georgia, 'Times New Roman', serif;
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
-  font-weight: 400;
+  font-family: 'Century Gothic', CenturyGothic, 'URW Gothic', 'URW Gothic L', AppleGothic, Futura,
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  /* A share of the band's height, but never wider than the band. */
+  font-size: min(42cqh, 5.4cqw);
+  line-height: 1;
 }
