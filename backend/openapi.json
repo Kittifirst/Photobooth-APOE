@@ -1906,7 +1906,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 4,
+            "default": 5,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
@@ -1928,7 +1928,7 @@
           },
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
-            "default": "auto",
+            "default": "first",
             "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {
@@ -2066,7 +2066,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 4,
+            "default": 5,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
@@ -2086,7 +2086,7 @@
           },
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
-            "default": "auto",
+            "default": "first",
             "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {
@@ -2219,7 +2219,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 4,
+            "default": 5,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
@@ -2247,7 +2247,7 @@
           },
           "shot_advance": {
             "$ref": "#/components/schemas/ShotAdvance",
-            "default": "auto",
+            "default": "first",
             "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves"
           },
           "start_button_text": {

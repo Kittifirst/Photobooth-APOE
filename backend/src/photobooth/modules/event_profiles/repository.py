@@ -121,11 +121,13 @@ class EventProfileRow(Base):
     inactivity_timeout_s: Mapped[int] = mapped_column(Integer, nullable=False)
     retake_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     # Migration 0018: how photos start, decorating time, retakes, frames this event hides.
+    # The server defaults stay as migration 0018 wrote them; new profiles get the
+    # domain defaults (5 retakes, Start once then auto) from the application.
     retakes_per_photo: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=RETAKES_PER_PHOTO, server_default=str(RETAKES_PER_PHOTO)
+        Integer, nullable=False, default=RETAKES_PER_PHOTO, server_default="4"
     )
     shot_advance: Mapped[str] = mapped_column(
-        String(8), nullable=False, default="auto", server_default="auto"
+        String(8), nullable=False, default="first", server_default="auto"
     )
     decorate_seconds: Mapped[int] = mapped_column(
         Integer, nullable=False, default=DECORATE_SECONDS, server_default=str(DECORATE_SECONDS)
