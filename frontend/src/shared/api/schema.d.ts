@@ -2317,7 +2317,7 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 4
+             * @default 5
              */
             retakes_per_photo: number;
             /**
@@ -2327,7 +2327,7 @@ export interface components {
             retention_policy_id?: string | null;
             /**
              * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
-             * @default auto
+             * @default first
              */
             shot_advance: components["schemas"]["ShotAdvance"];
             /**
@@ -2423,14 +2423,14 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 4
+             * @default 5
              */
             retakes_per_photo: number;
             /** Retention Policy Id */
             retention_policy_id?: string | null;
             /**
              * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
-             * @default auto
+             * @default first
              */
             shot_advance: components["schemas"]["ShotAdvance"];
             /**
@@ -2525,7 +2525,7 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 4
+             * @default 5
              */
             retakes_per_photo: number;
             /**
@@ -2540,7 +2540,7 @@ export interface components {
             revision: number;
             /**
              * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
-             * @default auto
+             * @default first
              */
             shot_advance: components["schemas"]["ShotAdvance"];
             /**
