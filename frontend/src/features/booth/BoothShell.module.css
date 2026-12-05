@@ -63,6 +63,15 @@
   padding-bottom: calc(16dvh / var(--pb-booth-zoom, 1));
 }
 
+/* On the tall kiosk the mark sits in the middle of the band the raised screens leave free. */
+.shell[data-tall-kiosk] > [data-testid='booth-footer'] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((16vh - var(--pb-footer-h) * 1vh) / 2 / var(--pb-booth-zoom, 1));
+  bottom: calc((16dvh - var(--pb-footer-h) * 1dvh) / 2 / var(--pb-booth-zoom, 1));
+}
+
 /* Every frame size stays in sight on the kiosk (Christmas included): the size buttons wrap onto
    a second row instead of scrolling sideways out of view. */
 .shell[data-tall-kiosk] [role='tablist'][aria-label='Frame sizes'] {

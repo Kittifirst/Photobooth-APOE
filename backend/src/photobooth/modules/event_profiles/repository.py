@@ -39,11 +39,14 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, session
 from photobooth.core.db import Base, UtcDateTime
 from photobooth.modules.event_profiles.domain import (
     DECORATE_SECONDS,
+    FOOTER_HEIGHT_PCT,
+    FOOTER_TEXT,
     NO_SIZES_FOR_ACTIVE,
     RETAKES_PER_PHOTO,
     DeliveryMode,
     EventProfile,
     EventProfileRepository,
+    FooterMode,
     ProfileConflictError,
     ProfileNotFoundError,
     ProfileSettings,
@@ -135,6 +138,18 @@ class EventProfileRow(Base):
     hidden_frames: Mapped[str] = mapped_column(
         Text, nullable=False, default="[]", server_default="[]"
     )
+    # Migration 0019: the client's mark in the band at the bottom of the booth screens.
+    footer_mode: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="text", server_default="text"
+    )
+    footer_text: Mapped[str] = mapped_column(
+        String(60), nullable=False, default=FOOTER_TEXT, server_default=FOOTER_TEXT
+    )
+    # No foreign key (added without a table rebuild); a missing logo shows the words instead.
+    footer_logo_asset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    footer_height_pct: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=FOOTER_HEIGHT_PCT, server_default=str(FOOTER_HEIGHT_PCT)
+    )
     delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     allow_surprise_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # The retention policy its visits keep (migration 0012; checked by the application).
@@ -171,6 +186,10 @@ class EventProfileRow(Base):
         self.shot_advance = settings.shot_advance.value
         self.decorate_seconds = settings.decorate_seconds
         self.hidden_frames = json.dumps(list(settings.hidden_frames))
+        self.footer_mode = settings.footer_mode.value
+        self.footer_text = settings.footer_text
+        self.footer_logo_asset_id = settings.footer_logo_asset_id
+        self.footer_height_pct = settings.footer_height_pct
         self.delivery_mode = settings.delivery_mode.value
         self.allow_surprise_me = settings.allow_surprise_me
         self.retention_policy_id = settings.retention_policy_id or ""
@@ -196,6 +215,10 @@ class EventProfileRow(Base):
                 shot_advance=ShotAdvance(self.shot_advance),
                 decorate_seconds=self.decorate_seconds,
                 hidden_frames=tuple(str(f) for f in json.loads(self.hidden_frames or "[]")),
+                footer_mode=FooterMode(self.footer_mode),
+                footer_text=self.footer_text,
+                footer_logo_asset_id=self.footer_logo_asset_id,
+                footer_height_pct=self.footer_height_pct,
                 delivery_mode=DeliveryMode(self.delivery_mode),
                 retention_policy_id=self.retention_policy_id or None,
             ),

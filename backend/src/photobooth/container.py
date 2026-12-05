@@ -52,6 +52,7 @@ from photobooth.modules.auth.repository import SqlAdminUserRepository
 from photobooth.modules.auth.service import AuthService
 from photobooth.modules.auth.sessions import InMemoryAdminSessionStore
 from photobooth.modules.booth.domain import (
+    AssetKind,
     EventImage,
     EventOffer,
     LayoutFacts,
@@ -59,7 +60,6 @@ from photobooth.modules.booth.domain import (
     PhotoSlot,
     PreviewBusyError,
     PreviewFailedError,
-    StartImageKind,
     layout_label,
 )
 from photobooth.modules.booth.service import BoothService
@@ -146,7 +146,12 @@ from photobooth.modules.storage.domain import StorageKey
 from photobooth.modules.storage.local import LocalStorageProvider
 from photobooth.modules.system.domain import AppMetaRepository, InstanceFacts
 from photobooth.modules.system.repository import SqlAppMetaRepository
-from photobooth.modules.system.service import SystemDetailsService, SystemIdentity, SystemService
+from photobooth.modules.system.service import (
+    BrandService,
+    SystemDetailsService,
+    SystemIdentity,
+    SystemService,
+)
 from photobooth.modules.templates.custom import LayeredTemplateRepository
 from photobooth.modules.templates.domain import PhotoTemplate, TemplateNotFoundError
 from photobooth.modules.templates.imaging import PillowTemplateArtist
@@ -209,6 +214,10 @@ class _BoothEvent:
             background_asset_id=settings.background_asset_id,
             countdown_seconds=settings.countdown_seconds,
             hidden_frames=settings.hidden_frames,
+            footer_mode=settings.footer_mode.value,
+            footer_text=settings.footer_text,
+            footer_logo_asset_id=settings.footer_logo_asset_id,
+            footer_height_pct=settings.footer_height_pct,
         )
 
 
@@ -242,7 +251,7 @@ class _BoothImages:
                 self._copies.pop(next(iter(self._copies)))
         return copy
 
-    def version(self, asset_id: str, kind: StartImageKind) -> str | None:
+    def version(self, asset_id: str, kind: AssetKind) -> str | None:
         if not self._assets.exists(asset_id, kind):
             return None
         try:
@@ -250,7 +259,7 @@ class _BoothImages:
         except AssetNotFoundError:
             return None
 
-    def image(self, asset_id: str, kind: StartImageKind) -> EventImage | None:
+    def image(self, asset_id: str, kind: AssetKind) -> EventImage | None:
         if not self._assets.exists(asset_id, kind):
             return None
         try:
@@ -1129,6 +1138,7 @@ class Container:
         self.registry = ServiceRegistry()
         self.registry.register(BoothBindings, BoothBindings())
         self.registry.register(SystemService, self.system_service)
+        self.registry.register(BrandService, BrandService(self.app_meta))
         self.registry.register(KioskPairingService, self.kiosk_pairing_service)
         self.registry.register(TvPairingService, self.tv_pairing)
         self.registry.register(PcCameraService, self.pc_cameras)

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { AdminApiError } from '../../../shared/api/adminClient'
 import { buildInstance } from '../../../shared/config/instance'
 import { StudioArtwork, StudioMark } from '../../../shared/ui/StudioArtwork'
+import { useStudioBrand } from '../../../shared/ui/studioBrand'
 import { BigButton } from '../../../shared/ui/BigButton'
 import { useAdminAuth } from '../api/AdminAuthProvider'
 import { AdminLayout } from '../components/AdminLayout'
@@ -12,6 +13,7 @@ const PAIR_RETRY_KEY = 'photobooth.adminPairRecovery'
 
 export function AdminGate({ children }: { children: ReactNode }) {
   const { status, username, login, logout, recheck } = useAdminAuth()
+  const brand = useStudioBrand()
 
   const [usernameInput, setUsernameInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
@@ -113,7 +115,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   if (status === 'signed-out' || status === 'expired') {
     return (
       <div className={`${styles.centeredContainer} ${styles.signIn}`}>
-        <div className={styles.intro}><a href="/" className={styles.brand}><StudioMark /> APOE <span>PHOTOBOOTH</span></a><p className={styles.eyebrow}>BEHIND EVERY GOOD MEMORY</p><h2>พื้นที่เล็ก ๆ<br />สำหรับความทรงจำดี ๆ</h2><p>จัดเตรียมงาน เลือกธีมและกรอบรูป<br />ให้ทุกครั้งที่กดชัตเตอร์เป็นช่วงเวลาพิเศษ</p><StudioArtwork className={styles.art} /></div>
+        <div className={styles.intro}><a href="/" className={styles.brand}><StudioMark /> {brand.name} {brand.tagline && <span>{brand.tagline}</span>}</a><p className={styles.eyebrow}>BEHIND EVERY GOOD MEMORY</p><h2>พื้นที่เล็ก ๆ<br />สำหรับความทรงจำดี ๆ</h2><p>จัดเตรียมงาน เลือกธีมและกรอบรูป<br />ให้ทุกครั้งที่กดชัตเตอร์เป็นช่วงเวลาพิเศษ</p><StudioArtwork className={styles.art} /></div>
         <div className={styles.card}>
           <p className={styles.eyebrow}>WELCOME TO YOUR STUDIO</p>
           <h1 className={styles.heading}>Admin sign in</h1>
