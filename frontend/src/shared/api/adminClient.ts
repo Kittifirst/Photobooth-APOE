@@ -521,7 +521,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     mirror: true,
     inactivity_timeout_s: 120,
     retake_mode: 'per_photo',
-    retakes_per_photo: 5,
+    retakes_per_photo: 2,
     shot_advance: 'first',
     decorate_seconds: 300,
     hidden_frames: [],

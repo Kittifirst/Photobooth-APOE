@@ -2317,7 +2317,7 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 5
+             * @default 2
              */
             retakes_per_photo: number;
             /**
@@ -2423,7 +2423,7 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 5
+             * @default 2
              */
             retakes_per_photo: number;
             /** Retention Policy Id */
@@ -2525,7 +2525,7 @@ export interface components {
             /**
              * Retakes Per Photo
              * @description How many times a guest may take one photo again
-             * @default 5
+             * @default 2
              */
             retakes_per_photo: number;
             /**

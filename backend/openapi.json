@@ -2033,7 +2033,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 5,
+            "default": 2,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
@@ -2225,7 +2225,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 5,
+            "default": 2,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
@@ -2410,7 +2410,7 @@
             "default": "per_photo"
           },
           "retakes_per_photo": {
-            "default": 5,
+            "default": 2,
             "description": "How many times a guest may take one photo again",
             "maximum": 10.0,
             "minimum": 1.0,
