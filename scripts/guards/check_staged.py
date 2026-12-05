@@ -21,13 +21,18 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 MAX_BYTES = 5 * 1024 * 1024
-# Binary files only in fixtures, public web assets and the packaged built-in frame library.
+# Binary files only in fixtures, public web assets, the packaged built-in frames and stickers,
+# images the frontend bundles, the Help pages' screenshots and the artwork the Christmas
+# frames are made from.
 BINARY_ALLOWED_PREFIXES = (
     "backend/tests/fixtures/",
     "e2e/fixtures/",
     "frontend/public/",
     "backend/src/photobooth/frames_data/builtin/",
     "backend/src/photobooth/stickers_data/builtin/",
+    "frontend/src/assets/",
+    "help/img/",
+    "scripts/assets/christmas_sources/",
 )
 
 # ---- path rules -------------------------------------------------------------------------------
