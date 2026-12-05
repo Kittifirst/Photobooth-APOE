@@ -22,7 +22,7 @@ DECORATE_SECONDS = 300
 DECORATE_MIN_S = 30
 DECORATE_MAX_S = 900
 # How many times one photo may be taken again (the visit's own cap is this plus the first try).
-RETAKES_PER_PHOTO = 4
+RETAKES_PER_PHOTO = 5
 RETAKES_MIN = 1
 RETAKES_MAX = 10
 MAX_LAYOUTS = 24
@@ -94,7 +94,7 @@ class ProfileSettings:
     inactivity_timeout_s: int = 120
     retake_mode: RetakeMode = RetakeMode.PER_PHOTO
     retakes_per_photo: int = RETAKES_PER_PHOTO
-    shot_advance: ShotAdvance = ShotAdvance.AUTO
+    shot_advance: ShotAdvance = ShotAdvance.FIRST
     decorate_seconds: int = DECORATE_SECONDS
     # Frames of the chosen photo sizes that this event does not show (kept for other events).
     hidden_frames: tuple[str, ...] = field(default=())

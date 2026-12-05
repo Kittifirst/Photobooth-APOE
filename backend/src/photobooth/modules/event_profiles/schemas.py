@@ -131,7 +131,7 @@ class ProfileSettingsBody(BaseModel):
         description="How many times a guest may take one photo again",
     )
     shot_advance: ShotAdvance = Field(
-        default=ShotAdvance.AUTO,
+        default=ShotAdvance.FIRST,
         description="auto: each photo's countdown starts by itself; tap: the guest presses "
         "Start before each photo; first: the guest presses Start once, then the others start "
         "by themselves",

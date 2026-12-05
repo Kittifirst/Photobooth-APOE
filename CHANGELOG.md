@@ -9,6 +9,7 @@
 
 ## 2026-12-05 · Claude
 
+- New Event Profiles start with the guest pressing Start for the first photo only (the others start by themselves) and 5 retakes per photo. Existing profiles keep their settings.
 - Event Profiles can ask guests to press Start for the first photo only; the other photos then start by themselves. When a photo is taken again, its Start button names that photo.
 - Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 300 s, 5 minutes, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
 - The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.

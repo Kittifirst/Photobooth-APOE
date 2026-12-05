@@ -19,9 +19,9 @@ def test_new_profiles_start_with_the_default_flow_and_keep_what_is_chosen(
     headers = login(kiosk_client, container)
     profile = kiosk_client.post(PROFILES, json=body(), headers=headers).json()
     settings = profile["settings"]
-    assert settings["shot_advance"] == "auto"
+    assert settings["shot_advance"] == "first"
     assert settings["decorate_seconds"] == 300
-    assert settings["retakes_per_photo"] == 4
+    assert settings["retakes_per_photo"] == 5
     assert settings["hidden_frames"] == []
 
     changed = put(
