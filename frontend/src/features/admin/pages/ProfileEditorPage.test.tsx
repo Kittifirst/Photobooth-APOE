@@ -325,8 +325,8 @@ describe('ProfileEditorPage', () => {
     const wedding = server.seedProfile({ name: 'Wedding', title: 'Big day', subtitle: 'Smile' })
     renderAdmin(`/admin/profiles/${wedding.id}`, { server })
     const start = await screen.findByTestId('start-screen')
-    // No logo configured: the neutral Photobooth mark, never a broken image.
-    expect(within(start).getByRole('img', { name: 'Photobooth' })).toBeInTheDocument()
+    // No logo configured: the client's logo, never a broken image.
+    expect(within(start).getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
     expect(within(start).getAllByRole('button')).toHaveLength(1)
     expect(within(start).getByRole('button')).toHaveTextContent(wedding.settings.start_button_text || 'Start')
     const preview = screen.getByTestId('event-preview')

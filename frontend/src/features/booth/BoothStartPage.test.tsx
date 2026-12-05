@@ -87,10 +87,10 @@ describe('BoothStartPage (the real participant start screen)', () => {
     }
   })
 
-  it('uses the neutral Photobooth mark without a logo and when the logo can not load', async () => {
+  it("uses the client's logo without an event logo and when the logo can not load", async () => {
     renderBooth(() => json(menu({ start_button_text: 'Start', logo_url: null, background_url: null })))
     const screenEl = await screen.findByRole('group', { name: 'Start screen' })
-    expect(within(screenEl).getByRole('img', { name: 'Photobooth' })).toBeInTheDocument()
+    expect(within(screenEl).getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
     expect(screenEl.style.backgroundImage).toBe('')
   })
 
@@ -99,7 +99,7 @@ describe('BoothStartPage (the real participant start screen)', () => {
     const logo = await screen.findByRole('img', { name: 'Event logo' })
     fireEvent.error(logo)
     expect(screen.queryByRole('img', { name: 'Event logo' })).toBeNull()
-    expect(screen.getByRole('img', { name: 'Photobooth' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
   })
 
   it('Start opens the frame selection screen', async () => {
