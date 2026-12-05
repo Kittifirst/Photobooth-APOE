@@ -2,9 +2,9 @@
 
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 
-## 2026-12-05 · Claude (preview: decorate layout)
+## 2026-12-05 · Claude (decorate layout)
 
-- Preview, not for main yet: the decorate page places the photos beside the tools or above them. A landscape frame (wider than tall) always has the tools below it; a tall frame goes wherever it shows larger, so a strip sits on the left with the tools on its right, even on a 4K portrait TV. Each photo is drawn at its own shape, so the marked photo's outline is the photo itself.
+- The decorate page places the photos beside the tools or above them. A landscape frame (wider than tall) always has the tools below it; a tall frame goes wherever it shows larger, so a strip sits on the left with the tools on its right, even on a 4K portrait TV. Each photo is drawn at its own shape, so the marked photo's outline is the photo itself.
 - Beside the photos the tools take the width the photos leave (at least 160 px, at most 45 %): 2 to 4 stickers a row, and filters with room for their names (2 or more a row), scrolled for more.
 
 ## 2026-12-05 · Claude
