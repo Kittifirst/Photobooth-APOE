@@ -1497,7 +1497,7 @@ export interface components {
             retakes_per_photo: number;
             /**
              * Shot Advance
-             * @description auto: photos start by themselves; tap: guest presses Start
+             * @description auto: photos start by themselves; tap: guest presses Start before each; first: guest presses Start once, then the others start by themselves
              */
             shot_advance: string;
             /** Shots */
@@ -2219,7 +2219,7 @@ export interface components {
              */
             retention_policy_id?: string | null;
             /**
-             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
              * @default auto
              */
             shot_advance: components["schemas"]["ShotAdvance"];
@@ -2301,7 +2301,7 @@ export interface components {
             /** Retention Policy Id */
             retention_policy_id?: string | null;
             /**
-             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
              * @default auto
              */
             shot_advance: components["schemas"]["ShotAdvance"];
@@ -2390,7 +2390,7 @@ export interface components {
              */
             revision: number;
             /**
-             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start before each photo; first: the guest presses Start once, then the others start by themselves
              * @default auto
              */
             shot_advance: components["schemas"]["ShotAdvance"];
@@ -2620,7 +2620,7 @@ export interface components {
          * @description How the next photo of a session starts.
          * @enum {string}
          */
-        ShotAdvance: "auto" | "tap";
+        ShotAdvance: "auto" | "tap" | "first";
         /** ShotResponse */
         ShotResponse: {
             /** Attempt No */
