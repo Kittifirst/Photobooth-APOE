@@ -36,6 +36,8 @@ export function BoothStartPage() {
         tokens={menu.data.theme}
         logoUrl={screen.logo_url}
         startText={screen.start_button_text}
+        // START SCREEN ONLY: remove this prop to hide the activity name.
+        activityName="Photobooth"
         onStart={() => booth.go('frames')}
       />
     </BoothShell>
