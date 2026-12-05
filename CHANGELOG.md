@@ -18,6 +18,8 @@
 
 ## 2026-12-05 · Codex
 
+- Identify Photobooth on the participant start screen with a high-contrast heading.
+
 - Use device-neutral camera and pairing labels for phones, tablets, computers and TVs.
 
 ## 2026-12-05 · Codex
