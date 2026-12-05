@@ -3,10 +3,10 @@
 Run from the repository root with the backend virtualenv:
     backend\\.venv\\Scripts\\python.exe scripts\\assets\\make_builtin_stickers.py [key ...]
 
-The Christmas stickers are drawn in `christmas_stickers.py` beside this script. Each sticker is drawn at twice the size and reduced for smooth edges, given a white die-cut
-outline, trimmed to its own outline and saved as an sRGB PNG with transparency. The booth shows
-these exact files while the guest decorates, and the server pastes the same files into the
-finished photos.
+The Christmas stickers are drawn in `christmas_stickers.py` beside this script. Each sticker is
+drawn at twice the size and reduced for smooth edges, given a white die-cut outline, trimmed to
+its own outline and saved as an sRGB PNG with transparency. The booth shows these exact files
+while the guest decorates, and the server pastes the same files into the finished photos.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from photobooth.modules.decorations.builtin import BUILTIN_DIRECTORY, BUILTIN_STICKERS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from christmas_stickers import CHRISTMAS_DRAWINGS  # noqa: E402  (beside this script)
+from christmas_stickers import CHRISTMAS_DRAWINGS
 
 SS = 2  # supersampling factor
 SIDE = 512 * SS

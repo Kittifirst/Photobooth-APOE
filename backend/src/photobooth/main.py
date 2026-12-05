@@ -10,6 +10,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -127,7 +128,7 @@ def _mount_spa(app: FastAPI, dist: Path, hub_admin_entry: str | None = None) -> 
         @app.post("/kiosk/recover-admin", include_in_schema=False)
         def recover_admin(
             request: Request,
-            cookies: DeviceCookieSettings = Depends(provide(DeviceCookieSettings)),
+            cookies: Annotated[DeviceCookieSettings, Depends(provide(DeviceCookieSettings))],
         ) -> Response:
             # This only clears a stale cookie. Hub still authorizes and issues the new pairing.
             if (

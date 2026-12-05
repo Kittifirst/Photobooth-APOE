@@ -51,7 +51,9 @@ def test_missing_env_file_is_configuration_error(thai_root: Path) -> None:
 
 def test_unknown_instance_rejected(thai_root: Path) -> None:
     env = _write_env(thai_root / "b.env", thai_root)
-    env.write_text(env.read_text(encoding="utf-8").replace("=sandbox", "=staging"), encoding="utf-8")
+    env.write_text(
+        env.read_text(encoding="utf-8").replace("=sandbox", "=staging"), encoding="utf-8"
+    )
     with pytest.raises(ConfigurationError):
         AppSettings.from_env_file(env)
 
