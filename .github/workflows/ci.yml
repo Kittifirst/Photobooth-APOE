@@ -100,19 +100,23 @@ jobs:
     if: ${{ github.event_name != 'pull_request' }}
     runs-on: windows-latest
     timeout-minutes: 60
+    # The scripts refuse to run outside a <project>\Sandbox\app checkout, and their tests run them,
+    # so the repository is checked out in that layout.
     defaults:
       run:
         shell: pwsh
-        working-directory: backend
+        working-directory: proj/Sandbox/app/backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: proj/Sandbox/app
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          cache-dependency-glob: backend/requirements-dev.lock
+          cache-dependency-glob: proj/Sandbox/app/backend/requirements-dev.lock
       - name: Install
         run: |
           uv venv .venv --python 3.13
