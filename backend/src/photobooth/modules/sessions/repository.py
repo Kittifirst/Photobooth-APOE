@@ -285,7 +285,7 @@ def _snapshot_of(raw: str) -> ProfileSnapshot:
         inactivity_timeout_s=int(data["inactivity_timeout_s"]),
         retakes_per_photo=int(data.get("retakes_per_photo", RETAKES_PER_PHOTO)),
         shot_advance=str(data.get("shot_advance", "auto")),
-        decorate_seconds=int(data.get("decorate_seconds", 180)),
+        decorate_seconds=int(data.get("decorate_seconds", 300)),
         layouts=tuple(
             LayoutOffer(
                 template_key=str(entry["template_key"]),

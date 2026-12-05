@@ -21,6 +21,7 @@ from photobooth.core.config import KIOSK_ALLOWED_HOSTS, AppSettings
 from photobooth.core.db import create_sqlite_engine
 from photobooth.core.kiosk_pairing import (
     LAUNCHER_TOKEN_FILENAME,
+    PAIRED_DEVICES_FILENAME,
     Clock,
     DeviceCredentialRegistry,
     FilePairingCodeStore,
@@ -1049,7 +1050,9 @@ class Container:
             ),
         )
 
-        self.device_credentials = DeviceCredentialRegistry()
+        self.device_credentials = DeviceCredentialRegistry(
+            settings.runtime_dir / PAIRED_DEVICES_FILENAME
+        )
         self.pairing_store = FilePairingCodeStore(settings.runtime_dir)
         self.pairing_store.clear()  # a code from a previous process is never valid
         self.pairing = PairingService(self.pairing_store, self.device_credentials, clock=clock)

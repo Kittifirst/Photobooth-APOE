@@ -1833,7 +1833,7 @@
             "type": "integer"
           },
           "decorate_seconds": {
-            "default": 180,
+            "default": 300,
             "description": "Seconds a guest has to decorate before the booth moves on",
             "maximum": 900.0,
             "minimum": 30.0,
@@ -2002,7 +2002,7 @@
             "type": "integer"
           },
           "decorate_seconds": {
-            "default": 180,
+            "default": 300,
             "description": "Seconds a guest has to decorate before the booth moves on",
             "maximum": 900.0,
             "minimum": 30.0,
@@ -2153,7 +2153,7 @@
             "type": "integer"
           },
           "decorate_seconds": {
-            "default": 180,
+            "default": 300,
             "description": "Seconds a guest has to decorate before the booth moves on",
             "maximum": 900.0,
             "minimum": 30.0,

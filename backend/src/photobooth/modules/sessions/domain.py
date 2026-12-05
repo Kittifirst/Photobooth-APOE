@@ -260,7 +260,7 @@ class ProfileSnapshot:
     retention: VisitRetention = field(default_factory=VisitRetention)
     retakes_per_photo: int = RETAKES_PER_PHOTO
     shot_advance: str = "auto"  # "auto" or "tap" (the guest presses Start before each photo)
-    decorate_seconds: int = 180
+    decorate_seconds: int = 300
 
     @property
     def max_attempts(self) -> int:

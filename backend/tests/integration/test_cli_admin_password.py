@@ -65,7 +65,11 @@ def test_local_password_file_is_generated_and_updates_only_on_change(
     assert main(["db-upgrade", "--env-file", str(env)]) == 0
     path = env.with_name("admin-password.txt")
     args = [
-        "admin-set-password", "--env-file", str(env), "--use-or-create-password-file", str(path)
+        "admin-set-password",
+        "--env-file",
+        str(env),
+        "--use-or-create-password-file",
+        str(path),
     ]
     assert main(args) == 0
     password = path.read_text(encoding="utf-8").strip()
@@ -129,7 +133,11 @@ def test_main_password_file_supports_four_characters_when_enabled(thai_root: Pat
     path = env.with_name("admin-password.txt")
     path.write_text("A7?e\n", encoding="utf-8")
     args = [
-        "admin-set-password", "--env-file", str(env), "--use-or-create-password-file", str(path)
+        "admin-set-password",
+        "--env-file",
+        str(env),
+        "--use-or-create-password-file",
+        str(path),
     ]
     assert main(args) == 2
     with env.open("a", encoding="utf-8") as file:

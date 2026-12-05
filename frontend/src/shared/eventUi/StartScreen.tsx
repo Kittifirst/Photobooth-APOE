@@ -10,6 +10,7 @@ interface StartScreenProps {
   logoUrl?: string | null
   /** The profile's Start button text; "Start" when empty. */
   startText: string
+  activityName?: string
   onStart?: () => void
   label?: string
   /** Previews: the button is shown but not in the Tab order. */
@@ -37,7 +38,7 @@ function DefaultMark() {
 }
 
 /**
- * The participant start screen: the event background, one centred logo and one large Start
+ * The participant start screen: the event background, an optional activity name, a centred logo and a large Start
  * button. Nothing else belongs here (no text fields, messages or examples).
  */
 export function StartScreen({
@@ -45,6 +46,7 @@ export function StartScreen({
   backgroundImageUrl,
   logoUrl,
   startText,
+  activityName,
   onStart,
   label = 'Start screen',
   inert = false,
@@ -59,6 +61,7 @@ export function StartScreen({
       label={label}
     >
       <div className={styles.center} data-testid="start-screen">
+        {activityName && <h1 className={styles.activityName}>{activityName}</h1>}
         {showLogo && logoUrl ? (
           <img
             src={logoUrl}

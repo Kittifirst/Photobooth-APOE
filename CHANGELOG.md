@@ -7,7 +7,7 @@
 
 ## 2026-12-05 · Claude
 
-- Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 180 s, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
+- Event Profiles choose how each photo starts (by itself, or the guest presses Start), the decorating time (default 300 s, 5 minutes, shown to guests and finishing by itself), retakes allowed per photo, and which frames the event shows (others stay in the library for other events).
 - The review no longer lists one retake button per photo: guests tap a photo, then retake it, and see how many retakes are left.
 - The camera preview has the shape of the frame's photo area, so what guests see is what the photo shows.
 - One steady light around the preview from the first photo until the last, instead of a white flash for each photo.
@@ -16,8 +16,14 @@
 - Built-in frames can be renamed and replaced (not deleted). A frame of any size can be uploaded: its transparent holes become a new photo size.
 - Christmas frames are event frames, no longer built-in; "(New)" is removed from their names and the seven original Christmas frames are deleted (migration 0018).
 - Fixed the booth screen height so the frame picker is visible again.
+- A paired booth or TV browser stays paired after the studio restarts (only hashes are kept, in `config/runtime/paired-devices.json`; delete it to unpair every browser).
+- Frame and picture uploads in Admin are no longer stopped by the general 15 MB request cap, so a frame up to 25 MB uploads (their routes check their own limits).
+- GitHub Actions CI (`.github/workflows/ci.yml`): `quick-qc` on every pull request in a few minutes (ruff, mypy, import rules, backend unit tests, OpenAPI and generated types, frontend types, eslint, vitest and build); `full` runs every backend test on Windows on a push to main or by hand.
+- Tests check every packaged photo size (spec, blank, guide and sample photos), so a size added later is tested without editing the tests.
 
 ## 2026-12-05 · Codex
+
+- Identify Photobooth on the participant start screen with a high-contrast heading.
 
 - Use device-neutral camera and pairing labels for phones, tablets, computers and TVs.
 
