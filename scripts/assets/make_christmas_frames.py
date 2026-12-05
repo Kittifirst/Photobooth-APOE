@@ -57,9 +57,7 @@ DESIGNS = (
 def _crop_to_card(image: Image.Image) -> Image.Image:
     alpha = np.asarray(image.getchannel("A"))
     ys, xs = np.where(alpha > 128)
-    return image.crop(
-        (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-    )
+    return image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
 
 
 def _photo_areas(rgba: np.ndarray, count: int) -> list[tuple[int, int, int, int]]:

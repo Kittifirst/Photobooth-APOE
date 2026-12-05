@@ -21,6 +21,7 @@ from photobooth.core.config import KIOSK_ALLOWED_HOSTS, AppSettings
 from photobooth.core.db import create_sqlite_engine
 from photobooth.core.kiosk_pairing import (
     LAUNCHER_TOKEN_FILENAME,
+    PAIRED_DEVICES_FILENAME,
     Clock,
     DeviceCredentialRegistry,
     FilePairingCodeStore,
@@ -146,6 +147,7 @@ from photobooth.modules.storage.local import LocalStorageProvider
 from photobooth.modules.system.domain import AppMetaRepository, InstanceFacts
 from photobooth.modules.system.repository import SqlAppMetaRepository
 from photobooth.modules.system.service import SystemDetailsService, SystemIdentity, SystemService
+from photobooth.modules.templates.custom import LayeredTemplateRepository
 from photobooth.modules.templates.domain import PhotoTemplate, TemplateNotFoundError
 from photobooth.modules.templates.imaging import PillowTemplateArtist
 from photobooth.modules.templates.repository import JsonTemplateRepository
@@ -206,6 +208,7 @@ class _BoothEvent:
             logo_asset_id=settings.logo_asset_id,
             background_asset_id=settings.background_asset_id,
             countdown_seconds=settings.countdown_seconds,
+            hidden_frames=settings.hidden_frames,
         )
 
 
@@ -267,7 +270,7 @@ class _BoothFrames:
     def __init__(self, frames: FrameService) -> None:
         self._frames = frames
 
-    def offered(self, layouts: Sequence[str]) -> list[OfferedFrame]:
+    def offered(self, layouts: Sequence[str], hidden: Sequence[str] = ()) -> list[OfferedFrame]:
         return [
             OfferedFrame(
                 frame_id=frame.id,
@@ -276,7 +279,7 @@ class _BoothFrames:
                 template_version=frame.template_version,
                 sha256=frame.sha256,
             )
-            for frame in self._frames.offered_frames(layouts)
+            for frame in self._frames.offered_frames(layouts, hidden=hidden)
         ]
 
 
@@ -394,7 +397,9 @@ class _SessionEvent:
             return None
         settings = profile.settings
         layouts: list[LayoutOffer] = []
-        for frame in self._frames.offered_frames(settings.enabled_layouts):
+        for frame in self._frames.offered_frames(
+            settings.enabled_layouts, hidden=settings.hidden_frames
+        ):
             try:
                 template = self._templates.get(frame.template_key, frame.template_version)
             except TemplateNotFoundError:
@@ -418,6 +423,9 @@ class _SessionEvent:
             retake_mode=SessionRetakeMode(str(settings.retake_mode)),
             delivery_mode=str(settings.delivery_mode),
             inactivity_timeout_s=settings.inactivity_timeout_s,
+            retakes_per_photo=settings.retakes_per_photo,
+            shot_advance=str(settings.shot_advance),
+            decorate_seconds=settings.decorate_seconds,
             layouts=tuple(layouts),
             # Frozen now: a later change of the policy never moves this visit's deadlines.
             retention=self._policies.frozen(settings.retention_policy_id),
@@ -1042,7 +1050,9 @@ class Container:
             ),
         )
 
-        self.device_credentials = DeviceCredentialRegistry()
+        self.device_credentials = DeviceCredentialRegistry(
+            settings.runtime_dir / PAIRED_DEVICES_FILENAME
+        )
         self.pairing_store = FilePairingCodeStore(settings.runtime_dir)
         self.pairing_store.clear()  # a code from a previous process is never valid
         self.pairing = PairingService(self.pairing_store, self.device_credentials, clock=clock)
@@ -1060,9 +1070,9 @@ class Container:
             RuntimeSecretFile(settings.runtime_dir, LAUNCHER_TOKEN_FILENAME)
         )
 
-        self.template_service = TemplateSpecService(
-            JsonTemplateRepository(), PillowTemplateArtist()
-        )
+        # Packaged photo sizes plus those the admin made from a frame of any size.
+        self.layouts = LayeredTemplateRepository(JsonTemplateRepository(), self.engine)
+        self.template_service = TemplateSpecService(self.layouts, PillowTemplateArtist())
         self.render_queue = RenderQueue(max_pending=4)
         self.render_service = RenderService(
             PillowPhotoRenderer(),
@@ -1103,6 +1113,7 @@ class Container:
             usage=_FrameUsage(self.profile_repository),
             # A frame a guest is already using keeps its file until their visit is over.
             visits=self.session_repository,
+            layouts=self.layouts,
         )
         self.theme_service = ThemeService(
             _BackgroundImages(self.asset_service), PillowPaletteExtractor()
@@ -1217,9 +1228,7 @@ class Container:
             SystemDetailsService, SystemDetailsService(self.system_service, _InstanceFacts(self))
         )
         self.registry.register(AdminAuthenticator, AdminAuthGate(self.auth_service))
-        self.registry.register(
-            AdminCookieSettings, AdminCookieSettings(settings.admin_cookie_name)
-        )
+        self.registry.register(AdminCookieSettings, AdminCookieSettings(settings.admin_cookie_name))
         self.registry.register(
             DeviceCookieSettings,
             DeviceCookieSettings(settings.device_cookie_name, settings.allowed_origins),

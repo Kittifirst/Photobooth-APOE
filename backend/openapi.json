@@ -207,6 +207,11 @@
             "title": "Countdown Seconds",
             "type": "integer"
           },
+          "decorate_seconds": {
+            "description": "Seconds the guest has to decorate",
+            "title": "Decorate Seconds",
+            "type": "integer"
+          },
           "expected_captures": {
             "title": "Expected Captures",
             "type": "integer"
@@ -262,6 +267,16 @@
             "title": "Retake Mode",
             "type": "string"
           },
+          "retakes_per_photo": {
+            "description": "How many times one photo may be taken again",
+            "title": "Retakes Per Photo",
+            "type": "integer"
+          },
+          "shot_advance": {
+            "description": "auto: photos start by themselves; tap: guest presses Start",
+            "title": "Shot Advance",
+            "type": "string"
+          },
           "shots": {
             "items": {
               "$ref": "#/components/schemas/ShotResponse"
@@ -301,6 +316,9 @@
           "countdown_seconds",
           "mirror",
           "retake_mode",
+          "retakes_per_photo",
+          "shot_advance",
+          "decorate_seconds",
           "inactivity_timeout_s",
           "expected_captures",
           "taken",
@@ -1814,6 +1832,14 @@
             "title": "Countdown Seconds",
             "type": "integer"
           },
+          "decorate_seconds": {
+            "default": 300,
+            "description": "Seconds a guest has to decorate before the booth moves on",
+            "maximum": 900.0,
+            "minimum": 30.0,
+            "title": "Decorate Seconds",
+            "type": "integer"
+          },
           "delivery_mode": {
             "$ref": "#/components/schemas/DeliveryMode",
             "default": "local_link"
@@ -1834,6 +1860,16 @@
             ],
             "description": "Photo sizes (layout keys) participants may use; every valid frame of these sizes is offered. Omit when creating a profile to offer every size.",
             "title": "Enabled Layouts"
+          },
+          "hidden_frames": {
+            "description": "Frames of the chosen photo sizes this event does not show",
+            "items": {
+              "pattern": "^[0-9a-f-]{36}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Hidden Frames",
+            "type": "array"
           },
           "inactivity_timeout_s": {
             "default": 120,
@@ -1869,6 +1905,14 @@
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
+          "retakes_per_photo": {
+            "default": 4,
+            "description": "How many times a guest may take one photo again",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Retakes Per Photo",
+            "type": "integer"
+          },
           "retention_policy_id": {
             "anyOf": [
               {
@@ -1881,6 +1925,11 @@
             ],
             "description": "The retention policy its visits keep (frozen in each visit when it starts). Omit: a new profile takes the default policy, an edit keeps its own.",
             "title": "Retention Policy Id"
+          },
+          "shot_advance": {
+            "$ref": "#/components/schemas/ShotAdvance",
+            "default": "auto",
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
           },
           "start_button_text": {
             "default": "Start",
@@ -1952,6 +2001,14 @@
             "title": "Countdown Seconds",
             "type": "integer"
           },
+          "decorate_seconds": {
+            "default": 300,
+            "description": "Seconds a guest has to decorate before the booth moves on",
+            "maximum": 900.0,
+            "minimum": 30.0,
+            "title": "Decorate Seconds",
+            "type": "integer"
+          },
           "delivery_mode": {
             "$ref": "#/components/schemas/DeliveryMode",
             "default": "local_link"
@@ -1962,6 +2019,16 @@
               "type": "string"
             },
             "title": "Enabled Layouts",
+            "type": "array"
+          },
+          "hidden_frames": {
+            "description": "Frames of the chosen photo sizes this event does not show",
+            "items": {
+              "pattern": "^[0-9a-f-]{36}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Hidden Frames",
             "type": "array"
           },
           "inactivity_timeout_s": {
@@ -1998,6 +2065,14 @@
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
+          "retakes_per_photo": {
+            "default": 4,
+            "description": "How many times a guest may take one photo again",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Retakes Per Photo",
+            "type": "integer"
+          },
           "retention_policy_id": {
             "anyOf": [
               {
@@ -2008,6 +2083,11 @@
               }
             ],
             "title": "Retention Policy Id"
+          },
+          "shot_advance": {
+            "$ref": "#/components/schemas/ShotAdvance",
+            "default": "auto",
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
           },
           "start_button_text": {
             "default": "Start",
@@ -2072,6 +2152,14 @@
             "title": "Countdown Seconds",
             "type": "integer"
           },
+          "decorate_seconds": {
+            "default": 300,
+            "description": "Seconds a guest has to decorate before the booth moves on",
+            "maximum": 900.0,
+            "minimum": 30.0,
+            "title": "Decorate Seconds",
+            "type": "integer"
+          },
           "delivery_mode": {
             "$ref": "#/components/schemas/DeliveryMode",
             "default": "local_link"
@@ -2084,6 +2172,16 @@
             },
             "maxItems": 24,
             "title": "Enabled Layouts",
+            "type": "array"
+          },
+          "hidden_frames": {
+            "description": "Frames of the chosen photo sizes this event does not show",
+            "items": {
+              "pattern": "^[0-9a-f-]{36}$",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Hidden Frames",
             "type": "array"
           },
           "inactivity_timeout_s": {
@@ -2120,6 +2218,14 @@
             "$ref": "#/components/schemas/RetakeMode",
             "default": "per_photo"
           },
+          "retakes_per_photo": {
+            "default": 4,
+            "description": "How many times a guest may take one photo again",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Retakes Per Photo",
+            "type": "integer"
+          },
           "retention_policy_id": {
             "anyOf": [
               {
@@ -2138,6 +2244,11 @@
             "minimum": 1.0,
             "title": "Revision",
             "type": "integer"
+          },
+          "shot_advance": {
+            "$ref": "#/components/schemas/ShotAdvance",
+            "default": "auto",
+            "description": "auto: each photo's countdown starts by itself; tap: the guest presses Start"
           },
           "start_button_text": {
             "default": "Start",
@@ -2660,6 +2771,15 @@
         ],
         "title": "SessionResponse",
         "type": "object"
+      },
+      "ShotAdvance": {
+        "description": "How the next photo of a session starts.",
+        "enum": [
+          "auto",
+          "tap"
+        ],
+        "title": "ShotAdvance",
+        "type": "string"
       },
       "ShotResponse": {
         "properties": {

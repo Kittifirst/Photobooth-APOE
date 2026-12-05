@@ -125,6 +125,7 @@ class EventOffer:
     logo_asset_id: str | None = None
     background_asset_id: str | None = None
     countdown_seconds: int = 5
+    hidden_frames: Sequence[str] = ()  # frames of those sizes this event does not show
 
 
 @dataclass(frozen=True)
@@ -171,7 +172,7 @@ class ActiveEvent(Protocol):
 
 
 class FrameDirectory(Protocol):
-    def offered(self, layouts: Sequence[str]) -> list[OfferedFrame]:
+    def offered(self, layouts: Sequence[str], hidden: Sequence[str] = ()) -> list[OfferedFrame]:
         """Every valid frame of these layouts, in a stable order (layouts first)."""
         ...
 
@@ -182,6 +183,7 @@ class LayoutDirectory(Protocol):
 
 def layout_label(width_in: float, height_in: float) -> str:
     def number(value: float) -> str:
+        value = round(value, 1)  # a frame uploaded at any size may be 3.6133 in wide
         return str(int(value)) if float(value).is_integer() else f"{value:g}"
 
     return f"{number(width_in)}\u00d7{number(height_in)}"  # 2 by 6 style label

@@ -62,6 +62,9 @@ interface BoothVisit {
   countdown_seconds: number
   mirror: boolean
   retake_mode: string
+  retakes_per_photo: number
+  shot_advance: string
+  decorate_seconds: number
   inactivity_timeout_s: number
   expected_captures: number
   taken: number
@@ -323,6 +326,9 @@ export class FakeAdminServer {
       countdown_seconds: profile.settings.countdown_seconds,
       mirror: profile.settings.mirror,
       retake_mode: profile.settings.retake_mode,
+      retakes_per_photo: profile.settings.retakes_per_photo,
+      shot_advance: profile.settings.shot_advance,
+      decorate_seconds: profile.settings.decorate_seconds,
       inactivity_timeout_s: profile.settings.inactivity_timeout_s,
       expected_captures: 0,
       taken: 0,
@@ -354,6 +360,10 @@ export class FakeAdminServer {
         mirror: true,
         inactivity_timeout_s: 120,
         retake_mode: 'per_photo',
+        retakes_per_photo: 4,
+        shot_advance: 'auto',
+        decorate_seconds: 300,
+        hidden_frames: [],
         delivery_mode: 'local_link',
         ...settings,
       },

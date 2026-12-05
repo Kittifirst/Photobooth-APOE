@@ -84,7 +84,7 @@ class BoothService:
         """Every valid frame of the event's photo sizes whose layout is known, in stable order."""
         offer = self._offer(profile_id)
         frames: list[BoothFrame] = []
-        for frame in self._frames.offered(offer.layouts):
+        for frame in self._frames.offered(offer.layouts, offer.hidden_frames):
             facts = self._layouts.facts(frame.template_key, frame.template_version)
             if facts is None:
                 continue

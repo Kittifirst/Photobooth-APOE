@@ -38,7 +38,9 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, session
 
 from photobooth.core.db import Base, UtcDateTime
 from photobooth.modules.event_profiles.domain import (
+    DECORATE_SECONDS,
     NO_SIZES_FOR_ACTIVE,
+    RETAKES_PER_PHOTO,
     DeliveryMode,
     EventProfile,
     EventProfileRepository,
@@ -47,6 +49,7 @@ from photobooth.modules.event_profiles.domain import (
     ProfileSettings,
     ProfileValidationError,
     RetakeMode,
+    ShotAdvance,
 )
 from photobooth.modules.themes.domain import EventTheme, ThemeSource
 
@@ -117,6 +120,19 @@ class EventProfileRow(Base):
     mirror: Mapped[bool] = mapped_column(Boolean, nullable=False)
     inactivity_timeout_s: Mapped[int] = mapped_column(Integer, nullable=False)
     retake_mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    # Migration 0018: how photos start, decorating time, retakes, frames this event hides.
+    retakes_per_photo: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=RETAKES_PER_PHOTO, server_default=str(RETAKES_PER_PHOTO)
+    )
+    shot_advance: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="auto", server_default="auto"
+    )
+    decorate_seconds: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=DECORATE_SECONDS, server_default=str(DECORATE_SECONDS)
+    )
+    hidden_frames: Mapped[str] = mapped_column(
+        Text, nullable=False, default="[]", server_default="[]"
+    )
     delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     allow_surprise_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # The retention policy its visits keep (migration 0012; checked by the application).
@@ -149,6 +165,10 @@ class EventProfileRow(Base):
         self.mirror = settings.mirror
         self.inactivity_timeout_s = settings.inactivity_timeout_s
         self.retake_mode = settings.retake_mode.value
+        self.retakes_per_photo = settings.retakes_per_photo
+        self.shot_advance = settings.shot_advance.value
+        self.decorate_seconds = settings.decorate_seconds
+        self.hidden_frames = json.dumps(list(settings.hidden_frames))
         self.delivery_mode = settings.delivery_mode.value
         self.allow_surprise_me = settings.allow_surprise_me
         self.retention_policy_id = settings.retention_policy_id or ""
@@ -170,6 +190,10 @@ class EventProfileRow(Base):
                 mirror=self.mirror,
                 inactivity_timeout_s=self.inactivity_timeout_s,
                 retake_mode=RetakeMode(self.retake_mode),
+                retakes_per_photo=self.retakes_per_photo,
+                shot_advance=ShotAdvance(self.shot_advance),
+                decorate_seconds=self.decorate_seconds,
+                hidden_frames=tuple(str(f) for f in json.loads(self.hidden_frames or "[]")),
                 delivery_mode=DeliveryMode(self.delivery_mode),
                 retention_policy_id=self.retention_policy_id or None,
             ),

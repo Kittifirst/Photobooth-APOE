@@ -37,6 +37,9 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     countdown_seconds: 3,
     mirror: true,
     retake_mode: 'per_photo',
+    retakes_per_photo: 4,
+    shot_advance: 'auto',
+    decorate_seconds: 180,
     inactivity_timeout_s: 60,
     expected_captures: 6,
     taken: 6,
@@ -212,6 +215,12 @@ describe('DeliveryPage (the finished photos)', () => {
     renderDone(fetcher)
     await screen.findByTestId('finished-photos')
     await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    // A guest who taps Done by mistake is asked first; "Not yet" keeps the QR code on screen.
+    await userEvent.click(await screen.findByRole('button', { name: 'Not yet' }))
+    expect(screen.getByTestId('delivery-qr')).toBeInTheDocument()
+    expect(booth.gaveUp).toBe(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    await userEvent.click(await screen.findByRole('button', { name: "Yes, I'm done" }))
     expect(await screen.findByText('the start screen')).toBeInTheDocument()
     expect(booth.gaveUp).toBe(1)
   })
@@ -227,10 +236,11 @@ describe('DeliveryPage (the finished photos)', () => {
       return fetcher(path, init)
     })
     await screen.findByTestId('finished-photos')
-    const done = screen.getByRole('button', { name: 'Done' })
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    const yes = await screen.findByRole('button', { name: "Yes, I'm done" })
     act(() => {
-      fireEvent.click(done)
-      fireEvent.click(done) // the second tap, in the same frame
+      fireEvent.click(yes)
+      fireEvent.click(yes) // the second tap, in the same frame
     })
     await act(async () => {
       vi.advanceTimersByTime(LEAVE_DEADLINE_MS + 100)

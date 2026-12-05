@@ -81,7 +81,9 @@ export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
 export const INACTIVITY_LIMITS = { min: 30, max: 900 } as const
 export const COUNTDOWN_LIMITS = { min: 1, max: 10, default: 5 } as const
 /** Frame rules from the approved templates (the server checks them again). */
-export const FRAME_LIMITS = { maxBytes: 10 * 1024 * 1024, mime: 'image/png' } as const
+export const FRAME_LIMITS = { maxBytes: 25 * 1024 * 1024, mime: 'image/png' } as const
+/** Upload with this layout: any size, and each transparent hole becomes a photo. */
+export const ANY_SIZE_LAYOUT = 'auto'
 export const TEXT_LIMITS = { name: 80, title: 120, subtitle: 240, startButtonText: 40 } as const
 
 export type AdminErrorKind =
@@ -503,6 +505,10 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     mirror: true,
     inactivity_timeout_s: 120,
     retake_mode: 'per_photo',
+    retakes_per_photo: 4,
+    shot_advance: 'auto',
+    decorate_seconds: 300,
+    hidden_frames: [],
     delivery_mode: 'local_link',
   }
 }

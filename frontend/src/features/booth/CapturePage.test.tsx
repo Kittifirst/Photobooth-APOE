@@ -41,6 +41,9 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     countdown_seconds: 3,
     mirror: true,
     retake_mode: 'per_photo',
+    retakes_per_photo: 4,
+    shot_advance: 'auto',
+    decorate_seconds: 180,
     expected_captures: expected,
     taken,
     template_key: 'print_3x4',
@@ -352,7 +355,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await screen.findByText('All photos taken')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Photo 2 again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (4 left)' }))
     await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 2 of 2'))
     await oneShot()
     expect(booth.state().expected_captures).toBe(2)
@@ -360,6 +364,28 @@ describe('CapturePage (booth)', () => {
     const last = sent.at(-1)
     expect(last?.fields.shot_index).toBe('2')
     expect(last?.fields.attempt_no).toBe('2') // the new attempt, not the replaced one
+  })
+
+  it('says how many retakes are left for the chosen photo and stops at none', async () => {
+    const booth = server(visit({ expected_captures: 1, retake_mode: 'per_photo', retakes_per_photo: 1 }))
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await oneShot()
+    await screen.findByText('All photos taken')
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 1 (1 left)' }))
+    await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of 1'))
+    await oneShot()
+    await screen.findByText('All photos taken')
+    expect(screen.getByRole('button', { name: 'Photo 1: no retakes left' })).toBeDisabled()
+  })
+
+  it('waits for Start before each photo when the event asks for it', async () => {
+    const booth = server(visit({ expected_captures: 2, shot_advance: 'tap' }))
+    renderCapture(booth.handler)
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    await oneShot()
+    expect(await screen.findByRole('button', { name: 'Start photo 2' })).toBeInTheDocument()
+    expect(screen.queryByTestId('countdown')).toBeNull()
   })
 
   it('offers only what the event allows: no retakes at all, or the whole set', async () => {
@@ -378,8 +404,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await oneShot()
     await screen.findByText('All photos taken')
-    expect(screen.queryByRole('button', { name: 'Photo 1 again' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Take all the photos again' }))
+    expect(screen.queryByRole('button', { name: /Retake photo/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Take all the photos again (4 left)' }))
     await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of 2'))
   })
 
@@ -654,7 +680,8 @@ describe('CapturePage (booth)', () => {
     await oneShot()
     await screen.findByText('All photos taken')
 
-    const again = screen.getByRole('button', { name: 'Photo 2 again' })
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    const again = screen.getByRole('button', { name: 'Retake photo 2 (4 left)' })
     await userEvent.click(again)
     await userEvent.click(again) // the double tap
     expect(asked).toHaveLength(1) // the second one never left the booth
@@ -769,7 +796,8 @@ describe('CapturePage (booth)', () => {
     const before = thumbnails().map((img) => img.getAttribute('src'))
     expect(before).toHaveLength(2)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Photo 2 again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (4 left)' }))
     await waitFor(() => expect(thumbnails()).toHaveLength(1)) // photo 2 is gone
     expect(thumbnails()[0]).toHaveAttribute('src', before[0] as string)
     await oneShot()

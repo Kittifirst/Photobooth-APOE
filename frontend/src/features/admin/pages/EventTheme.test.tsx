@@ -223,15 +223,16 @@ describe('event theme: colours from the background', () => {
 })
 
 describe('built-in frames in the frame manager', () => {
-  it('labels built-in frames and offers no replace, rename or delete for them', async () => {
+  it('labels built-in frames, lets them be renamed or replaced but never deleted', async () => {
     renderAdmin('/admin/frames', { server: signedInServer() })
     await userEvent.click(await screen.findByRole('button', { name: 'Built-in' }))
     const rows = screen.getAllByTestId('frame-row')
     expect(rows).toHaveLength(6)
     for (const row of rows) {
       expect(within(row).getByText('Built-in')).toBeInTheDocument()
-      expect(within(row).getByText('Read-only')).toBeInTheDocument()
-      expect(within(row).queryByRole('button', { name: /Replace|Rename|Delete/ })).toBeNull()
+      expect(within(row).getByRole('button', { name: /^Rename / })).toBeInTheDocument()
+      expect(within(row).getByRole('button', { name: /^Replace file for / })).toBeInTheDocument()
+      expect(within(row).queryByRole('button', { name: /^Delete / })).toBeNull()
       expect(within(row).getAllByRole('img', { name: /sample output$/ })).toHaveLength(1)
     }
     await userEvent.click(screen.getByRole('button', { name: 'Uploaded' }))

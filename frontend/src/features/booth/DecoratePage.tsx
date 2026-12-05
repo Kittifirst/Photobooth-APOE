@@ -31,6 +31,7 @@ import {
 } from './decorationEditor'
 import { useIdleTimeout, useKeepAlive } from './useIdleTimeout'
 import styles from './DecoratePage.module.css'
+import { WaitingMessages } from './WaitingMessages'
 import { newKey } from '../../shared/random/newKey'
 
 /**
@@ -182,6 +183,31 @@ export function DecoratePage() {
     }
   }, [api, booth, confirming, session, stage])
 
+  // ---- the decorating time the event allows ------------------------------------------------
+  // When it runs out, the photos are made with whatever is on screen (no question asked).
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
+  const timeUp = useRef(false)
+  const editing = stage === 'editing'
+  const allowed = session?.decorate_seconds
+  // The clock starts once, when decorating starts.
+  useEffect(() => {
+    if (!editing || !allowed) return undefined
+    const deadline = Date.now() + allowed * 1000
+    const tick = () => setSecondsLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+    tick()
+    const timer = window.setInterval(tick, 500)
+    return () => window.clearInterval(timer)
+  }, [editing, allowed])
+  useEffect(() => {
+    if (secondsLeft !== 0 || stage !== 'editing' || timeUp.current) return
+    timeUp.current = true
+    dispatch({ type: 'commit' })
+    setConfirming(shown(editor))
+  }, [editor, secondsLeft, stage])
+  useEffect(() => {
+    if (timeUp.current && confirming) void finish()
+  }, [confirming, finish])
+
   // ---- what is on screen -----------------------------------------------------------------
   const tokens = menu.isSuccess ? menu.data.theme : {}
   // While the guest is asked to confirm, the screen shows exactly what will be made.
@@ -210,6 +236,7 @@ export function DecoratePage() {
             <EventHeading level={1}>
               {stage === 'making' ? 'Making your photos…' : 'Getting your photos…'}
             </EventHeading>
+            {stage === 'making' && <WaitingMessages />}
           </div>
         )}
 
@@ -226,6 +253,17 @@ export function DecoratePage() {
           <>
             <div className={styles.header}>
               <EventHeading level={1}>Decorate your photos</EventHeading>
+              {secondsLeft !== null && (
+                <p
+                  className={styles.timeLeft}
+                  data-testid="decorate-time-left"
+                  data-low={secondsLeft <= 15 ? '' : undefined}
+                  role="timer"
+                  aria-live={secondsLeft <= 15 ? 'polite' : 'off'}
+                >
+                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')} left
+                </p>
+              )}
               <EventText muted>
                 Tap a sticker to add it, then drag it to move it. Use its corner handles to
                 resize or remove it, or pinch to resize and turn it.

@@ -199,6 +199,11 @@ class BoothSessionResponse(BaseModel):
     countdown_seconds: int
     mirror: bool
     retake_mode: str
+    retakes_per_photo: int = Field(description="How many times one photo may be taken again")
+    shot_advance: str = Field(
+        description="auto: photos start by themselves; tap: guest presses Start"
+    )
+    decorate_seconds: int = Field(description="Seconds the guest has to decorate")
     inactivity_timeout_s: int
     expected_captures: int
     taken: int
@@ -226,6 +231,9 @@ class BoothSessionResponse(BaseModel):
             countdown_seconds=session.countdown_seconds,
             mirror=session.mirror,
             retake_mode=str(session.retake_mode),
+            retakes_per_photo=session.profile.retakes_per_photo,
+            shot_advance=session.profile.shot_advance,
+            decorate_seconds=session.profile.decorate_seconds,
             inactivity_timeout_s=session.profile.inactivity_timeout_s,
             expected_captures=session.expected_capture_count,
             taken=session.successful_capture_count,

@@ -15,8 +15,10 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
-# A session may not be fed more than this per shot, however often a photo is retaken.
-MAX_ATTEMPTS_PER_SHOT = 5
+# A session may not be fed more than this per shot, however often a photo is retaken (the event's
+# own retake count, ProfileSnapshot.retakes_per_photo, is checked first and is never higher).
+MAX_ATTEMPTS_PER_SHOT = 11
+RETAKES_PER_PHOTO = 4  # visits started before the event could set it
 # Captures are JPEG frames from the booth camera; the body cap leaves room for multipart framing.
 MAX_CAPTURE_BYTES = 12 * 1024 * 1024
 MIN_CAPTURE_SIDE = 240
@@ -256,6 +258,13 @@ class ProfileSnapshot:
     inactivity_timeout_s: int
     layouts: tuple[LayoutOffer, ...]
     retention: VisitRetention = field(default_factory=VisitRetention)
+    retakes_per_photo: int = RETAKES_PER_PHOTO
+    shot_advance: str = "auto"  # "auto" or "tap" (the guest presses Start before each photo)
+    decorate_seconds: int = 300
+
+    @property
+    def max_attempts(self) -> int:
+        return min(MAX_ATTEMPTS_PER_SHOT, self.retakes_per_photo + 1)
 
     def offer(self, frame_id: str) -> LayoutOffer:
         for layout in self.layouts:

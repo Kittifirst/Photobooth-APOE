@@ -1461,6 +1461,11 @@ export interface components {
         BoothSessionResponse: {
             /** Countdown Seconds */
             countdown_seconds: number;
+            /**
+             * Decorate Seconds
+             * @description Seconds the guest has to decorate
+             */
+            decorate_seconds: number;
             /** Expected Captures */
             expected_captures: number;
             /** Frame Id */
@@ -1485,6 +1490,16 @@ export interface components {
             outputs?: components["schemas"]["OutputResponse"][];
             /** Retake Mode */
             retake_mode: string;
+            /**
+             * Retakes Per Photo
+             * @description How many times one photo may be taken again
+             */
+            retakes_per_photo: number;
+            /**
+             * Shot Advance
+             * @description auto: photos start by themselves; tap: guest presses Start
+             */
+            shot_advance: string;
             /** Shots */
             shots: components["schemas"]["ShotResponse"][];
             /** State */
@@ -2158,6 +2173,12 @@ export interface components {
              * @default 5
              */
             countdown_seconds: number;
+            /**
+             * Decorate Seconds
+             * @description Seconds a guest has to decorate before the booth moves on
+             * @default 300
+             */
+            decorate_seconds: number;
             /** @default local_link */
             delivery_mode: components["schemas"]["DeliveryMode"];
             /**
@@ -2165,6 +2186,11 @@ export interface components {
              * @description Photo sizes (layout keys) participants may use; every valid frame of these sizes is offered. Omit when creating a profile to offer every size.
              */
             enabled_layouts?: string[] | null;
+            /**
+             * Hidden Frames
+             * @description Frames of the chosen photo sizes this event does not show
+             */
+            hidden_frames?: string[];
             /**
              * Inactivity Timeout S
              * @default 120
@@ -2182,10 +2208,21 @@ export interface components {
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
             /**
+             * Retakes Per Photo
+             * @description How many times a guest may take one photo again
+             * @default 4
+             */
+            retakes_per_photo: number;
+            /**
              * Retention Policy Id
              * @description The retention policy its visits keep (frozen in each visit when it starts). Omit: a new profile takes the default policy, an edit keeps its own.
              */
             retention_policy_id?: string | null;
+            /**
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @default auto
+             */
+            shot_advance: components["schemas"]["ShotAdvance"];
             /**
              * Start Button Text
              * @default Start
@@ -2224,10 +2261,21 @@ export interface components {
              * @default 5
              */
             countdown_seconds: number;
+            /**
+             * Decorate Seconds
+             * @description Seconds a guest has to decorate before the booth moves on
+             * @default 300
+             */
+            decorate_seconds: number;
             /** @default local_link */
             delivery_mode: components["schemas"]["DeliveryMode"];
             /** Enabled Layouts */
             enabled_layouts: string[];
+            /**
+             * Hidden Frames
+             * @description Frames of the chosen photo sizes this event does not show
+             */
+            hidden_frames?: string[];
             /**
              * Inactivity Timeout S
              * @default 120
@@ -2244,8 +2292,19 @@ export interface components {
             name: string;
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
+            /**
+             * Retakes Per Photo
+             * @description How many times a guest may take one photo again
+             * @default 4
+             */
+            retakes_per_photo: number;
             /** Retention Policy Id */
             retention_policy_id?: string | null;
+            /**
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @default auto
+             */
+            shot_advance: components["schemas"]["ShotAdvance"];
             /**
              * Start Button Text
              * @default Start
@@ -2280,6 +2339,12 @@ export interface components {
              * @default 5
              */
             countdown_seconds: number;
+            /**
+             * Decorate Seconds
+             * @description Seconds a guest has to decorate before the booth moves on
+             * @default 300
+             */
+            decorate_seconds: number;
             /** @default local_link */
             delivery_mode: components["schemas"]["DeliveryMode"];
             /**
@@ -2287,6 +2352,11 @@ export interface components {
              * @description Photo sizes (layout keys) participants may use
              */
             enabled_layouts: string[];
+            /**
+             * Hidden Frames
+             * @description Frames of the chosen photo sizes this event does not show
+             */
+            hidden_frames?: string[];
             /**
              * Inactivity Timeout S
              * @default 120
@@ -2304,6 +2374,12 @@ export interface components {
             /** @default per_photo */
             retake_mode: components["schemas"]["RetakeMode"];
             /**
+             * Retakes Per Photo
+             * @description How many times a guest may take one photo again
+             * @default 4
+             */
+            retakes_per_photo: number;
+            /**
              * Retention Policy Id
              * @description The retention policy its visits keep (frozen in each visit when it starts). Omit: a new profile takes the default policy, an edit keeps its own.
              */
@@ -2313,6 +2389,11 @@ export interface components {
              * @description Revision the edit was based on (optimistic lock)
              */
             revision: number;
+            /**
+             * @description auto: each photo's countdown starts by itself; tap: the guest presses Start
+             * @default auto
+             */
+            shot_advance: components["schemas"]["ShotAdvance"];
             /**
              * Start Button Text
              * @default Start
@@ -2534,6 +2615,12 @@ export interface components {
             /** Username */
             username: string;
         };
+        /**
+         * ShotAdvance
+         * @description How the next photo of a session starts.
+         * @enum {string}
+         */
+        ShotAdvance: "auto" | "tap";
         /** ShotResponse */
         ShotResponse: {
             /** Attempt No */

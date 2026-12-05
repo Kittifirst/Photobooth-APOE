@@ -17,6 +17,14 @@ COUNTDOWN_MAX_S = 10
 NAME_MAX_LENGTH = 80
 INACTIVITY_MIN_S = 30
 INACTIVITY_MAX_S = 900
+# Time a guest has to decorate the finished photos before the booth moves on by itself.
+DECORATE_SECONDS = 300
+DECORATE_MIN_S = 30
+DECORATE_MAX_S = 900
+# How many times one photo may be taken again (the visit's own cap is this plus the first try).
+RETAKES_PER_PHOTO = 4
+RETAKES_MIN = 1
+RETAKES_MAX = 10
 MAX_LAYOUTS = 24
 NO_SIZES_FOR_ACTIVE = (
     "No photo sizes are available to participants. Choose at least one photo size before this "
@@ -32,6 +40,13 @@ class RetakeMode(StrEnum):
     NONE = "none"
     PER_PHOTO = "per_photo"
     ALL = "all"
+
+
+class ShotAdvance(StrEnum):
+    """How the next photo of a session starts."""
+
+    AUTO = "auto"  # its countdown starts by itself
+    TAP = "tap"  # the guest presses Start before each photo
 
 
 class DeliveryMode(StrEnum):
@@ -77,6 +92,11 @@ class ProfileSettings:
     mirror: bool = True
     inactivity_timeout_s: int = 120
     retake_mode: RetakeMode = RetakeMode.PER_PHOTO
+    retakes_per_photo: int = RETAKES_PER_PHOTO
+    shot_advance: ShotAdvance = ShotAdvance.AUTO
+    decorate_seconds: int = DECORATE_SECONDS
+    # Frames of the chosen photo sizes that this event does not show (kept for other events).
+    hidden_frames: tuple[str, ...] = field(default=())
     delivery_mode: DeliveryMode = DeliveryMode.LOCAL_LINK
     # The retention policy the event's visits keep (frozen in each visit when it starts). None
     # in a request: a new profile takes the booth's default policy, an edit keeps its own.
@@ -115,6 +135,12 @@ class ProfileSettings:
                 f"countdown_seconds must be a whole number from {COUNTDOWN_MIN_S} to "
                 f"{COUNTDOWN_MAX_S}"
             )
+        if not DECORATE_MIN_S <= self.decorate_seconds <= DECORATE_MAX_S:
+            found.append(f"decorate_seconds must be {DECORATE_MIN_S}-{DECORATE_MAX_S} seconds")
+        if not RETAKES_MIN <= self.retakes_per_photo <= RETAKES_MAX:
+            found.append(f"retakes_per_photo must be {RETAKES_MIN}-{RETAKES_MAX}")
+        if len(set(self.hidden_frames)) != len(self.hidden_frames):
+            found.append("a frame can be hidden only once")
         if not INACTIVITY_MIN_S <= self.inactivity_timeout_s <= INACTIVITY_MAX_S:
             found.append(
                 f"inactivity_timeout_s must be {INACTIVITY_MIN_S}-{INACTIVITY_MAX_S} seconds"
@@ -190,7 +216,7 @@ class AssetLookup(Protocol):
 class FrameLookup(Protocol):
     """How many valid frames exist for these layouts (frames module)."""
 
-    def valid_frame_count(self, layouts: Sequence[str]) -> int: ...
+    def valid_frame_count(self, layouts: Sequence[str], hidden: Sequence[str] = ()) -> int: ...
 
 
 class RetentionChoices(Protocol):
