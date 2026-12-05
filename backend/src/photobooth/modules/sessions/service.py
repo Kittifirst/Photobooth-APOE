@@ -448,6 +448,8 @@ class BoothSessionService:
                 raise TransitionRefusedError("that photo has not been taken yet")
             for shot in wanted:
                 self._check_attempt_room(session_id, shot)
+            if session.profile.retake_limit == "total":
+                self._check_visit_retakes(session, wanted)
             again = self._repository.allocate_retake(
                 session_id, session.state_version, wanted, self._clock.now()
             )
@@ -1104,6 +1106,23 @@ class BoothSessionService:
     def _max_attempts(self, session_id: str) -> int:
         session = self._repository.get(session_id)
         return session.profile.max_attempts if session is not None else MAX_ATTEMPTS_PER_SHOT
+
+    def _check_visit_retakes(self, session: BoothSession, wanted: Sequence[int]) -> None:
+        """An event that counts retakes for the whole visit: refuse one that would go past it.
+
+        Each photo's latest attempt says how often it was taken again. Retaking every photo
+        together counts once, as the guest pressed once.
+        """
+        latest: dict[int, int] = {}
+        for capture in self._repository.captures(session.id):
+            latest[capture.shot_index] = max(latest.get(capture.shot_index, 0), capture.attempt_no)
+        again = [attempt - 1 for attempt in latest.values()]
+        if session.retake_mode is RetakeMode.ALL:
+            used, asked = max(again, default=0), 1
+        else:
+            used, asked = sum(again), len(wanted)
+        if used + asked > session.profile.retakes_per_photo:
+            raise TransitionRefusedError("this visit has no retakes left")
 
     def _check_attempt_room(self, session_id: str, shot_index: int) -> None:
         attempts = [

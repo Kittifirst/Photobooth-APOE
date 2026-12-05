@@ -433,6 +433,7 @@ class _SessionEvent:
             delivery_mode=str(settings.delivery_mode),
             inactivity_timeout_s=settings.inactivity_timeout_s,
             retakes_per_photo=settings.retakes_per_photo,
+            retake_limit=str(settings.retake_limit),
             shot_advance=str(settings.shot_advance),
             decorate_seconds=settings.decorate_seconds,
             layouts=tuple(layouts),

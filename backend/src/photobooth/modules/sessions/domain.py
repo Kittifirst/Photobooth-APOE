@@ -259,6 +259,9 @@ class ProfileSnapshot:
     layouts: tuple[LayoutOffer, ...]
     retention: VisitRetention = field(default_factory=VisitRetention)
     retakes_per_photo: int = RETAKES_PER_PHOTO
+    # "per_photo": each photo may be taken again retakes_per_photo times; "total": that many
+    # retakes for the whole visit, shared by its photos.
+    retake_limit: str = "per_photo"
     shot_advance: str = "auto"  # "auto", "tap" (Start before each photo) or "first" (Start once)
     decorate_seconds: int = 300
 

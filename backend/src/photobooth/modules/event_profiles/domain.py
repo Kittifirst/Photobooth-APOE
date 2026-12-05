@@ -55,6 +55,13 @@ class FooterMode(StrEnum):
     NONE = "none"
 
 
+class RetakeLimit(StrEnum):
+    """What the retake number counts."""
+
+    PER_PHOTO = "per_photo"  # each photo may be taken again that many times
+    TOTAL = "total"  # that many retakes for the whole visit, shared by its photos
+
+
 class ShotAdvance(StrEnum):
     """How the next photo of a session starts."""
 
@@ -107,6 +114,7 @@ class ProfileSettings:
     inactivity_timeout_s: int = 120
     retake_mode: RetakeMode = RetakeMode.PER_PHOTO
     retakes_per_photo: int = RETAKES_PER_PHOTO
+    retake_limit: RetakeLimit = RetakeLimit.PER_PHOTO
     shot_advance: ShotAdvance = ShotAdvance.FIRST
     decorate_seconds: int = DECORATE_SECONDS
     # Frames of the chosen photo sizes that this event does not show (kept for other events).

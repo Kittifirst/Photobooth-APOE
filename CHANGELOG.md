@@ -2,6 +2,10 @@
 
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 
+## 2026-12-06 · Claude
+
+- Event Profiles choose how retakes are counted: per photo (each photo may be taken again that many times, as before) or for the whole visit (the photos share that many retakes; retaking every photo together counts once). Guests see how many are left either way. Existing events keep counting per photo (migration 0020).
+
 ## 2026-12-05 · Claude (logo area)
 
 - The start page shows the client's logo ("a Place on earth .") when the event has no logo of its own, instead of the plain camera mark. An event can still upload its own logo.

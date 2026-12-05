@@ -42,6 +42,7 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     mirror: true,
     retake_mode: 'per_photo',
     retakes_per_photo: 4,
+    retake_limit: 'per_photo',
     shot_advance: 'auto',
     decorate_seconds: 180,
     expected_captures: expected,
@@ -377,6 +378,25 @@ describe('CapturePage (booth)', () => {
     await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of 1'))
     await oneShot()
     await screen.findByText('All photos taken')
+    expect(screen.getByRole('button', { name: 'Photo 1: no retakes left' })).toBeDisabled()
+  })
+
+  it('shares the retakes among the photos when the event counts them for the whole visit', async () => {
+    const booth = server(
+      visit({ expected_captures: 2, retake_mode: 'per_photo', retakes_per_photo: 1, retake_limit: 'total' }),
+    )
+    renderCapture(booth.handler)
+    await screen.findByTestId('capture-progress')
+    await oneShot()
+    await oneShot()
+    await screen.findByText('All photos taken')
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retake photo 2 (1 left)' }))
+    await waitFor(() => expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 2 of 2'))
+    await oneShot()
+    await screen.findByText('All photos taken')
+    // Photo 1 was never retaken, but the visit's one retake is used.
+    await userEvent.click(screen.getByRole('button', { name: 'Show photo 1' }))
     expect(screen.getByRole('button', { name: 'Photo 1: no retakes left' })).toBeDisabled()
   })
 

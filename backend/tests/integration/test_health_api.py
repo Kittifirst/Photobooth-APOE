@@ -20,7 +20,7 @@ def test_version_contract(kiosk_client: TestClient) -> None:
     assert body["app_version"] == "0.1.0"
     assert body["api_version"] == 1
     assert body["instance"] == "sandbox"
-    assert body["schema_revision"] == "0019_footer_logo"
+    assert body["schema_revision"] == "0020_retake_limit"
 
 
 def test_health_reports_database_error(container: Container) -> None:

@@ -29,6 +29,7 @@ from photobooth.modules.event_profiles.domain import (
     EventProfile,
     FooterMode,
     ProfileSettings,
+    RetakeLimit,
     RetakeMode,
     ShotAdvance,
 )
@@ -134,7 +135,13 @@ class ProfileSettingsBody(BaseModel):
         default=RETAKES_PER_PHOTO,
         ge=RETAKES_MIN,
         le=RETAKES_MAX,
-        description="How many times a guest may take one photo again",
+        description="How many retakes a guest has: per photo, or for the whole visit "
+        "(see retake_limit)",
+    )
+    retake_limit: RetakeLimit = Field(
+        default=RetakeLimit.PER_PHOTO,
+        description="per_photo: each photo may be taken again retakes_per_photo times; total: "
+        "retakes_per_photo retakes for the whole visit, shared by its photos",
     )
     shot_advance: ShotAdvance = Field(
         default=ShotAdvance.FIRST,
@@ -194,6 +201,7 @@ class ProfileSettingsBody(BaseModel):
             inactivity_timeout_s=self.inactivity_timeout_s,
             retake_mode=self.retake_mode,
             retakes_per_photo=self.retakes_per_photo,
+            retake_limit=self.retake_limit,
             shot_advance=self.shot_advance,
             decorate_seconds=self.decorate_seconds,
             hidden_frames=tuple(self.hidden_frames),
@@ -222,6 +230,7 @@ class ProfileSettingsBody(BaseModel):
             inactivity_timeout_s=settings.inactivity_timeout_s,
             retake_mode=settings.retake_mode,
             retakes_per_photo=settings.retakes_per_photo,
+            retake_limit=settings.retake_limit,
             shot_advance=settings.shot_advance,
             decorate_seconds=settings.decorate_seconds,
             hidden_frames=list(settings.hidden_frames),

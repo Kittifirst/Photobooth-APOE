@@ -255,6 +255,7 @@ def _snapshot_json(snapshot: ProfileSnapshot) -> str:
             "inactivity_timeout_s": snapshot.inactivity_timeout_s,
             "retakes_per_photo": snapshot.retakes_per_photo,
             "shot_advance": snapshot.shot_advance,
+            "retake_limit": snapshot.retake_limit,
             "decorate_seconds": snapshot.decorate_seconds,
             "layouts": [
                 {
@@ -285,6 +286,7 @@ def _snapshot_of(raw: str) -> ProfileSnapshot:
         inactivity_timeout_s=int(data["inactivity_timeout_s"]),
         retakes_per_photo=int(data.get("retakes_per_photo", RETAKES_PER_PHOTO)),
         shot_advance=str(data.get("shot_advance", "auto")),
+        retake_limit=str(data.get("retake_limit", "per_photo")),
         decorate_seconds=int(data.get("decorate_seconds", 300)),
         layouts=tuple(
             LayoutOffer(

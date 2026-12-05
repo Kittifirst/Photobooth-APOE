@@ -36,6 +36,8 @@ describe('ProfileEditorPage', () => {
     await userEvent.clear(screen.getByLabelText('Inactivity timeout (seconds)'))
     await userEvent.type(screen.getByLabelText('Inactivity timeout (seconds)'), '300')
     await userEvent.click(screen.getByRole('radio', { name: 'Retake all photos' }))
+    await userEvent.click(screen.getByRole('radio', { name: /^For the whole visit/ }))
+    expect(screen.getByLabelText('Retakes allowed per visit')).toHaveValue(2)
     await userEvent.upload(screen.getByLabelText('Logo image'), png())
     expect(await screen.findByRole('img', { name: 'Logo preview' })).toBeInTheDocument()
     expect(await screen.findByText('640 × 480 px')).toBeInTheDocument()
@@ -67,6 +69,7 @@ describe('ProfileEditorPage', () => {
       mirror: false,
       inactivity_timeout_s: 300,
       retake_mode: 'all',
+      retake_limit: 'total',
       delivery_mode: 'local_link',
       countdown_seconds: 5,
     })

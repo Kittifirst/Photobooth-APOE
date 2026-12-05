@@ -38,6 +38,7 @@ function visit(overrides: Partial<BoothSessionState> = {}): BoothSessionState {
     mirror: true,
     retake_mode: 'per_photo',
     retakes_per_photo: 4,
+    retake_limit: 'per_photo',
     shot_advance: 'auto',
     decorate_seconds: 180,
     inactivity_timeout_s: 60,
