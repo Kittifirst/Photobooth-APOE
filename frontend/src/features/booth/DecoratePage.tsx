@@ -328,6 +328,7 @@ export function DecoratePage() {
                   ? ({
                       '--pb-side-tools': `${beside.width}px`,
                       '--pb-tool-columns': String(beside.columns),
+                      '--pb-filter-columns': String(beside.filterColumns),
                     } as CSSProperties)
                   : undefined
               }

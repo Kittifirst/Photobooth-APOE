@@ -54,22 +54,28 @@ export const TOOL_TILE_MIN_PX = 44
 /** The tools' own padding (both sides) and the gap between tiles, as in the page's CSS. */
 const TOOLS_PADDING_PX = 16
 const TILE_GAP_PX = 6
+/** A filter tile also holds its name ("Black & white"), so it needs more width than a sticker. */
+export const FILTER_TILE_MIN_PX = 72
 /** The gap between the photos and the tools (about the page's own gap). */
 const SIDE_GAP_PX = 24
 
 /**
  * Beside the photos the tools take what the photos leave: the photos keep the width they need at
  * the full height, and the tools get the rest (at least the usual share, at most 45 %). Their
- * stickers and filters are then 2, 3 or 4 a row, as many as fit at a comfortable size.
+ * stickers are then 2, 3 or 4 a row, as many as fit at a comfortable size, and the filters, which
+ * also show their names, as many as fit with room for the name.
  */
-export function sideTools(outputs: readonly Size[], room: Size): { width: number; columns: number } {
+export function sideTools(
+  outputs: readonly Size[],
+  room: Size,
+): { width: number; columns: number; filterColumns: number } {
   const photo = together(outputs)
   const least = Math.max(SIDE_TOOLS_MIN_PX, room.width * SIDE_TOOLS_SHARE)
   const most = Math.max(least, room.width * SIDE_TOOLS_MAX_SHARE)
   const photoWidth =
     photo.width > 0 && photo.height > 0 ? (photo.width * room.height) / photo.height : room.width
   const width = Math.round(Math.min(most, Math.max(least, room.width - photoWidth - SIDE_GAP_PX)))
-  const fits = Math.floor((width - TOOLS_PADDING_PX + TILE_GAP_PX) / (TOOL_TILE_MIN_PX + TILE_GAP_PX))
-  const columns = Math.min(4, Math.max(2, fits))
-  return { width, columns }
+  const fit = (tile: number) =>
+    Math.min(4, Math.max(2, Math.floor((width - TOOLS_PADDING_PX + TILE_GAP_PX) / (tile + TILE_GAP_PX))))
+  return { width, columns: fit(TOOL_TILE_MIN_PX), filterColumns: fit(FILTER_TILE_MIN_PX) }
 }

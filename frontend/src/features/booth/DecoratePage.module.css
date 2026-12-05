@@ -308,8 +308,38 @@
   font-size: 0.85em;
 }
 
-.body[data-arrangement='side'] .stickers,
-.body[data-arrangement='side'] .filters {
+.body[data-arrangement='side'] .panel {
+  scrollbar-width: thin;
+}
+
+.body[data-arrangement='side'] .stickers {
   grid-template-columns: repeat(var(--pb-tool-columns, 2), minmax(0, 1fr));
   gap: 6px;
+}
+
+/* A square tile as wide as its column: no minimum height, which would make it wider than the
+   column and push the last one past the edge. */
+.body[data-arrangement='side'] .stickerButton {
+  min-height: 0;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+/* Filters show their names, so they have their own count a row (decorateArrangement.ts), and a
+   name may wrap onto two lines. */
+.body[data-arrangement='side'] .filters {
+  grid-template-columns: repeat(var(--pb-filter-columns, 2), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.body[data-arrangement='side'] .filterButton {
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 4px;
+  border-width: 2px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
