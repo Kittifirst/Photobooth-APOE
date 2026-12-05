@@ -12,6 +12,7 @@
 - Christmas frames are event frames, no longer built-in; "(New)" is removed from their names and the seven original Christmas frames are deleted (migration 0018).
 - Fixed the booth screen height so the frame picker is visible again.
 - A paired booth or TV browser stays paired after the studio restarts (only hashes are kept, in `config/runtime/paired-devices.json`; delete it to unpair every browser).
+- Frame and picture uploads in Admin are no longer stopped by the general 15 MB request cap, so a frame up to 25 MB uploads (their routes check their own limits).
 - Tests check every packaged photo size (spec, blank, guide and sample photos), so a size added later is tested without editing the tests.
 
 ## 2026-12-05 · Codex

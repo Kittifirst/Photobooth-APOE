@@ -31,6 +31,7 @@ from photobooth.core.web import (
 )
 from photobooth.modules.activity.api import AdminAudit, registry_service
 from photobooth.modules.activity.api import router as activity_router
+from photobooth.modules.assets.api import MAX_UPLOAD_BODY as ASSET_UPLOAD_BODY
 from photobooth.modules.assets.api import router as assets_router
 from photobooth.modules.auth.api import router as admin_auth_router
 from photobooth.modules.booth.admin_api import router as booth_test_menu_router
@@ -39,6 +40,7 @@ from photobooth.modules.decorations.api import router as decorations_router
 from photobooth.modules.delivery.api import router as delivery_router
 from photobooth.modules.delivery.drive_setup_api import router as drive_setup_router
 from photobooth.modules.event_profiles.api import router as profiles_router
+from photobooth.modules.frames.api import MAX_UPLOAD_BODY as FRAME_UPLOAD_BODY
 from photobooth.modules.frames.api import router as frames_router
 from photobooth.modules.kiosk.api import booth_router, pairing_router, status_router
 from photobooth.modules.rendering.api import router as rendering_router
@@ -103,7 +105,12 @@ def create_kiosk_app(registry: ServiceRegistry, options: KioskAppOptions) -> Fas
     # Outermost first: Host check runs before anything else, then the body cap.
     # Innermost: it sees which admin route answered, after the change has succeeded.
     app.add_middleware(AdminAudit, service=registry_service)
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=options.max_request_bytes)
+    # Pictures and frames are checked by their own upload routes, so they may be larger.
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=options.max_request_bytes,
+        larger={"/api/admin/assets": ASSET_UPLOAD_BODY, "/api/admin/frames": FRAME_UPLOAD_BODY},
+    )
     app.add_middleware(HostAllowlistMiddleware, allowed_hosts=options.allowed_hosts)
     return app
 
