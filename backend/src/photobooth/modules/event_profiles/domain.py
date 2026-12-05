@@ -47,6 +47,7 @@ class ShotAdvance(StrEnum):
 
     AUTO = "auto"  # its countdown starts by itself
     TAP = "tap"  # the guest presses Start before each photo
+    FIRST = "first"  # the guest presses Start once; the other photos start by themselves
 
 
 class DeliveryMode(StrEnum):

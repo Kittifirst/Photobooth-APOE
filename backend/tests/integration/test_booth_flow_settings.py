@@ -42,6 +42,12 @@ def test_new_profiles_start_with_the_default_flow_and_keep_what_is_chosen(
     too_short = put(kiosk_client, headers, changed.json(), decorate_seconds=5)
     assert too_short.status_code == 422
 
+    first = put(kiosk_client, headers, changed.json(), shot_advance="first")
+    assert first.status_code == 200, first.text
+    assert first.json()["settings"]["shot_advance"] == "first"
+    unknown = put(kiosk_client, headers, first.json(), shot_advance="sometimes")
+    assert unknown.status_code == 422
+
 
 def test_a_hidden_frame_stays_in_the_library_but_leaves_this_event(
     kiosk_client: TestClient, container: Container
