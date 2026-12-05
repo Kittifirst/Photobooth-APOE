@@ -189,7 +189,7 @@ def test_forged_cookie_rejected(kiosk_client: TestClient) -> None:
     assert kiosk_client.post("/api/booth/ping").status_code == 401
 
 
-def test_cookie_from_previous_server_start_rejected(container: Container) -> None:
+def test_a_paired_browser_stays_paired_after_a_server_restart(container: Container) -> None:
     app = create_kiosk_app(container.registry, KioskAppOptions())
     with TestClient(app, base_url="http://127.0.0.1") as client:
         code = _rotate_and_read(client, container)
@@ -200,13 +200,24 @@ def test_cookie_from_previous_server_start_rejected(container: Container) -> Non
 
     restarted = Container(container.settings)  # simulates a new process start
     try:
-        assert not restarted.pairing_store.path.exists()
+        assert not restarted.pairing_store.path.exists()  # an old pairing code is still void
         app2 = create_kiosk_app(restarted.registry, KioskAppOptions())
         with TestClient(app2, base_url="http://127.0.0.1") as client2:
             client2.cookies.set("pb_device_sandbox", old_cookie)
-            assert client2.post("/api/booth/ping").status_code == 401
+            assert client2.post("/api/booth/ping").status_code != 401
     finally:
         restarted.close()
+
+    # Deleting the paired-devices file unpairs every browser.
+    (container.settings.runtime_dir / "paired-devices.json").unlink()
+    again = Container(container.settings)
+    try:
+        app3 = create_kiosk_app(again.registry, KioskAppOptions())
+        with TestClient(app3, base_url="http://127.0.0.1") as client3:
+            client3.cookies.set("pb_device_sandbox", old_cookie)
+            assert client3.post("/api/booth/ping").status_code == 401
+    finally:
+        again.close()
 
 
 def test_main_cookie_name_is_not_accepted_by_sandbox(
