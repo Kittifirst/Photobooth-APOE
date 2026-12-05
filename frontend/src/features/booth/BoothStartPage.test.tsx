@@ -109,6 +109,27 @@ describe('BoothStartPage (the real participant start screen)', () => {
     expect(await screen.findByRole('heading', { name: 'Choose your frame' })).toBeInTheDocument()
   })
 
+  it("shows the client's mark from choosing a frame on", async () => {
+    const withMark = {
+      ...FULL,
+      footer: { mode: 'text' as const, text: 'a Place on earth .', image_url: null, height_pct: 10 },
+    }
+    renderBooth(() => json(withMark))
+    await userEvent.click(await screen.findByRole('button', { name: "Let's go" }))
+    expect(await screen.findByRole('heading', { name: 'Choose your frame' })).toBeInTheDocument()
+    expect(screen.getByTestId('booth-footer')).toHaveTextContent('a Place on earth .')
+  })
+
+  it('shows no client mark on the start page', async () => {
+    const withMark = {
+      ...FULL,
+      footer: { mode: 'text' as const, text: 'a Place on earth .', image_url: null, height_pct: 10 },
+    }
+    renderBooth(() => json(withMark))
+    await screen.findByRole('group', { name: 'Start screen' })
+    expect(screen.queryByTestId('booth-footer')).toBeNull()
+  })
+
   it('takes the whole display, exactly as the organizer test does', async () => {
     renderBooth(() => json(FULL))
     // The same shell the Admin "Test booth" runs; a guest's booth has no app frame around it.

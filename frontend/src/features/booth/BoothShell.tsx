@@ -26,10 +26,13 @@ import styles from './BoothShell.module.css'
  * not), and when the booth's own server stops answering the screen says so and waits, rather
  * than half-working underneath.
  */
-export function BoothShell({ children, tokens, startBackground }: {
+export function BoothShell({ children, tokens, startBackground, withMark = true }: {
   children: ReactNode
   tokens?: ThemeTokens
   startBackground?: string | null
+  /** The client's mark at the bottom: from choosing a frame on, not on the start page, which
+   * has the large logo already. */
+  withMark?: boolean
 }) {
   useEnterImmersive()
   const { zoom, tall } = useBoothZoom()
@@ -88,7 +91,7 @@ export function BoothShell({ children, tokens, startBackground }: {
       >
         {children}
       </div>
-      <BoothFooter footer={footer} />
+      {withMark && <BoothFooter footer={footer} />}
       {!online && <Reconnecting ref={cover} />}
     </div>
   )

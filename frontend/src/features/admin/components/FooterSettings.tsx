@@ -44,8 +44,9 @@ export function FooterSettings({
         Logo at the bottom of the booth
       </h2>
       <p className={page.helperText}>
-        Every booth screen keeps a band free at the bottom (16% of the screen). The client’s
-        mark sits in the middle of it.
+        From choosing a frame on, every booth screen keeps a band free at the bottom (16% of the
+        screen), and the client’s mark sits in the middle of it. The start page shows its own
+        large logo instead.
       </p>
 
       <div className={styles.layout}>
