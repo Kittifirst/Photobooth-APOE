@@ -72,7 +72,7 @@ export const ADMIN_CSRF_HEADER = 'X-Photobooth-Admin-CSRF'
 
 /** Limits enforced by the backend (Phase 3); the UI checks them first for friendlier messages. */
 export const ASSET_LIMITS: Record<'logo' | 'background', { maxBytes: number; maxSide: number }> = {
-  logo: { maxBytes: 12 * 1024 * 1024, maxSide: 7680 },
+  logo: { maxBytes: 512 * 1024 * 1024, maxSide: 65535 },
   background: { maxBytes: 12 * 1024 * 1024, maxSide: 7680 },
 }
 /** Only these two kinds are uploaded through /api/admin/assets; frames have their own routes. */
