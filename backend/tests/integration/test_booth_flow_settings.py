@@ -21,7 +21,7 @@ def test_new_profiles_start_with_the_default_flow_and_keep_what_is_chosen(
     settings = profile["settings"]
     assert settings["shot_advance"] == "first"
     assert settings["decorate_seconds"] == 300
-    assert settings["retakes_per_photo"] == 5
+    assert settings["retakes_per_photo"] == 2
     assert settings["hidden_frames"] == []
 
     changed = put(

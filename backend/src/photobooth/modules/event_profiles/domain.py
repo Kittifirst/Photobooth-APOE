@@ -22,7 +22,7 @@ DECORATE_SECONDS = 300
 DECORATE_MIN_S = 30
 DECORATE_MAX_S = 900
 # How many times one photo may be taken again (the visit's own cap is this plus the first try).
-RETAKES_PER_PHOTO = 5
+RETAKES_PER_PHOTO = 2
 RETAKES_MIN = 1
 RETAKES_MAX = 10
 # The client's mark in the band at the bottom of the booth screens (the space under the raised
