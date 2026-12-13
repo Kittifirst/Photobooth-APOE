@@ -20,6 +20,9 @@ from photobooth.modules.frames.builtin import (
     SINGLE_STRIP,
     builtin_frame_id,
     builtin_frames,
+    christmas_anniversary_frames,
+    christmas_builtin_frames,
+    library_frames,
 )
 from photobooth.modules.frames.validator import PillowFrameValidator
 from photobooth.modules.storage.domain import StorageKey
@@ -69,10 +72,11 @@ def test_fresh_setup_lists_every_builtin_frame_with_its_file_and_sample(
     kiosk_client: TestClient, container: Container
 ) -> None:
     login(kiosk_client, container)
-    listed = _builtin(kiosk_client.get(BASE).json())
-    assert len(listed) == len(builtin_frames())
+    everything = kiosk_client.get(BASE).json()
+    listed = _builtin(everything)
+    assert len(listed) == len(library_frames())
     by_id = {frame["id"]: frame for frame in listed}
-    for builtin in builtin_frames():
+    for builtin in library_frames():
         frame = by_id[builtin.id]
         assert frame["name"] == builtin.family.name and frame["family"] == builtin.family.id
         assert frame["template_key"] == builtin.template_key and frame["status"] == "valid"
@@ -97,24 +101,41 @@ def test_fresh_setup_lists_every_builtin_frame_with_its_file_and_sample(
     assert sample.status_code == 200 and sample.content.startswith(b"\xff\xd8")
 
 
-def test_builtin_frames_can_not_be_replaced_renamed_or_deleted(
+def test_builtin_frames_can_be_renamed_and_replaced_but_not_deleted(
     kiosk_client: TestClient, container: Container
 ) -> None:
     headers = login(kiosk_client, container)
     frame_id = builtin_frame_id("midnight", "strip_2x6")
-    before = kiosk_client.get(f"{BASE}/{frame_id}/content").content
-    replaced = kiosk_client.post(
-        f"{BASE}/{frame_id}/replace",
-        files={"file": ("f.png", frame_png(TEMPLATES["strip_2x6"]), "image/png")},
-        headers=headers,
-    )
-    assert replaced.status_code == 409 and "Built-in frames" in replaced.json()["detail"]
     renamed = kiosk_client.put(f"{BASE}/{frame_id}/name", json={"name": "Mine"}, headers=headers)
-    assert renamed.status_code == 409
+    assert renamed.status_code == 200 and renamed.json()["name"] == "Mine"
+    assert renamed.json()["builtin"] is True
     deleted = kiosk_client.delete(f"{BASE}/{frame_id}", headers=headers)
     assert deleted.status_code == 409
-    assert kiosk_client.get(f"{BASE}/{frame_id}/content").content == before
-    assert kiosk_client.get(f"{BASE}/{frame_id}").json()["name"] == "Midnight"
+    picture = frame_png(TEMPLATES["strip_2x6"])
+    replaced = kiosk_client.post(
+        f"{BASE}/{frame_id}/replace",
+        files={"file": ("f.png", picture, "image/png")},
+        headers=headers,
+    )
+    assert replaced.status_code == 200, replaced.text
+    # With the admin's own picture it is the admin's frame, and start-up leaves it alone.
+    assert replaced.json()["builtin"] is False
+    assert kiosk_client.get(f"{BASE}/{frame_id}/content").content == picture
+    container.restore_builtin_files()
+    assert kiosk_client.get(f"{BASE}/{frame_id}/content").content == picture
+
+
+def test_christmas_frames_are_event_frames_with_plain_names(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    login(kiosk_client, container)
+    by_id = {frame["id"]: frame for frame in kiosk_client.get(BASE).json()}
+    for old in christmas_builtin_frames():
+        assert old.id not in by_id  # the first, wrong designs are gone
+    for frame in christmas_anniversary_frames():
+        listed = by_id[frame.id]
+        assert listed["builtin"] is False
+        assert "(New)" not in listed["name"] and listed["name"] == frame.family.name
 
 
 def test_uploaded_frames_stay_editable_next_to_builtins(

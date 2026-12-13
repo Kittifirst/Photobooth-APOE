@@ -72,8 +72,10 @@ ANNIVERSARY_FAMILIES: tuple[BuiltinFamily, ...] = (
         "xmas_anniversary_trio", "Christmas Anniversary Trio", "3 photos in two columns."
     ),
 )
+# The corrected Christmas designs. They replaced the first seven (removed by migration 0018), so
+# they carry the plain names.
 CHRISTMAS_VARIANTS = tuple(
-    BuiltinFamily(f"{family.id}_new", f"{family.name} (New)", family.description)
+    BuiltinFamily(f"{family.id}_new", family.name, family.description)
     for family in CHRISTMAS_FAMILIES
 )
 ALL_FAMILIES = (
@@ -155,6 +157,12 @@ def builtin_frames() -> tuple[BuiltinFrame, ...]:
         *christmas_builtin_frames(),
         *christmas_anniversary_frames(),
     )
+
+
+def library_frames() -> tuple[BuiltinFrame, ...]:
+    """The frames that stay built-in: everything packaged except the Christmas frames (event
+    frames the admin manages, migration 0018) and the first Christmas designs (removed)."""
+    return tuple(f for f in builtin_frames() if not f.template_key.startswith("xmas_"))
 
 
 def builtin_frame_id(family_id: str, template_key: str) -> str:

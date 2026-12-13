@@ -12,6 +12,8 @@ def photo_animation(shots: Iterable[bytes]) -> bytes:
     frames: list[Image.Image] = []
     for jpeg in shots:
         with Image.open(io.BytesIO(jpeg)) as photo:
+            # A 4K JPEG decodes at 1/4 or 1/8 for a 640-pixel GIF: much faster, same result.
+            photo.draft("RGB", (640, 640))
             if frames:
                 image = ImageOps.fit(photo, frames[0].size, Image.Resampling.LANCZOS)
             else:

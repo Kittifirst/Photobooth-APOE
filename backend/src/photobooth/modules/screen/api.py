@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from photobooth.core.admin_gate import require_admin
+from photobooth.core.kiosk_pairing import DEVICE_COOKIE_MAX_AGE_SECONDS
 from photobooth.core.web import (
     DeviceCookieSettings,
     device_cookie_name,
@@ -114,14 +115,22 @@ def tv_pair(
 
 
 def _screen_redirect(
-    request: Request, cookie: DeviceCookieSettings, credential: str, key: str,
+    request: Request,
+    cookie: DeviceCookieSettings,
+    credential: str,
+    key: str,
 ) -> RedirectResponse:
     # As /kiosk/pair: the key travels only in the fragment, which browsers never send to servers.
     response = RedirectResponse(url=f"/booth#pair-key={key}", status_code=status.HTTP_303_SEE_OTHER)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.set_cookie(
-        device_cookie_name(request, cookie), credential, httponly=True, samesite="strict", path="/"
+        device_cookie_name(request, cookie),
+        credential,
+        httponly=True,
+        samesite="strict",
+        path="/",
+        max_age=DEVICE_COOKIE_MAX_AGE_SECONDS,
     )
     return response
 

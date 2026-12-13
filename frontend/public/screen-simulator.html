@@ -92,8 +92,8 @@
       <button type="button" id="turn">หมุนจอ (แนวตั้ง/แนวนอน)</button>
       <span>
         เปิด:
-        <button type="button" data-src="/admin/test" aria-pressed="true">Test booth (เลือกงานได้)</button>
-        <button type="button" data-src="/booth" aria-pressed="false">หน้าถ่ายรูป (งานที่ Activate)</button>
+        <button type="button" data-src="/booth" aria-pressed="true">หน้าถ่ายรูป เริ่มจากหน้ากด Start (งานที่ Activate)</button>
+        <button type="button" data-src="/admin/test" aria-pressed="false">Test booth (เลือกงานได้)</button>
       </span>
       <button type="button" id="reload">โหลดใหม่</button>
       <label><input type="checkbox" id="fakeCamera" checked /> กล้องจำลอง 4K</label>
@@ -102,7 +102,7 @@
     <div class="room" id="room">
       <div class="bezel">
         <div class="glass" id="glass">
-          <iframe id="screen" title="Booth screen 2160 x 3840" allow="camera; fullscreen" src="/admin/test"></iframe>
+          <iframe id="screen" title="Booth screen 2160 x 3840" allow="camera; fullscreen" src="/booth"></iframe>
         </div>
       </div>
     </div>

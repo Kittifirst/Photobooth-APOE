@@ -14,6 +14,7 @@ import { useBoothMenu } from './boothMenu'
 import { useBoothServices } from './boothServices'
 import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import styles from './DeliveryPage.module.css'
+import { FinishDialog } from './FinishDialog'
 
 /**
  * The end of a visit: the finished photos and the QR code that takes them home.
@@ -49,6 +50,7 @@ export function DeliveryPage() {
   const [retry, setRetry] = useState(0)
   const [driveFailed, setDriveFailed] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [askingDone, setAskingDone] = useState(false)
   const leavingNow = useRef(false)
   const activity = useRef(0)
 
@@ -234,11 +236,24 @@ export function DeliveryPage() {
               <EventButton
                 variant="primary"
                 disabled={leaving}
-                onClick={() => void leave(false)}
+                onClick={() => setAskingDone(true)}
               >
                 Done
               </EventButton>
             </div>
+            {askingDone && (
+              <FinishDialog
+                title="Have you got your photos?"
+                text="Scan the QR code first. After Done, this screen goes back to the start and the code is gone."
+                finishLabel="Yes, I'm done"
+                keepLabel="Not yet"
+                onKeep={() => setAskingDone(false)}
+                onFinish={() => {
+                  setAskingDone(false)
+                  void leave(false)
+                }}
+              />
+            )}
           </>
         )}
       </EventScreen>
