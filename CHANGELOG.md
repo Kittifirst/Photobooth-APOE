@@ -1,6 +1,7 @@
 # Changelog
 
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
+- Add the opt-in sideways camera turn (`?cameraTurn=90|180|270`) and the unit tests for the Hub cameras, so this repo matches ChocolateOwO/Photobooth.
 
 ## 2026-12-06 · Claude
 
