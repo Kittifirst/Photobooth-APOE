@@ -1,5 +1,6 @@
 # Changelog
 
+- Share the active booth palette with the MICE activity toolbar in embedded mode.
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 
 ## 2026-12-06 · Claude
