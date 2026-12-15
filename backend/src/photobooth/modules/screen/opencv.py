@@ -35,8 +35,8 @@ CAPTURE_WIDTH = 3840
 CAPTURE_HEIGHT = 2160
 JPEG_QUALITY = 92
 PROBE_LIMIT = 6
-IDLE_SECONDS = 20.0
-FIRST_FRAME_SECONDS = 5.0
+IDLE_SECONDS = 120.0  # guests pause longer than 20 s between pictures; reopening is slow
+FIRST_FRAME_SECONDS = 10.0  # a camera (or the Hub stream) can take several seconds to start
 STALE_SECONDS = 2.0
 LIST_CACHE_SECONDS = 30.0
 HUB_RETRY_SECONDS = 5.0  # a Hub that is off is not asked again for every picture
@@ -186,11 +186,14 @@ class OpenCvCameras:
                 and time.monotonic() - self._hub_asked_at < HUB_RETRY_SECONDS
             ):
                 return self._hub_known
-        fresh = {camera.index: camera for camera in self._hub.list()}
+        listed = self._hub.list()
         with self._lock:
-            self._hub_known = fresh
+            # An empty answer (Hub busy, slow or just restarting) must not wipe a list that worked:
+            # keep the last good one, and ask again soon.
+            if listed or not self._hub_known:
+                self._hub_known = {camera.index: camera for camera in listed}
             self._hub_asked_at = time.monotonic()
-        return fresh
+            return self._hub_known
 
     def default_hub_camera(self) -> int | None:
         cameras = self._hub_cameras()
@@ -233,11 +236,16 @@ class OpenCvCameras:
             shared = self._hub_cameras().get(index)
             if shared is None or self._hub is None:
                 raise CameraUnavailableError(f"no Hub camera {index}")
-            image = self._reader(index, self._hub.stream_url(shared.dev)).latest()
+            source = self._hub.stream_url(shared.dev)
+            image = self._reader(index, source).latest()
+            if image is None:  # the stream was still starting: one more try with a fresh reader
+                image = self._reader(index, source).latest()
         elif index < 0 or index >= PROBE_LIMIT:
             raise CameraUnavailableError(f"no camera {index}")
         else:
             image = self._reader(index).latest()
+            if image is None:  # the camera was still waking up: one more try with a fresh reader
+                image = self._reader(index).latest()
         if image is None:
             raise CameraUnavailableError(f"camera {index} gives no picture")
         height, width = image.shape[:2]
