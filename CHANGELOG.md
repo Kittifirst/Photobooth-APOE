@@ -2,6 +2,7 @@
 
 ## 2026-12-15 · Antigravity
 
+- A TV or phone booth no longer says "The camera was disconnected" after "Please wait" while the camera is fine: pictures may pause up to 20 s (was 3.5 s) while the booth PC saves a photo, and a photo that arrives counts as proof the camera is alive.
 - The booth camera on a TV or phone no longer says "No camera is connected" at random: the booth waits up to 10 s for the first picture (was 5), keeps the camera open 2 minutes after the last picture (was 20 s), tries once more before giving up, and keeps the last good Hub camera list when the Hub is slow for a moment.
 
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
