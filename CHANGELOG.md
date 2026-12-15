@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 · Antigravity
+
+- The booth camera on a TV or phone no longer says "No camera is connected" at random: the booth waits up to 10 s for the first picture (was 5), keeps the camera open 2 minutes after the last picture (was 20 s), tries once more before giving up, and keeps the last good Hub camera list when the Hub is slow for a moment.
+
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 
 ## 2026-12-06 · Claude
