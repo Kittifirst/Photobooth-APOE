@@ -120,7 +120,8 @@ export function createApiClient(
   return {
     health: (signal?: AbortSignal) => getJson<HealthResponse>('/api/health', signal),
     lastContact: () => lastContact,
-    cameraFrame: (path: string) => request(path, { credentials: 'same-origin', cache: 'no-store' }),
+    cameraFrame: (path: string, signal?: AbortSignal) =>
+      request(path, { credentials: 'same-origin', cache: 'no-store', ...(signal ? { signal } : {}) }),
     version: () => getJson<VersionResponse>('/api/version'),
     kioskStatus: () => getJson<KioskStatusResponse>('/api/kiosk/status'),
     hasDeviceKey: () => deviceKeys.get() !== null,

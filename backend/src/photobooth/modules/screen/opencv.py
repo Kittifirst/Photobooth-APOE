@@ -164,6 +164,7 @@ class OpenCvCameras:
         self._hub = hub  # None: no Hub, only this PC's own cameras
         self._hub_known: dict[int, HubCamera] = {}
         self._hub_asked_at: float | None = None
+        self._hub_asking = False
         self._readers: dict[int, _Reader] = {}
         self._lock = threading.Lock()
         self._listed: list[PcCameraInfo] = []
@@ -177,15 +178,9 @@ class OpenCvCameras:
                 self._readers[index] = reader
             return reader
 
-    def _hub_cameras(self) -> dict[int, HubCamera]:
-        if self._hub is None:
-            return {}
-        with self._lock:
-            if (
-                self._hub_asked_at is not None
-                and time.monotonic() - self._hub_asked_at < HUB_RETRY_SECONDS
-            ):
-                return self._hub_known
+    def _ask_hub(self) -> dict[int, HubCamera]:
+        """Ask the Hub for its cameras (can take seconds) and remember an answer that has some."""
+        assert self._hub is not None
         listed = self._hub.list()
         with self._lock:
             # An empty answer (Hub busy, slow or just restarting) must not wipe a list that worked:
@@ -193,7 +188,41 @@ class OpenCvCameras:
             if listed or not self._hub_known:
                 self._hub_known = {camera.index: camera for camera in listed}
             self._hub_asked_at = time.monotonic()
+            self._hub_asking = False
             return self._hub_known
+
+    def _refresh_hub_list(self) -> None:
+        try:
+            self._ask_hub()
+        except Exception:  # a failed refresh must never leave "asking" set, or it is never retried
+            log.exception("Hub camera list refresh failed")
+            with self._lock:
+                self._hub_asking = False
+                self._hub_asked_at = time.monotonic()
+
+    def _hub_cameras(self) -> dict[int, HubCamera]:
+        """The Hub's cameras. Once a list is known it is returned at once, whoever asks.
+
+        The Hub can take ~10 s to answer (it asks ffmpeg for webcams), so a stale list is renewed
+        in the background: a photo (or a preview picture) never waits for it. Only the very first
+        list has nothing to fall back on and is waited for.
+        """
+        if self._hub is None:
+            return {}
+        with self._lock:
+            asked_at = self._hub_asked_at
+            fresh = asked_at is not None and time.monotonic() - asked_at < HUB_RETRY_SECONDS
+            if fresh or self._hub_asking:
+                if self._hub_known or asked_at is not None:
+                    return self._hub_known
+            elif self._hub_known:
+                self._hub_asking = True
+                threading.Thread(
+                    target=self._refresh_hub_list, name="hub-camera-list", daemon=True
+                ).start()
+                return self._hub_known
+            self._hub_asking = True
+        return self._ask_hub()
 
     def default_hub_camera(self) -> int | None:
         cameras = self._hub_cameras()
@@ -233,13 +262,21 @@ class OpenCvCameras:
 
     def frame(self, index: int, max_width: int | None) -> bytes:
         if index >= HUB_CAMERA_INDEX_BASE:
-            shared = self._hub_cameras().get(index)
-            if shared is None or self._hub is None:
-                raise CameraUnavailableError(f"no Hub camera {index}")
-            source = self._hub.stream_url(shared.dev)
-            image = self._reader(index, source).latest()
-            if image is None:  # the stream was still starting: one more try with a fresh reader
+            with self._lock:
+                open_reader = self._readers.get(index)
+                if open_reader is not None and not open_reader.alive():
+                    open_reader = None
+            if open_reader is not None:
+                # The stream is already open: a photo needs no list from the Hub.
+                image = open_reader.latest()
+            else:
+                shared = self._hub_cameras().get(index)
+                if shared is None or self._hub is None:
+                    raise CameraUnavailableError(f"no Hub camera {index}")
+                source = self._hub.stream_url(shared.dev)
                 image = self._reader(index, source).latest()
+                if image is None:  # the stream was still starting: one more try with a fresh reader
+                    image = self._reader(index, source).latest()
         elif index < 0 or index >= PROBE_LIMIT:
             raise CameraUnavailableError(f"no camera {index}")
         else:

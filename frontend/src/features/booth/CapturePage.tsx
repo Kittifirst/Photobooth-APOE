@@ -4,6 +4,7 @@ import { ApiError, type BoothSessionState, type ShotState } from '../../shared/a
 import { useApiClient } from '../../shared/api/ApiClientContext'
 import {
   CameraError,
+  PC_PHOTO_BUDGET_MS,
   cameraMessage,
   chooseCamera,
   rememberedCamera,
@@ -38,18 +39,20 @@ import { newKey } from '../../shared/random/newKey'
 
 type Phase = 'starting' | 'ready' | 'counting' | 'taking' | 'sending' | 'between' | 'complete'
 
-const SHOT_DEADLINE_MS = 8000
+// Longer than the PC camera's own tries (PC_PHOTO_BUDGET_MS), so it gives up first and says why.
+const SHOT_DEADLINE_MS = PC_PHOTO_BUDGET_MS + 4000
 const SAVE_DEADLINE_MS = 12000
 
 async function beforeDeadline<T>(
   work: (signal: AbortSignal) => Promise<T>,
   ms: number,
+  timedOut: () => Error = () => new Error('The photo operation timed out.'),
 ): Promise<T> {
   const controller = new AbortController()
   let timer: number | undefined
   const deadline = new Promise<never>((_, reject) => {
     timer = window.setTimeout(() => {
-      reject(new Error('The photo operation timed out.'))
+      reject(timedOut())
       controller.abort()
     }, ms)
   })
@@ -242,7 +245,11 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
           shot: shot.shot_index,
           attempt: shot.attempt_no,
           key: newKey(),
-          photo: await beforeDeadline(() => view.photo(), SHOT_DEADLINE_MS),
+          photo: await beforeDeadline(
+            () => view.photo(),
+            SHOT_DEADLINE_MS,
+            () => new CameraError('slow', cameraMessage('slow')),
+          ),
         }
       } catch (error) {
         const trouble = error instanceof CameraError ? error.problem : 'failed'

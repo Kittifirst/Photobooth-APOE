@@ -297,8 +297,9 @@ describe('CapturePage (booth)', () => {
     await act(async () => { vi.advanceTimersByTime(3000) })
     await act(async () => { vi.advanceTimersByTime(300) })
     expect(screen.getByText('Taking the photo…')).toBeInTheDocument()
-    await act(async () => { vi.advanceTimersByTime(8000) })
+    await act(async () => { vi.advanceTimersByTime(20000) })
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(screen.getByText('The camera is slow to answer. Try again.')).toBeInTheDocument()
     expect(sent).toHaveLength(0)
   })
 
