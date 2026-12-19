@@ -12,7 +12,7 @@ $envFile = Join-Path $config 'photobooth.env'
 $password = Join-Path $config 'admin-password.txt'
 $frontend = Join-Path $script:AppRoot 'frontend'
 $dist = Join-Path $script:InstanceRoot 'frontend-dist'
-$studioUrl = 'http://127.0.0.1:8121'
+$studioUrl = 'http://127.0.0.1:8131'
 $intent = @('--env-file', $envFile, '--expect-root', $script:InstanceRoot, '--expect-profile', 'prod')
 
 function Open-Studio {
@@ -58,7 +58,7 @@ if (Test-Path -LiteralPath $recordPath) {
     }
     Save-ProcessRecord -Path $recordPath -Entries @() -Instance 'main'
 }
-foreach ($port in 8121, 8123) {
+foreach ($port in 8131, 8133) {
     if (-not (Test-PortFree -Port $port)) { throw "Port $port is busy. Stop the other booth first." }
 }
 
