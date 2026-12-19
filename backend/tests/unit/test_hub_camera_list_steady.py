@@ -1,4 +1,4 @@
-﻿"""The Hub camera list: one empty answer must not make the booth forget a camera that worked."""
+"""The Hub camera list: one empty answer must not make the booth forget a camera that worked."""
 
 from __future__ import annotations
 
@@ -20,4 +20,3 @@ def test_empty_hub_answer_keeps_the_last_good_camera_list() -> None:
     assert cameras._hub_cameras() == {150: camera}
     cameras._hub_asked_at -= HUB_RETRY_SECONDS + 1  # the short pause is over: ask the Hub again
     assert cameras._hub_cameras() == {150: camera}  # the Hub said nothing; the camera is kept
-
