@@ -1,0 +1,83 @@
+"""FastAPI routes for Photobooth-APOE Face Gate (booth + admin)."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Response
+from pydantic import BaseModel, Field
+
+from photobooth.core.admin_gate import require_admin
+from photobooth.core.web import provide, require_device
+from photobooth.modules.face_gate.service import FaceGateService
+
+GateSvc = Annotated[FaceGateService, Depends(provide(FaceGateService))]
+
+booth_face_gate_router = APIRouter(
+    prefix="/api/booth/face-gate",
+    tags=["face-gate"],
+    dependencies=[Depends(require_device)],
+)
+admin_face_gate_router = APIRouter(
+    prefix="/api/admin/face-gate",
+    tags=["face-gate"],
+    dependencies=[Depends(require_device), Depends(require_admin)],
+)
+
+
+class CheckRequest(BaseModel):
+    camera: str = ""
+
+
+class BypassRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=64)
+
+
+class FaceGateConfigUpdate(BaseModel):
+    enabled: bool | None = None
+    mode: Literal["auto", "hub", "direct"] | None = None
+    hub_url: str | None = None
+    direct_url: str | None = None
+    enroll_url: str | None = None
+    staff_bypass_code: str | None = None
+    seconds_window: float | None = Field(default=None, ge=1.0, le=120.0)
+
+
+@booth_face_gate_router.get("/status")
+def booth_face_gate_status(svc: GateSvc) -> dict[str, object]:
+    return svc.get_config().public_dict()
+
+
+@booth_face_gate_router.post("/check")
+def booth_face_gate_check(body: CheckRequest, svc: GateSvc) -> dict[str, object]:
+    return svc.check_access(camera=body.camera).to_dict()
+
+
+@booth_face_gate_router.post("/bypass")
+def booth_face_gate_bypass(body: BypassRequest, svc: GateSvc) -> dict[str, object]:
+    return svc.verify_bypass(body.code).to_dict()
+
+
+@admin_face_gate_router.get("/config")
+def admin_get_face_gate_config(svc: GateSvc) -> dict[str, object]:
+    return svc.get_config().public_dict()
+
+
+@admin_face_gate_router.put("/config")
+def admin_put_face_gate_config(body: FaceGateConfigUpdate, svc: GateSvc) -> dict[str, object]:
+    cfg = svc.save_config(body.model_dump(exclude_none=True))
+    return cfg.public_dict()
+
+
+@admin_face_gate_router.get("/stats")
+def admin_face_gate_stats(svc: GateSvc) -> dict[str, object]:
+    return svc.stats_summary()
+
+
+@admin_face_gate_router.get("/stats.csv")
+def admin_face_gate_stats_csv(svc: GateSvc) -> Response:
+    return Response(
+        content=svc.export_csv().encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="photobooth_face_gate_stats.csv"'},
+    )
