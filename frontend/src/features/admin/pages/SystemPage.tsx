@@ -4,6 +4,7 @@ import { useSystemDetails } from '../api/hooks'
 import { when } from '../activityText'
 import { BrandPanel } from './BrandPanel'
 import { DrivePanel } from './DrivePanel'
+import { FaceGatePanel } from './FaceGatePanel'
 import styles from './SystemPage.module.css'
 
 /**
@@ -112,6 +113,7 @@ export function SystemPage() {
       <BrandPanel />
       {details.data && <Details s={details.data} />}
       <DrivePanel />
+      <FaceGatePanel />
     </div>
   )
 }
