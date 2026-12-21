@@ -55,12 +55,14 @@ class FaceGateServiceTests(unittest.TestCase):
             return 200, {"people": [{"who": "", "known": False}]}
 
         svc = FaceGateService(self.tmp, http_get=empty_get)
-        svc.save_config({
-            "enabled": True,
-            "mode": "direct",
-            "enroll_url": "http://192.168.1.10:8642/app/faces/enroll.html",
-            "staff_bypass_code": "9999",
-        })
+        svc.save_config(
+            {
+                "enabled": True,
+                "mode": "direct",
+                "enroll_url": "http://192.168.1.10:8642/app/faces/enroll.html",
+                "staff_bypass_code": "9999",
+            }
+        )
 
         denied = svc.check_access()
         self.assertFalse(denied.allowed)

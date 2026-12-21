@@ -108,9 +108,7 @@ class FaceGateService:
     def check_access(self, camera: str = "") -> FaceGateCheckResult:
         cfg = self.get_config()
         if not cfg.enabled:
-            return FaceGateCheckResult(
-                allowed=True, outcome="disabled", enroll_url=cfg.enroll_url
-            )
+            return FaceGateCheckResult(allowed=True, outcome="disabled", enroll_url=cfg.enroll_url)
 
         last_err = "face recognition service unreachable"
         for source, url in self._candidate_urls(cfg, camera):
