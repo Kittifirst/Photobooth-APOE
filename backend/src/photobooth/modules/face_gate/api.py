@@ -17,11 +17,13 @@ booth_face_gate_router = APIRouter(
     prefix="/api/booth/face-gate",
     tags=["face-gate"],
     dependencies=[Depends(require_device)],
+    include_in_schema=False,
 )
 admin_face_gate_router = APIRouter(
     prefix="/api/admin/face-gate",
     tags=["face-gate"],
     dependencies=[Depends(require_device), Depends(require_admin)],
+    include_in_schema=False,
 )
 
 

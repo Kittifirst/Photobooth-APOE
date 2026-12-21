@@ -39,9 +39,14 @@ class FaceGateConfig:
         mode = str(d.get("mode") or "auto")
         if mode not in ("auto", "hub", "direct"):
             mode = "auto"
+        raw_secs = d.get("seconds_window", 10.0)
         try:
-            secs = max(1.0, min(120.0, float(d.get("seconds_window", 10.0))))
-        except (TypeError, ValueError):
+            secs = (
+                max(1.0, min(120.0, float(raw_secs)))
+                if isinstance(raw_secs, (int, float, str))
+                else 10.0
+            )
+        except ValueError:
             secs = 10.0
         return cls(
             enabled=bool(d.get("enabled", False)),

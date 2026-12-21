@@ -9,7 +9,7 @@ import json
 import threading
 import urllib.request
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -94,7 +94,7 @@ class FaceGateService:
 
     @staticmethod
     def _now_iso() -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
     def check_access(self, camera: str = "") -> FaceGateCheckResult:
         cfg = self.get_config()
@@ -253,10 +253,12 @@ class FaceGateService:
                 alias = str(row.get("alias") or "").strip()
                 if alias:
                     aliases.add(alias)
-            try:
-                unregistered_total += int(row.get("unregistered_faces") or 0)
-            except (TypeError, ValueError):
-                pass
+            raw_u = row.get("unregistered_faces")
+            if isinstance(raw_u, (int, str)):
+                try:
+                    unregistered_total += int(raw_u)
+                except ValueError:
+                    pass
         return {
             "total_checks": len(rows),
             "matched": counts["matched"],
