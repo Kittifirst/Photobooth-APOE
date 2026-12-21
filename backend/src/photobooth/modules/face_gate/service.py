@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hmac
 import io
@@ -11,7 +12,7 @@ import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from photobooth.modules.face_gate.domain import (
     FaceGateCheckResult,
@@ -23,8 +24,13 @@ HttpGetter = Callable[[str, float], tuple[int, dict[str, object]]]
 
 
 def _default_http_get(url: str, timeout: float = 4.0) -> tuple[int, dict[str, object]]:
-    req = urllib.request.Request(url, method="GET", headers={"Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    scheme = urlparse(url).scheme.lower()
+    if scheme not in ("http", "https"):
+        raise ValueError(f"unsupported url scheme: {scheme}")
+    req = urllib.request.Request(  # noqa: S310
+        url, method="GET", headers={"Accept": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
         raw = resp.read().decode("utf-8") or "{}"
         return int(resp.getcode() or 200), json.loads(raw)
 
@@ -72,7 +78,10 @@ class FaceGateService:
             return cfg
 
     def _candidate_urls(self, cfg: FaceGateConfig, camera: str) -> list[tuple[str, str]]:
-        qs = urlencode({"seconds": str(cfg.seconds_window), **({"camera": camera} if camera else {})})
+        params: dict[str, str] = {"seconds": str(cfg.seconds_window)}
+        if camera:
+            params["camera"] = camera
+        qs = urlencode(params)
         hub = f"{cfg.hub_url}/api/faces/present?{qs}" if cfg.hub_url else ""
         direct = f"{cfg.direct_url}/present?{qs}" if cfg.direct_url else ""
         if cfg.mode == "hub":
@@ -107,7 +116,7 @@ class FaceGateService:
         for source, url in self._candidate_urls(cfg, camera):
             try:
                 code, payload = self._http_get(url, 4.0)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_err = str(exc) or last_err
                 continue
             if code != 200 or not isinstance(payload, dict):
@@ -255,10 +264,8 @@ class FaceGateService:
                     aliases.add(alias)
             raw_u = row.get("unregistered_faces")
             if isinstance(raw_u, (int, str)):
-                try:
+                with contextlib.suppress(ValueError):
                     unregistered_total += int(raw_u)
-                except ValueError:
-                    pass
         return {
             "total_checks": len(rows),
             "matched": counts["matched"],
