@@ -47,7 +47,7 @@ class FaceGateConfigUpdate(BaseModel):
 
 @booth_face_gate_router.get("/status")
 def booth_face_gate_status(svc: GateSvc) -> dict[str, object]:
-    return svc.get_config().public_dict()
+    return svc.public_config()
 
 
 @booth_face_gate_router.post("/check")
@@ -62,13 +62,13 @@ def booth_face_gate_bypass(body: BypassRequest, svc: GateSvc) -> dict[str, objec
 
 @admin_face_gate_router.get("/config")
 def admin_get_face_gate_config(svc: GateSvc) -> dict[str, object]:
-    return svc.get_config().public_dict()
+    return svc.public_config()
 
 
 @admin_face_gate_router.put("/config")
 def admin_put_face_gate_config(body: FaceGateConfigUpdate, svc: GateSvc) -> dict[str, object]:
     cfg = svc.save_config(body.model_dump(exclude_none=True))
-    return cfg.public_dict()
+    return svc.public_config(cfg)
 
 
 @admin_face_gate_router.get("/stats")

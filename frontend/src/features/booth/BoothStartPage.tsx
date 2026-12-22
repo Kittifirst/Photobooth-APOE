@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react'
 import { StartScreen } from '../../shared/eventUi/StartScreen'
 import { BoothLoadState } from './BoothLoadState'
 import { BoothShell } from './BoothShell'
-import { FaceGateOverlay, type FaceGateStatus } from './FaceGateOverlay'
+import { useApiClient } from '../../shared/api/ApiClientContext'
+import { FaceGateOverlay } from './FaceGateOverlay'
 import { useBoothMenu } from './boothMenu'
 import { useBoothServices } from './boothServices'
 import styles from './BoothStartPage.module.css'
@@ -16,23 +17,20 @@ import styles from './BoothStartPage.module.css'
 export function BoothStartPage() {
   const menu = useBoothMenu()
   const booth = useBoothServices()
+  const api = useApiClient()
   const [gateOpen, setGateOpen] = useState(false)
 
   const handleStart = useCallback(async () => {
     try {
-      const res = await fetch('/api/booth/face-gate/status')
-      if (res.ok) {
-        const status = (await res.json()) as FaceGateStatus
-        if (status.enabled) {
-          setGateOpen(true)
-          return
-        }
+      if ((await api.faceGateStatus()).enabled) {
+        setGateOpen(true)
+        return
       }
     } catch {
       /* If status probe fails, keep existing booth start flow working */
     }
     booth.go('frames')
-  }, [booth])
+  }, [api, booth])
 
   if (menu.isPending) {
     return (

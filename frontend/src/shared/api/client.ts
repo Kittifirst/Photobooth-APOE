@@ -20,6 +20,21 @@ export type DecorateLayout = components['schemas']['DecorateLayoutResponse']
 export type DecorateOutput = components['schemas']['DecorateOutputResponse']
 export type DecorationRequest = components['schemas']['DecorationBody']
 
+export interface FaceGateStatus {
+  enabled: boolean
+}
+
+export interface FaceGateCheck {
+  allowed: boolean
+  outcome: 'disabled' | 'matched' | 'denied' | 'bypass' | 'offline'
+  alias: string
+  enroll_url: string
+  enroll_qr_svg: string
+  total_faces: number
+  matched_faces: number
+  unregistered_faces: number
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -113,6 +128,11 @@ export function createApiClient(
     kioskStatus: () => getJson<KioskStatusResponse>('/api/kiosk/status'),
     hasDeviceKey: () => deviceKeys.get() !== null,
     boothPing: () => postJson<PingResponse>('/api/booth/ping'),
+    /** Face Gate: whether the start button must look for a registered face first. */
+    faceGateStatus: () => getJson<FaceGateStatus>('/api/booth/face-gate/status'),
+    faceGateCheck: () => postJson<FaceGateCheck>('/api/booth/face-gate/check', { camera: '' }),
+    faceGateBypass: (code: string) =>
+      postJson<FaceGateCheck>('/api/booth/face-gate/bypass', { code }),
     /** Frames the active event offers to participants, in display order (404: no active event). */
     frameMenu: () => getJson<FrameMenu>('/api/booth/frames'),
 
