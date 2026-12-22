@@ -399,6 +399,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 
 ## frontend/src/features/admin/pages/
 
+- `FaceGatePanel.tsx` - Admin settings and statistics for the Face Gate.  [FaceGatePanel]
 - `Activity.test.tsx` - (no header line - add one)
 - `ActivityPage.tsx` - (no header line - add one)
 - `AdminGate.test.tsx` - (no header line - add one)
@@ -456,6 +457,8 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `DecoratedPhoto.tsx` - (no header line - add one)
 - `DeliveryPage.test.tsx` - (no header line - add one)
 - `DeliveryPage.tsx` - (no header line - add one)
+- `FaceGateOverlay.module.css` - Styles for the Face Gate dialog.
+- `FaceGateOverlay.tsx` - Face Gate dialog: face check, registration QR, retry and staff code.  [FaceGateOverlay]
 - `FilterSwatch.tsx` - (no header line - add one)
 - `FinishDialog.tsx` - (no header line - add one)
 - `FrameSelectPage.test.tsx` - (no header line - add one)

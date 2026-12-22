@@ -85,6 +85,35 @@ class FaceGateServiceTests(unittest.TestCase):
         self.assertIn("STAFF_BYPASS", csv_text)
         self.assertIn("denied", csv_text)
 
+    def test_counts_strangers_the_faces_app_only_reports_as_a_number(self) -> None:
+        # The MICE faces app lists only known people; strangers arrive as unknownNow.
+        def present(url: str, timeout: float) -> tuple[int, dict[str, object]]:
+            return 200, {
+                "facesNow": 3,
+                "unknownNow": 2,
+                "people": [{"who": "MiceGuest", "id": "P001", "known": True}],
+            }
+
+        svc = FaceGateService(self.tmp, http_get=present)
+        svc.save_config({"enabled": True, "mode": "direct"})
+
+        res = svc.check_access()
+        self.assertEqual(res.total_faces, 3)
+        self.assertEqual(res.matched_faces, 1)
+        self.assertEqual(res.unregistered_faces, 2)
+
+    def test_guest_link_and_qr_use_the_lan_address_not_loopback(self) -> None:
+        def svc_with(lan: str) -> FaceGateService:
+            return FaceGateService(
+                self.tmp, qr_svg=lambda text: f"<svg>{text}</svg>", lan_address=lambda: lan
+            )
+
+        public = svc_with("192.168.1.10").public_config()
+        self.assertIn("//192.168.1.10:", str(public["guest_enroll_url"]))
+        self.assertIn("192.168.1.10", str(public["enroll_qr_svg"]))
+        # No network: a phone cannot open a loopback link, so no QR is offered.
+        self.assertEqual(svc_with("127.0.0.1").public_config()["enroll_qr_svg"], "")
+
 
 if __name__ == "__main__":
     unittest.main()

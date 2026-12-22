@@ -10,9 +10,10 @@ import json
 import threading
 import urllib.request
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode, urlparse, urlsplit, urlunsplit
 
 from photobooth.modules.face_gate.domain import (
     FaceGateCheckResult,
@@ -21,6 +22,12 @@ from photobooth.modules.face_gate.domain import (
 )
 
 HttpGetter = Callable[[str, float], tuple[int, dict[str, object]]]
+
+_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+def _count(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
 def _default_http_get(url: str, timeout: float = 4.0) -> tuple[int, dict[str, object]]:
@@ -38,12 +45,46 @@ def _default_http_get(url: str, timeout: float = 4.0) -> tuple[int, dict[str, ob
 class FaceGateService:
     """Persists Face Gate settings & JSONL statistics under `<data_dir>/face_gate/`."""
 
-    def __init__(self, data_dir: Path, http_get: HttpGetter | None = None) -> None:
+    def __init__(
+        self,
+        data_dir: Path,
+        http_get: HttpGetter | None = None,
+        qr_svg: Callable[[str], str] | None = None,
+        lan_address: Callable[[], str] | None = None,
+    ) -> None:
+        self._qr_svg = qr_svg
+        self._lan_address = lan_address
         self._dir = data_dir / "face_gate"
         self._cfg_path = self._dir / "config.json"
         self._log_path = self._dir / "stats.jsonl"
         self._http_get: HttpGetter = http_get or _default_http_get
         self._lock = threading.RLock()
+
+    def guest_enroll_url(self, url: str) -> str:
+        """The enroll address a guest's phone can open: a loopback host becomes the LAN one."""
+        parts = urlsplit(url)
+        if parts.hostname not in _LOOPBACK or self._lan_address is None:
+            return url
+        host = self._lan_address()
+        if not host or host in _LOOPBACK:
+            return url
+        netloc = f"{host}:{parts.port}" if parts.port else host
+        return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+    def _enroll_qr(self, url: str) -> str:
+        # A loopback address would send the phone to itself, so it gets no QR at all.
+        if self._qr_svg is None or urlsplit(url).hostname in _LOOPBACK | {None}:
+            return ""
+        return self._qr_svg(url)
+
+    def public_config(self, cfg: FaceGateConfig | None = None) -> dict[str, object]:
+        cfg = cfg or self.get_config()
+        url = self.guest_enroll_url(cfg.enroll_url)
+        return {**cfg.public_dict(), "guest_enroll_url": url, "enroll_qr_svg": self._enroll_qr(url)}
+
+    def _with_enroll(self, result: FaceGateCheckResult) -> FaceGateCheckResult:
+        url = self.guest_enroll_url(result.enroll_url)
+        return replace(result, enroll_url=url, enroll_qr_svg=self._enroll_qr(url))
 
     def get_config(self) -> FaceGateConfig:
         with self._lock:
@@ -130,9 +171,16 @@ class FaceGateService:
                 and r.get("known") is not False
                 and str(r.get("who") or r.get("name") or r.get("id") or "").strip()
             ]
-            total_faces = len(rows)
+            # The face service lists only known people in `people`; strangers are only
+            # counted, in `unknownNow`. An older feed may still list them, so take both.
             matched_faces = len(known_rows)
-            unregistered_faces = max(0, total_faces - matched_faces)
+            unknown_now = _count(payload.get("unknownNow"))
+            unregistered_faces = (
+                unknown_now if unknown_now is not None else max(0, len(rows) - matched_faces)
+            )
+            total_faces = max(
+                _count(payload.get("facesNow")) or 0, matched_faces + unregistered_faces
+            )
 
             if known_rows:
                 first = known_rows[0]
@@ -171,7 +219,7 @@ class FaceGateService:
                     unregistered_faces=res.unregistered_faces,
                 )
             )
-            return res
+            return self._with_enroll(res)
 
         offline = FaceGateCheckResult(
             allowed=False,
@@ -191,7 +239,7 @@ class FaceGateService:
                 unregistered_faces=0,
             )
         )
-        return offline
+        return self._with_enroll(offline)
 
     def verify_bypass(self, code: str) -> FaceGateCheckResult:
         cfg = self.get_config()

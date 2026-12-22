@@ -69,6 +69,7 @@ class FaceGateCheckResult:
     person_id: str = ""
     source: str = ""
     enroll_url: str = ""
+    enroll_qr_svg: str = ""
     total_faces: int = 0
     matched_faces: int = 0
     unregistered_faces: int = 0
