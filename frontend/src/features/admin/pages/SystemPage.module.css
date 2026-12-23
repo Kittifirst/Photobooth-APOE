@@ -113,3 +113,39 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field input,
+.field select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--pb-color-border);
+  border-radius: 8px;
+  font: inherit;
+  background-color: var(--pb-color-surface);
+  color: inherit;
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.qr {
+  width: 180px;
+  height: 180px;
+  border-radius: 8px;
+}
+
+.address {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

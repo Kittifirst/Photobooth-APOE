@@ -1220,6 +1220,12 @@ class Container:
         )
         self.registry.register(BoothSessionService, self.session_service)
         self.registry.register(DriveSetup, LocalDriveSetup(settings.config_dir))
+        from photobooth.modules.face_gate.service import FaceGateService
+
+        self.face_gate_service = FaceGateService(
+            settings.data_dir, qr_svg=SegnoQrEncoder().svg, lan_address=_lan_ipv4
+        )
+        self.registry.register(FaceGateService, self.face_gate_service)
         self.retention_service = RetentionService(
             self.retention_repository,
             _VisitRetention(self.session_service),

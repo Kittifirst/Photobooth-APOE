@@ -13,6 +13,13 @@
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 - Add the opt-in sideways camera turn (`?cameraTurn=90|180|270`) and the unit tests for the Hub cameras, so this repo matches ChocolateOwO/Photobooth.
 
+## 2026-12-23 · Claude (Face Gate)
+
+- Face Gate works from the kiosk and Admin again: saving settings, checking a face and the staff code were refused (403) because those screens did not send the device key or the admin header.
+- Guests now see a registration QR code (and link) their phone can open: a `127.0.0.1` address is replaced by this PC's network address.
+- Unregistered faces are counted from the faces app's totals, so group statistics are no longer 0.
+- Admin → System → Face Gate shows the QR, the look-back seconds and a clear message when saving fails.
+
 ## 2026-12-06 · Claude
 
 - Event Profiles choose how retakes are counted: per photo (each photo may be taken again that many times, as before) or for the whole visit (the photos share that many retakes; retaking every photo together counts once). Guests see how many are left either way. Existing events keep counting per photo (migration 0020).
