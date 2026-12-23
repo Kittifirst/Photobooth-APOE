@@ -30,7 +30,7 @@ class PortPair:
 PORT_TABLE: dict[tuple[str, str], PortPair] = {
     ("sandbox", "dev"): PortPair(kiosk=8111, delivery=8113, ui=5191),
     ("sandbox", "e2e"): PortPair(kiosk=8112, delivery=8114, ui=5192),
-    ("main", "prod"): PortPair(kiosk=8121, delivery=8123, ui=None),
+    ("main", "prod"): PortPair(kiosk=8131, delivery=8133, ui=None),
 }
 
 ALLOWED_PROFILES: dict[str, frozenset[str]] = {
