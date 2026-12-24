@@ -144,10 +144,14 @@ class WaitLookBody(BaseModel):
         default="Made with Love", max_length=WAIT_GREETING_MAX, description="The carousel's sign"
     )
     santa_greeting: str = Field(
-        default="Merry Christmas", max_length=WAIT_GREETING_MAX, description="Santa: the greeting at the end"
+        default="Merry Christmas",
+        max_length=WAIT_GREETING_MAX,
+        description="Santa: the greeting at the end",
     )
     santa_call: str = Field(
-        default="Ho Ho Ho!", max_length=WAIT_CALL_MAX, description="Santa: the call in its speech bubble"
+        default="Ho Ho Ho!",
+        max_length=WAIT_CALL_MAX,
+        description="Santa: the call in its speech bubble",
     )
     countdown: list[Annotated[str, Field(max_length=WAIT_COUNT_MAX)]] = Field(
         default_factory=lambda: list(WaitLook().countdown),

@@ -22,6 +22,21 @@ export type DecorateOutput = components['schemas']['DecorateOutputResponse']
 export type DecorationRequest = components['schemas']['DecorationBody']
 export type FoundFaces = components['schemas']['FacesResponse']
 
+export interface FaceGateStatus {
+  enabled: boolean
+}
+
+export interface FaceGateCheck {
+  allowed: boolean
+  outcome: 'disabled' | 'matched' | 'denied' | 'bypass' | 'offline'
+  alias: string
+  enroll_url: string
+  enroll_qr_svg: string
+  total_faces: number
+  matched_faces: number
+  unregistered_faces: number
+}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -41,10 +56,18 @@ export function createApiClient(
   fetcher: Fetcher = (input, init) => fetch(input, init),
   deviceKeys: DeviceKeyStore = noDeviceKey,
 ) {
-  async function getJson<T>(path: string): Promise<T> {
-    const response = await fetcher(path, {
+  let lastContact = Number.NEGATIVE_INFINITY
+  async function request(path: string, init?: RequestInit): Promise<Response> {
+    const response = await fetcher(path, init)
+    if (response.ok) lastContact = Date.now()
+    return response
+  }
+
+  async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+    const response = await request(path, {
       headers: { Accept: 'application/json', ...boothHeaders(deviceKeys) },
       credentials: 'same-origin',
+      ...(signal ? { signal, cache: 'no-store' } as const : {}),
     })
     if (!response.ok) {
       throw new ApiError(response.status, `GET ${path} failed with ${response.status}`)
@@ -61,7 +84,7 @@ export function createApiClient(
     if (!key) {
       throw new ApiError(401, 'kiosk is not paired in this browser')
     }
-    const response = await fetcher(path, {
+    const response = await request(path, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -86,6 +109,7 @@ export function createApiClient(
     path: string,
     fields: Record<string, string>,
     photo: Blob,
+    signal?: AbortSignal,
   ): Promise<CaptureResult> {
     const key = deviceKeys.get()
     if (!key) {
@@ -94,11 +118,12 @@ export function createApiClient(
     const form = new FormData()
     for (const [name, value] of Object.entries(fields)) form.append(name, value)
     form.append('file', photo, 'photo.jpg')
-    const response = await fetcher(path, {
+    const response = await request(path, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { Accept: 'application/json', [DEVICE_KEY_HEADER]: key, ...boothHeaders(deviceKeys) },
       body: form,
+      ...(signal ? { signal } : {}),
     })
     if (response.status === 401 || response.status === 403) {
       deviceKeys.clear()
@@ -110,11 +135,19 @@ export function createApiClient(
   }
 
   return {
-    health: () => getJson<HealthResponse>('/api/health'),
+    health: (signal?: AbortSignal) => getJson<HealthResponse>('/api/health', signal),
+    lastContact: () => lastContact,
+    cameraFrame: (path: string, signal?: AbortSignal) =>
+      request(path, { credentials: 'same-origin', cache: 'no-store', ...(signal ? { signal } : {}) }),
     version: () => getJson<VersionResponse>('/api/version'),
     kioskStatus: () => getJson<KioskStatusResponse>('/api/kiosk/status'),
     hasDeviceKey: () => deviceKeys.get() !== null,
     boothPing: () => postJson<PingResponse>('/api/booth/ping'),
+    /** Face Gate: whether the start button must look for a registered face first. */
+    faceGateStatus: () => getJson<FaceGateStatus>('/api/booth/face-gate/status'),
+    faceGateCheck: () => postJson<FaceGateCheck>('/api/booth/face-gate/check', { camera: '' }),
+    faceGateBypass: (code: string) =>
+      postJson<FaceGateCheck>('/api/booth/face-gate/bypass', { code }),
     /** Frames the active event offers to participants, in display order (404: no active event). */
     frameMenu: () => getJson<FrameMenu>('/api/booth/frames'),
 
@@ -134,6 +167,7 @@ export function createApiClient(
       sessionId: string,
       photo: Blob,
       shot: { index: number; attempt: number; idempotencyKey: string },
+      signal?: AbortSignal,
     ) =>
       postCapture(
         `/api/booth/sessions/${sessionId}/captures`,
@@ -143,6 +177,7 @@ export function createApiClient(
           attempt_no: String(shot.attempt),
         },
         photo,
+        signal,
       ),
     /** Where the faces are in one still of the live camera (shares of the picture, biggest first). */
     findFaces: async (still: Blob): Promise<FoundFaces> => {

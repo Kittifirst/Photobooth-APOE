@@ -3,7 +3,7 @@
 - GET  /api/booth/frames                      frames offered by the active event, in order, with
                                               the start screen (Start text, logo/background URLs)
 - GET  /api/booth/start/{kind}                the active event's own logo, background, bottom mark
-                                              or a waiting-screen layer (wait, wait_middle, wait_front)
+                                              or a waiting layer (wait, wait_middle, wait_front)
 - GET  /api/booth/frames/{id}/preview.jpg     rendered sample of an offered frame
 Confirming a frame belongs to a visit, so it lives with the session routes
 (POST /api/booth/sessions/{id}/frame), not here.

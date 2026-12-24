@@ -118,6 +118,34 @@ export type AdminErrorKind =
   | 'network'
   | 'server'
 
+export interface FaceGateConfig {
+  enabled: boolean
+  mode: 'auto' | 'hub' | 'direct'
+  hub_url: string
+  direct_url: string
+  enroll_url: string
+  /** `enroll_url` as a guest's phone opens it, and its QR code (empty when it cannot). */
+  guest_enroll_url: string
+  enroll_qr_svg: string
+  has_staff_bypass_code: boolean
+  seconds_window: number
+}
+export type FaceGateUpdate = Partial<
+  Pick<
+    FaceGateConfig,
+    'enabled' | 'mode' | 'hub_url' | 'direct_url' | 'enroll_url' | 'seconds_window'
+  >
+> & { staff_bypass_code?: string }
+export interface FaceGateStats {
+  total_checks: number
+  matched: number
+  denied: number
+  bypass: number
+  offline: number
+  unique_registered_aliases: number
+  total_unregistered_faces: number
+}
+
 export class AdminApiError extends Error {
   readonly status: number
   readonly kind: AdminErrorKind
@@ -484,6 +512,10 @@ export function createAdminApiClient(
       send<DriveStatus>('PUT', `/api/admin/drive/events/${encodeURIComponent(eventId)}`, {
         json: { folder_url: folderUrl },
       }),
+    faceGate: () => send<FaceGateConfig>('GET', '/api/admin/face-gate/config'),
+    saveFaceGate: (update: FaceGateUpdate) =>
+      send<FaceGateConfig>('PUT', '/api/admin/face-gate/config', { json: update }),
+    faceGateStats: () => send<FaceGateStats>('GET', '/api/admin/face-gate/stats'),
     /** The TV screen: its address and the PC camera the TV booth photographs with. */
     screen: () => send<ScreenDetails>('GET', '/api/admin/screen'),
     pcCameras: () => send<PcCamera[]>('GET', '/api/admin/screen/cameras'),

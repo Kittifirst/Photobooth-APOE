@@ -109,3 +109,23 @@ docs/               คู่มือเดิมของโปรเจกต
 - Log ของ Main อยู่ใน `.local/Main/data/logs/`
 
 รายละเอียดระบบเดิม กล้อง TV การรับรูปผ่าน Wi-Fi และการเก็บรักษาข้อมูล ดู [คู่มือเดิม](docs/UPSTREAM-README.md) ส่วนสคริปต์ `run-main.ps1` และ `run-sandbox.ps1` เดิมยังเก็บไว้สำหรับโครงสร้างการติดตั้งเดิม
+
+## เชื่อมต่อระบบรู้จำใบหน้าและ MICE (Face Gate · 2 โหมด)
+
+โมดูล `backend/src/photobooth/modules/face_gate/` เพิ่มระบบ **Face Gate** (เปิด/ปิดได้ใน Admin, ค่าเริ่มต้นปิดเพื่อไม่กระทบตู้เดิม) สำหรับปลดล็อกตู้ถ่ายรูปเฉพาะผู้ที่ลงทะเบียนและยินยอม PDPA แล้ว พร้อมเก็บสถิติสำหรับงานวิจัย Multimedia:
+
+| โหมด | Endpoint ที่ใช้เช็ค | เหมาะกับเมื่อไร |
+| --- | --- | --- |
+| **Auto (ค่าเริ่มต้น)** | ลอง MICE Hub (`:8642/api/faces/present`) ก่อน แล้วสลับไป `apps/faces` (`:8769/present`) | ใช้งานได้ทั้งตอนเปิด Hub และตอนปิด Hub |
+| **Hub (`:8642`)** | `http://127.0.0.1:8642/api/faces/present` | ใช้งานร่วมกับ MICE Hub |
+| **Direct (`:8769`)** | `http://127.0.0.1:8769/present` | รันแยกเดี่ยวร่วมกับ `apps/faces` โดยไม่เปิด Hub |
+
+### API หลัก
+- **ฝั่งตู้ถ่ายรูป (Paired Device):**
+  - `GET /api/booth/face-gate/status` — สถานะเปิด/ปิด, โหมด, และลิงก์ QR ลงทะเบียน (`enroll_url`)
+  - `POST /api/booth/face-gate/check` — ตรวจใบหน้าผู้เล่นปัจจุบัน (คืนค่า `allowed`, `outcome`, `alias`, `total_faces`, `matched_faces`, `unregistered_faces`)
+  - `POST /api/booth/face-gate/bypass` — ปลดล็อกด้วยรหัส **Staff Bypass Code** กรณีฉุกเฉิน
+- **ฝั่งแอดมิน (Admin Session):**
+  - `GET/PUT /api/admin/face-gate/config` — ตั้งค่าเปิด/ปิด, โหมด `auto`/`hub`/`direct`, ลิงก์ QR ลงทะเบียน และรหัส Staff Bypass
+  - `GET /api/admin/face-gate/stats` และ `GET /api/admin/face-gate/stats.csv` — สรุปและส่งออกสถิติการตรวจใบหน้า (ผ่าน/ไม่ผ่าน/bypass/จำนวนคนนอกฐานข้อมูลในกลุ่ม) เป็น JSON/CSV
+

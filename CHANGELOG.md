@@ -1,8 +1,24 @@
 # Changelog
 
+## 2026-12-18 · Claude
+
+- Fixed "The camera could not be started" after the countdown on the Hub-camera booth (every frame, not one): the booth server asked the Hub for its camera list again every few seconds and a photo that arrived during that slow answer waited past the 8 s limit. The list is now renewed in the background and an open camera stream is used without it. A full photo that hangs is dropped after 5 s and asked for again (up to 3 tries), and a photo that still does not come says "The camera is slow to answer. Try again." instead of a start-up error.
+
+## 2026-12-15 · Antigravity
+
+- A TV or phone booth no longer says "The camera was disconnected" after "Please wait" while the camera is fine: pictures may pause up to 20 s (was 3.5 s) while the booth PC saves a photo, and a photo that arrives counts as proof the camera is alive.
+- The booth camera on a TV or phone no longer says "No camera is connected" at random: the booth waits up to 10 s for the first picture (was 5), keeps the camera open 2 minutes after the last picture (was 20 s), tries once more before giving up, and keeps the last good Hub camera list when the Hub is slow for a moment.
+
 - Share the active booth palette with the MICE activity toolbar in embedded mode.
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 - Add the opt-in sideways camera turn (`?cameraTurn=90|180|270`) and the unit tests for the Hub cameras, so this repo matches ChocolateOwO/Photobooth.
+
+## 2026-12-23 · Claude (Face Gate)
+
+- Face Gate works from the kiosk and Admin again: saving settings, checking a face and the staff code were refused (403) because those screens did not send the device key or the admin header.
+- Guests now see a registration QR code (and link) their phone can open: a `127.0.0.1` address is replaced by this PC's network address.
+- Unregistered faces are counted from the faces app's totals, so group statistics are no longer 0.
+- Admin → System → Face Gate shows the QR, the look-back seconds and a clear message when saving fails.
 
 ## 2026-12-06 · Claude
 
