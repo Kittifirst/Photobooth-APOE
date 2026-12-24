@@ -9,6 +9,7 @@ import { createApiClient, type BoothSessionState, type FrameMenu } from '../../s
 import { CameraError, type CameraSource, type CameraView } from '../../shared/camera/camera'
 import { CapturePage } from './CapturePage'
 import { LEAVE_DEADLINE_MS } from './kiosk'
+import { DEFAULT_WAIT_LOOK } from '../../shared/waitScreen'
 
 /**
  * The camera itself is a port, so these tests drive a stand-in that hands out numbered photos.
@@ -86,6 +87,10 @@ const MENU: FrameMenu = {
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+  wait_text: '',
+  wait_style: 'santa',
+  wait_background_url: null,
+  wait_look: DEFAULT_WAIT_LOOK,
 }
 
 function json(body: unknown, status = 200): Response {
@@ -137,6 +142,7 @@ interface Sent {
 
 function renderCapture(
   handler: (path: string, init?: RequestInit) => Promise<Response>,
+  { chooseZoom = false }: { chooseZoom?: boolean } = {},
 ): { sent: Sent[] } {
   const sent: Sent[] = []
   const fetcher = vi.fn(async (path: string, init?: RequestInit) => {
@@ -159,7 +165,7 @@ function renderCapture(
       <ApiClientProvider client={createApiClient(fetcher, keys)}>
         <MemoryRouter initialEntries={['/booth/capture']}>
           <Routes>
-            <Route path="/booth/capture" element={<CapturePage camera={camera} />} />
+            <Route path="/booth/capture" element={<CapturePage camera={camera} chooseZoom={chooseZoom} />} />
             <Route path="/booth/frames" element={<p>the frame screen</p>} />
             <Route path="/booth/decorate" element={<p>the decorate screen</p>} />
             <Route path="/booth/done" element={<p>the take-home screen</p>} />
@@ -276,6 +282,7 @@ class StubStream {
 beforeEach(() => {
   ;(globalThis as { MediaStream?: unknown }).MediaStream = StubStream
   camera = new FakeCamera()
+  sessionStorage.clear() // a zoom chosen in one test is not remembered in the next
   vi.useFakeTimers({ shouldAdvanceTime: true })
 })
 
@@ -285,6 +292,42 @@ afterEach(() => {
 })
 
 describe('CapturePage (booth)', () => {
+  it('lets the guest choose how close the photos are before the first one', async () => {
+    const booth = server(visit({ expected_captures: 1 }))
+    const { sent } = renderCapture(booth.handler, { chooseZoom: true })
+    expect(await screen.findByRole('heading', { name: 'How close?' })).toBeInTheDocument()
+
+    // Nothing is counted down or taken while the guest is choosing.
+    await act(async () => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(screen.queryByTestId('countdown')).not.toBeInTheDocument()
+    expect(sent).toHaveLength(0)
+
+    // The scale bar and its buttons move the zoom; the preview shows it at once.
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+    expect(screen.getByTestId('zoom-value')).toHaveTextContent('1.2×')
+    fireEvent.change(screen.getByRole('slider', { name: 'Zoom' }), { target: { value: '2.5' } })
+    expect(screen.getByTestId('zoom-value')).toHaveTextContent('2.5×')
+    expect(screen.getByLabelText('Camera preview')).toHaveAttribute('data-zoom', '2.5')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { name: 'Look at the camera' })).toBeInTheDocument()
+    expect(screen.queryByRole('slider', { name: 'Zoom' })).not.toBeInTheDocument()
+    await oneShot()
+    expect(sent).toHaveLength(1)
+  })
+
+  it('goes straight on when the guest does not touch the zoom', async () => {
+    const booth = server(visit({ expected_captures: 1 }))
+    const { sent } = renderCapture(booth.handler, { chooseZoom: true })
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+    await oneShot()
+    expect(sent).toHaveLength(1)
+    // No zoom: the photo is sent exactly as the camera took it.
+    expect(sent[0]?.bytes).toBe('photo-1')
+  })
+
   it('takes one photo per shot, counting down each time, and shows the progress', async () => {
     const booth = server(visit({ expected_captures: 2 }))
     const { sent } = renderCapture(booth.handler)

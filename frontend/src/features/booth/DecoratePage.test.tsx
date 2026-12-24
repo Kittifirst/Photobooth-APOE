@@ -14,6 +14,7 @@ import {
 } from '../../shared/api/client'
 import { DecoratePage } from './DecoratePage'
 import { LEAVE_DEADLINE_MS } from './kiosk'
+import { DEFAULT_WAIT_LOOK } from '../../shared/waitScreen'
 
 /**
  * Decorating: the photos drawn as the server will compose them, a filter and stickers with undo
@@ -91,6 +92,10 @@ const MENU: FrameMenu = {
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+  wait_text: '',
+  wait_style: 'santa',
+  wait_background_url: null,
+  wait_look: DEFAULT_WAIT_LOOK,
 }
 
 function json(body: unknown, status = 200): Response {

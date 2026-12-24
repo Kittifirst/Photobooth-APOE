@@ -60,6 +60,7 @@ from photobooth.modules.sessions.schemas import (
     RenderBody,
     RetakeBody,
     StartSessionBody,
+    UploadProgressResponse,
 )
 from photobooth.modules.sessions.service import BoothSessionService
 
@@ -347,6 +348,18 @@ def delivery_link(
         raise _not_found(exc) from exc
     except (SessionClosedError, TransitionRefusedError) as exc:
         raise _conflict(exc) from exc
+
+
+@router.get("/{session_id}/delivery/progress", response_model=UploadProgressResponse)
+def upload_progress(
+    session_id: SessionId, service: Service, device: Device, response: Response
+) -> UploadProgressResponse:
+    """How far the upload of the finished photos is (asked while the delivery request runs)."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return UploadProgressResponse(share=service.upload_progress(device, session_id))
+    except SessionNotFoundError as exc:
+        raise _not_found(exc) from exc
 
 
 @router.get(

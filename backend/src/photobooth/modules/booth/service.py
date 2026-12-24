@@ -64,6 +64,12 @@ class BoothService:
             return offer.footer_logo_asset_id, "logo"
         if kind == "logo":
             return offer.logo_asset_id, "logo"
+        if kind == "wait":
+            return offer.wait_background_asset_id, "wait"
+        if kind == "wait_middle":
+            return offer.wait_middle_asset_id, "wait"
+        if kind == "wait_front":
+            return offer.wait_front_asset_id, "wait"
         return offer.background_asset_id, "background"
 
     def _version(self, offer: EventOffer, kind: StartImageKind) -> str | None:
@@ -91,7 +97,7 @@ class BoothService:
         )
 
     def start_image(self, kind: StartImageKind) -> EventImage:
-        """The active event's own logo or background; nothing else can be fetched this way."""
+        """The active event's own logo, backgrounds or bottom mark; nothing else this way."""
         offer = self._offer()
         asset_id, asset_kind = self._asset_of(offer, kind)
         image = None if asset_id is None else self._images.image(asset_id, asset_kind)
@@ -125,6 +131,12 @@ class BoothService:
             start_screen=self._start_screen(offer),
             countdown_seconds=offer.countdown_seconds,
             footer=self._footer(offer),
+            wait_text=offer.wait_text.strip(),
+            wait_style=offer.wait_style,
+            wait_background_version=self._version(offer, "wait"),
+            wait_middle_version=self._version(offer, "wait_middle"),
+            wait_front_version=self._version(offer, "wait_front"),
+            wait_look=offer.wait_look,
         )
 
     def _offered(self, frame_id: str) -> BoothFrame:

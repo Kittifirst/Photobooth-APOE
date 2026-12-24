@@ -20,7 +20,7 @@ def test_version_contract(kiosk_client: TestClient) -> None:
     assert body["app_version"] == "0.1.0"
     assert body["api_version"] == 1
     assert body["instance"] == "sandbox"
-    assert body["schema_revision"] == "0020_retake_limit"
+    assert body["schema_revision"] == "0025_wait_layers"
 
 
 def test_health_reports_database_error(container: Container) -> None:
@@ -94,6 +94,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
         "/api/booth/sessions/{session_id}/render",
         "/api/booth/sessions/{session_id}/outputs/{output_id}.jpg",
         "/api/booth/sessions/{session_id}/delivery",
+        "/api/booth/sessions/{session_id}/delivery/progress",
         "/api/booth/sessions/{session_id}/animation.gif",
         "/api/booth/sessions/{session_id}/decorate",
         "/api/booth/sessions/{session_id}/frame.png",
@@ -114,6 +115,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
         "/api/admin/brand",
         "/api/booth/camera/frame.jpg",
         "/api/booth/camera/source",
+        "/api/booth/faces",
         "/api/admin/screen",
         "/api/admin/screen/cameras",
         "/api/admin/screen/camera",

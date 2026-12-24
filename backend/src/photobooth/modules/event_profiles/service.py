@@ -94,6 +94,18 @@ class EventProfileService:
             normalized.background_asset_id, "background"
         ):
             problems.append("background_asset_id does not refer to an uploaded background")
+        if normalized.wait_background_asset_id is not None and not self._assets.exists(
+            normalized.wait_background_asset_id, "wait"
+        ):
+            problems.append(
+                "wait_background_asset_id does not refer to an uploaded waiting background"
+            )
+        for label, asset_id in (
+            ("wait_middle_asset_id", normalized.wait_middle_asset_id),
+            ("wait_front_asset_id", normalized.wait_front_asset_id),
+        ):
+            if asset_id is not None and not self._assets.exists(asset_id, "wait"):
+                problems.append(f"{label} does not refer to an uploaded waiting picture")
         if normalized.retention_policy_id and not self._retention.exists(
             normalized.retention_policy_id
         ):

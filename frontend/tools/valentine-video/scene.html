@@ -1,0 +1,69 @@
+<!DOCTYPE html><!-- ฉากม้าหมุนวาเลนไทน์สำหรับอัดวิดีโอ (ไม่ใช้ในตู้): #c = ฉากเต็ม 1280x1920 (เกินเวที 1080 ข้างละ 100 เผื่อจอตู้ที่กว้างกว่า 9:16), #stack = พื้นใส 854x1280 (บน: สี, ล่าง: ความทึบ)
+  ข้อความ ป้าย และรูปแขกไม่อยู่ในวิดีโอ หน้าเล่นวางทับเอง ; ตัวม้าหมุนอยู่ใน carousel.js (ต้องเปิดผ่าน http และใช้การ์ดจอ) --><meta charset="utf-8">
+<body style="margin:0;background:#222"><canvas id="c" width="1280" height="1920" style="height:960px"></canvas><canvas id="stack" width="854" height="2560" style="height:960px"></canvas>
+<script src="../../public/valentine/track.js"></script><script src="carousel.js"></script><script>
+const W = 540, H = 960, M = 50, SW = 854, PI = Math.PI, K = TRACK, { cl, sm, kick } = K;
+let sd = 77; const rnd = () => (sd = (sd*16807) % 2147483647)/2147483647, rr = (a, b) => a + rnd()*(b - a), mix = (a, b, t) => a + (b - a)*t;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const put = (g, c, x, y, s, r = 0, a = 1, sx = 1) => { if (a <= .003 || s <= 0) return; g.save(); g.translate(x, y); g.rotate(r); g.scale(s*sx, s); g.globalAlpha = Math.min(1, a); g.drawImage(c, -50, -50, 100, 100); g.restore(); };   // ภาพย่อยกว้าง 100 หน่วยที่ s = 1
+const halo = (g, x, y, r, rgb, a, ry = r) => { if (a <= .003) return; g.save(); g.translate(x, y); g.scale(1, ry/r); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(.35, `rgba(${rgb},${a*.55})`); q.addColorStop(.7, `rgba(${rgb},${a*.13})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); };
+let CAR, HEARTS, PETAL, GLASS;
+const spark = (g, x, y, s, a, c = '255,246,224') => { if (a <= .003 || s <= 0) return; halo(g, x, y, s*1.5, c, a*.55); g.save(); g.translate(x, y); g.scale(s/22, s/22); g.globalAlpha = a; g.fillStyle = '#fffdf4'; g.beginPath(); g.moveTo(0, -22); g.quadraticCurveTo(2.5, -2.5, 22, 0); g.quadraticCurveTo(2.5, 2.5, 0, 22); g.quadraticCurveTo(-2.5, 2.5, -22, 0); g.quadraticCurveTo(-2.5, -2.5, 0, -22); g.fill(); g.restore(); };
+
+// ---------- ของที่ลอยอยู่ตลอด: ครบรอบพอดีทุก 4 วิ จุดวนจึงต่อกันสนิท ; โผล่ทีละชิ้นช่วงต้นเรื่อง ----------
+const loop4 = (n, f) => [...Array(n)].flatMap((_, i) => { const o = f(i), off = rnd(); return [...Array(o.k)].map((_, j) => ({ ...o, off: off + j/o.k })); });
+const FALL = loop4(8, i => ({ k: 2 + i % 3, x: rr(-55, 595), s: rr(.16, .34), p: rnd()*6, c: i % 3 ? 0 : 1, w: 1 + i % 3, born: rr(.3, 2.4), front: i % 3 === 0 }));
+// หัวใจลอยออกจากม้าหมุน: ขึ้นช้า ๆ ขยายเล็กน้อย แล้วจางหาย (จุดเริ่มอยู่บนม้าหมุน ไม่ผ่านหน้าหมี)
+const RISE = loop4(12, i => { const d = i % 2 ? 1 : -1, back = i % 3 === 2; return { k: 1 + i % 2, d, x: back ? rr(.2, 1.4) : rr(1.1, 2.1), y: rr(1.1, 2.6), z: back ? -1 : 1.2, out: rr(14, 62), up: rr(230, 400), s: rr(.21, .36), p: rnd()*6, c: [1, 0, 1, 0, 0, 1][i % 6], born: rr(.2, 2.2), front: !back }; });
+const TWINK = [...Array(26)].map((_, i) => ({ x: rr(14, 526), y: rr(40, 840), s: rr(5, 13), p: rnd(), n: 1 + i % 3, born: rr(.4, 2.6) })).filter(o => Math.abs(o.x - 270) > 190 || o.y < 270);
+// ตอนจบ: กลีบกุหลาบกับหัวใจโปรยลงมาหนาขึ้น
+const RAIN = [...Array(52)].map((_, i) => ({ t: K.STOP - .9 + (i < 24 ? rr(0, 1.6) : rr(1.2, 4.6)), x: rr(-55, 595), v: rr(130, 235), s: rr(.17, .36), p: rnd()*6, w: rr(.5, 1.3), c: i % 4 === 3 ? 'h' : i % 3 ? 0 : 1, h: i % 3, front: i % 2 === 0 })).map(o => ({ ...o, front: o.front && Math.abs(o.x - 270) > 130 }));
+// หัวใจแก้วลอยเป็นฉากหลัง อยู่สองข้างเสมอ เว้นกลางไว้ให้หัวใจยอดหลังคาเป็นดวงเด่น ; หัวใจไฟสีทองดวงเล็ก
+const ORB = [[70, 232, 1.62, 0, -.16, 0], [486, 168, .92, 1, .3, 1.3], [498, 420, .62, 0, .26, 2.4], [34, 470, .66, 2, -.3, 3.1], [512, 700, .78, 2, .22, 4.4], [40, 742, .6, 1, -.2, 5.2]];
+const BOKEH = [...Array(22)].map((_, i) => ({ x: i % 2 ? rr(-46, 150) : rr(390, 586), y: rr(20, 940), s: rr(.07, .17), p: rnd()*6, n: 1 + i % 2, r: rr(-.3, .3)}));
+const petal = (g, o, x, y, s, u, a) => put(g, PETAL[o.c][Math.floor((((u*o.w + o.p) % 1) + 1) % 1*24)], x, y, s, o.p + u*2*PI*(o.c ? 1 : -1), a);
+function air(g, t, front){
+  for (const o of FALL){ if (o.front !== front) continue; const u = (o.off + t/(4*o.k)) % 1, a = sm(o.born, o.born + .8, t); petal(g, { ...o, w: o.w }, o.x + Math.sin(u*2*PI + o.p)*34, -40 + u*1040, o.s, u, a); }
+  for (const o of RISE){ if (o.front !== front) continue; const u = (o.off + t/(4*o.k)) % 1, [x, y] = CAR.at(t, o.d*o.x, o.y, o.z), a = sm(o.born, o.born + .6, t)*sm(0, .1, u)*(1 - sm(.6, .98, u)); put(g, HEARTS[o.c], x + o.d*o.out*u + Math.sin(u*2*PI + o.p)*11, y - u*o.up, o.s*(.55 + .75*sm(0, .75, u)), Math.sin(u*4*PI + o.p)*.22, a*.95); }
+  for (const o of RAIN){ const e = t - o.t; if (e < 0 || o.front !== front) continue; const y = -40 + o.v*e; if (y > 1000) continue; const x = o.x + Math.sin(e*1.5 + o.p)*26; if (o.c === 'h') put(g, HEARTS[o.h], x, y, o.s*.8, Math.sin(e*1.7 + o.p)*.4); else petal(g, { ...o, w: 1 }, x, y, o.s, e*o.w*.42, 1); }
+}
+// เบลอด้วยการย่อทีละครึ่งแล้วขยายกลับ (ctx.filter บนการ์ดจอทำภาพเป็นแถบขาว)
+const STEP = [540, 270, 135, 68, 34, 68, 135, 270].map(w => mk(w, Math.round(w*16/9)));
+function soften(src){ let last = src; for (const c of STEP){ const q = c.getContext('2d'); q.clearRect(0, 0, c.width, c.height); q.imageSmoothingQuality = 'high'; q.drawImage(last, 0, 0, c.width, c.height); last = c; } return last; }
+function draw(g, t, car, full){
+  g.setTransform(2, 0, 0, 2, M*2, 0); g.globalAlpha = 1; g.clearRect(-M, 0, W + M*2, H);
+  const spin = K.sway(t), on = sm(.2, 1.7, t), end = sm(K.HEART, K.STOP + .4, t);
+  const [VX, VY, VS] = K.view(t), pk = K.pink(t), roof = CAR.at(t, 0, 6.2, 0), mid = CAR.at(t, 0, 3, 0)[1];
+  if (full){
+    g.drawImage(CAR.backdrop(t), -M, 0, W + M*2, H);
+    for (const o of BOKEH){ const v = .55 + .45*Math.sin(t*PI/2*o.n + o.p), a = v*sm(.1, 1.4, t), x = o.x + Math.sin(t*PI/2 + o.p)*4, y = o.y - 5*Math.cos(t*PI/2 + o.p); halo(g, x, y, 150*o.s, '255,206,150', a*.75); put(g, HEARTS[2], x, y, o.s, o.r, a*.9); }
+    for (const [x, y, s, c, r, p] of ORB){ const yy = y + Math.sin(t*PI/2 + p)*7; halo(g, x - 14*r*s, yy + 38*s, 46*s, '255,190,160', .55); put(g, GLASS[c], x, yy, s, r + Math.sin(t*PI/2 + p + 1)*.05, .96); }
+    halo(g, VX, mid, 400, '255,236,228', .34 + .2*on + .06*spin*Math.sin(t*PI), 460);   // วงแสงหลังม้าหมุน
+    halo(g, VX, VY + 60, 420, '255,214,206', .4 + .2*on, 70);   // แสงนวลบนพื้น
+  }
+  halo(g, VX, mid + 40, 340, '255,120,165', (.14*on + .1*spin + .1*end)*(full ? 1 : .8), 380);   // แสงชมพูรอบตัวม้าหมุน
+  halo(g, VX, VY + 30, 330, '255,70,140', .7*pk*(.9 + .1*Math.sin(t*PI)), 130);   // แสงชมพูที่ฐาน สว่างขึ้นตอนใกล้เสร็จ
+  halo(g, VX, VY + 62, 3.4*VS, '120,30,70', .7, 46);
+  // หัวใจยอดหลังคาเป็นหัวใจหลักดวงเดียว: แสงฟุ้งเต้นตามหัวใจ ตอนจบสว่างขึ้น
+  halo(g, roof[0], roof[1], VS*(.95 + 2.4*(K.beat(t) - 1) + .5*end), '255,226,226', .5*on + .3*end);
+  air(g, t, false); g.drawImage(car, 0, 0, W, H);
+  if (full){ g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = .24; g.drawImage(soften(car), 0, 0, W, H); g.restore(); }   // แสงฟุ้งนุ่ม ๆ ของหลอดไฟและไข่มุก
+  g.save(); if (full) g.globalCompositeOperation = 'lighter';
+  for (const [x, y, v] of CAR.glows(t)){ halo(g, x, y, VS*.26, '255,170,70', v*v*.5); halo(g, x, y, VS*.09, '255,236,180', v*v*.8); }
+  halo(g, VX, VY + 34, 330, '255,50,120', .34*pk*(.88 + .12*Math.sin(t*PI)), 92); g.restore();
+  for (const [dx, dy, s2, p] of [[-30, -22, 11, 0], [33, -14, 9, 1.6], [24, 24, 7, 3]]) spark(g, roof[0] + dx, roof[1] + dy, s2*(.7 + .4*Math.sin(t*PI + p)), end*(.6 + .4*Math.sin(t*PI*1.5 + p)));
+  for (const o of TWINK){ const v = Math.max(0, Math.sin(2*PI*(o.p + t*o.n/4)))**2; spark(g, o.x, o.y, o.s*(.5 + .6*v), v*sm(o.born, o.born + .5, t)*(.65 + .35*on)); }
+  air(g, t, true);
+}
+const G = document.getElementById('c').getContext('2d'), A = mk((W + M*2)*2, H*2).getContext('2d'), HF = mk(SW, 1280).getContext('2d', { willReadFrequently: true }), ST = document.getElementById('stack').getContext('2d');
+function frame(t){
+  const car = CAR.frame(t, 2); draw(G, t, car, true); draw(A, t, car, false); HF.clearRect(0, 0, SW, 1280); HF.drawImage(A.canvas, 0, 0, SW, 1280);
+  const a = HF.getImageData(0, 0, SW, 1280), b = ST.createImageData(SW, 1280), p = a.data, q = b.data;
+  for (let i = 0; i < p.length; i += 4){ const v = p[i + 3], k = sm(4, 40, v); p[i] = mix(245, p[i], k); p[i + 1] = mix(166, p[i + 1], k); p[i + 2] = mix(188, p[i + 2], k); p[i + 3] = 255; q[i] = q[i + 1] = q[i + 2] = v; q[i + 3] = 255; } ST.putImageData(a, 0, 0); ST.putImageData(b, 0, 1280);
+}
+try {
+  CAR = Carousel(K); HEARTS = [0, 1, 2, 3].map(i => CAR.piece(i, 220, [.1, .25, 0])); GLASS = [6, 7, 8].map((k, i) => CAR.piece(k, [520, 320, 260][i], [.12, [.3, -.35, .25][i], 0])); PETAL = [4, 5].map(k => [...Array(24)].map((_, i) => CAR.piece(k, 160, [i/24*2*PI, .35, .5])));
+  frame(0); document.documentElement.dataset.parts = '{}'; document.title = 'ok';
+} catch (e){ document.title = 'err ' + e.message; }
+addEventListener('frame', () => frame(+document.documentElement.dataset.t));
+</script>

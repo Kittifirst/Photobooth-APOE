@@ -13,6 +13,7 @@ from photobooth.modules.booth.domain import (
     FramePlan,
     PhotoSlot,
     StartScreen,
+    WaitLook,
 )
 
 FrameIdField = Annotated[
@@ -109,6 +110,50 @@ class FooterResponse(BaseModel):
         return cls(mode=mode, text=footer.text, image_url=image, height_pct=footer.height_pct)
 
 
+class WaitLookResponse(BaseModel):
+    """Letters and words of the waiting screens (an empty word: the standard one)."""
+
+    font: Literal["mitr", "mali", "k2d", "pacifico"]
+    text_color: str
+    frame: Literal["none", "line", "fill"]
+    frame_color: str
+    year_from: str
+    year_to: str
+    greeting: str
+    wishes: list[str] = Field(description="The gift box's cards: smile, trophy, heart, apple")
+    show_photo: bool = Field(
+        description="Snowman, gift box and carousel: the guest's photo comes out last"
+    )
+    almost: str = Field(description="The carousel: words once the photo is nearly ready")
+    love_greeting: str = Field(description="The carousel: the greeting at the end")
+    sign: str = Field(description="The carousel's sign")
+    santa_greeting: str = Field(default="", description="Santa: the greeting at the end")
+    santa_call: str = Field(default="", description="Santa: the call in its speech bubble")
+    countdown: list[str] = Field(
+        default_factory=lambda: ["", "", ""], description="The snowman's three countdown steps"
+    )
+
+    @classmethod
+    def of(cls, look: WaitLook) -> WaitLookResponse:
+        return cls(
+            font=cast(Literal["mitr", "mali", "k2d", "pacifico"], look.font),
+            text_color=look.text_color,
+            frame=cast(Literal["none", "line", "fill"], look.frame),
+            frame_color=look.frame_color,
+            year_from=look.year_from,
+            year_to=look.year_to,
+            greeting=look.greeting,
+            wishes=list(look.wishes),
+            show_photo=look.show_photo,
+            almost=look.almost,
+            love_greeting=look.love_greeting,
+            sign=look.sign,
+            santa_greeting=look.santa_greeting,
+            santa_call=look.santa_call,
+            countdown=list(look.countdown),
+        )
+
+
 class FrameMenuResponse(BaseModel):
     frames: list[BoothFrameResponse] = Field(description="Offered frames in a stable order")
     layouts: list[str] = Field(description="Layouts with at least one offered frame")
@@ -117,6 +162,22 @@ class FrameMenuResponse(BaseModel):
     start_screen: StartScreenResponse
     countdown_seconds: int = Field(description="Seconds counted down before each photo")
     footer: FooterResponse
+    wait_text: str = Field(
+        default="", description="Words above the waiting animation (empty: none)"
+    )
+    wait_style: Literal["santa", "snowman", "gift", "valentine"] = Field(
+        default="santa", description="The waiting screen while the photos are made"
+    )
+    wait_background_url: str | None = Field(
+        default=None, description="A picture or GIF behind the waiting screen, or null for none"
+    )
+    wait_middle_url: str | None = Field(
+        default=None, description="A picture or GIF behind the scene, in front of the background"
+    )
+    wait_front_url: str | None = Field(
+        default=None, description="A picture or GIF on top of the whole waiting scene"
+    )
+    wait_look: WaitLookResponse
 
     @classmethod
     def of(cls, menu: FrameMenu) -> FrameMenuResponse:
@@ -128,4 +189,22 @@ class FrameMenuResponse(BaseModel):
             start_screen=StartScreenResponse.of(menu.start_screen),
             countdown_seconds=menu.countdown_seconds,
             footer=FooterResponse.of(menu.footer),
+            wait_text=menu.wait_text,
+            wait_style=cast(Literal["santa", "snowman", "gift", "valentine"], menu.wait_style),
+            wait_background_url=(
+                None
+                if menu.wait_background_version is None
+                else f"/api/booth/start/wait?v={menu.wait_background_version}"
+            ),
+            wait_middle_url=(
+                None
+                if menu.wait_middle_version is None
+                else f"/api/booth/start/wait_middle?v={menu.wait_middle_version}"
+            ),
+            wait_front_url=(
+                None
+                if menu.wait_front_version is None
+                else f"/api/booth/start/wait_front?v={menu.wait_front_version}"
+            ),
+            wait_look=WaitLookResponse.of(menu.wait_look),
         )

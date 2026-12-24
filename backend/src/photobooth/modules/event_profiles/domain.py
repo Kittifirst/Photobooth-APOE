@@ -32,6 +32,18 @@ FOOTER_TEXT_MAX = 60
 FOOTER_HEIGHT_PCT = 10
 FOOTER_HEIGHT_MIN = 4
 FOOTER_HEIGHT_MAX = 16
+# Words shown at the top of the screen while the guest waits for the finished photos (the
+# waiting animation). Empty: the animation shows no words there.
+WAIT_TEXT_MAX = 80
+# The New Year waiting screens: the years, the greeting and the four wish cards of the gift box.
+WAIT_YEAR_MAX = 14
+WAIT_GREETING_MAX = 40
+WAIT_WISH_MAX = 24
+WAIT_WISHES = 4
+# Santa's call in its speech bubble, and the snowman's countdown (three short steps).
+WAIT_CALL_MAX = 24
+WAIT_COUNT_MAX = 6
+WAIT_COUNTS = 3
 MAX_LAYOUTS = 24
 NO_SIZES_FOR_ACTIVE = (
     "No photo sizes are available to participants. Choose at least one photo size before this "
@@ -53,6 +65,83 @@ class FooterMode(StrEnum):
     TEXT = "text"
     IMAGE = "image"
     NONE = "none"
+
+
+class WaitStyle(StrEnum):
+    """What the guest sees while the finished photos are made (and uploaded)."""
+
+    SANTA = "santa"  # Santa flies in and drops the photo down a chimney (Christmas)
+    SNOWMAN = "snowman"  # a snowman counts down to the New Year, its sign turns into the photo
+    GIFT = "gift"  # a gift box opens: wish cards and the photo come out (New Year)
+    VALENTINE = "valentine"  # a love carousel turns, a teddy bear hugs a heart (Valentine's Day)
+    # More looks are added here (and in the booth's waiting animation) later.
+
+
+class WaitFont(StrEnum):
+    """The letters of the words on the New Year waiting screens."""
+
+    MITR = "mitr"
+    MALI = "mali"
+    K2D = "k2d"
+    PACIFICO = "pacifico"
+
+
+class WaitFrame(StrEnum):
+    """What surrounds those words."""
+
+    NONE = "none"
+    LINE = "line"  # an outline
+    FILL = "fill"  # a solid sign
+
+
+@dataclass(frozen=True)
+class WaitLook:
+    """What an organizer changes on the waiting screens: the letters of the words, and every word
+    each scene shows. An empty word means the standard word of the animation.
+    """
+
+    font: WaitFont = WaitFont.MITR
+    text_color: str = "#FFF2D9"
+    frame: WaitFrame = WaitFrame.NONE
+    frame_color: str = "#F5B83D"
+    year_from: str = "2026"
+    year_to: str = "2027"
+    greeting: str = "Happy New Year"
+    wishes: tuple[str, ...] = ("Happiness", "Success", "Love", "Good Health")
+    show_photo: bool = True  # snowman, gift box and carousel: the guest's photo comes out last
+    # The Valentine carousel: words when the photo is nearly ready, the last greeting, the sign.
+    almost: str = "Almost Ready"
+    love_greeting: str = "Happy Valentine's Day"
+    sign: str = "Made with Love"
+    # Santa: the greeting at the end and the call in its speech bubble.
+    santa_greeting: str = "Merry Christmas"
+    santa_call: str = "Ho Ho Ho!"
+    # The snowman's sign counts these down before the new year.
+    countdown: tuple[str, ...] = ("3", "2", "1")
+
+    def problems(self) -> list[str]:
+        found: list[str] = []
+        for label, value, high in (
+            ("wait_look.year_from", self.year_from, WAIT_YEAR_MAX),
+            ("wait_look.year_to", self.year_to, WAIT_YEAR_MAX),
+            ("wait_look.greeting", self.greeting, WAIT_GREETING_MAX),
+            ("wait_look.almost", self.almost, WAIT_GREETING_MAX),
+            ("wait_look.love_greeting", self.love_greeting, WAIT_GREETING_MAX),
+            ("wait_look.sign", self.sign, WAIT_GREETING_MAX),
+            ("wait_look.santa_greeting", self.santa_greeting, WAIT_GREETING_MAX),
+            ("wait_look.santa_call", self.santa_call, WAIT_CALL_MAX),
+            *(("wait_look.countdown", step, WAIT_COUNT_MAX) for step in self.countdown),
+            *(("wait_look.wishes", wish, WAIT_WISH_MAX) for wish in self.wishes),
+        ):
+            if len(value) > high:
+                found.append(f"{label} must be at most {high} characters")
+            if any(ord(ch) < 32 for ch in value):
+                found.append(f"{label} must not contain control characters")
+        if len(self.wishes) != WAIT_WISHES:
+            found.append(f"wait_look.wishes must be {WAIT_WISHES} wishes")
+        if len(self.countdown) != WAIT_COUNTS:
+            found.append(f"wait_look.countdown must be {WAIT_COUNTS} steps")
+        return found
 
 
 class RetakeLimit(StrEnum):
@@ -123,6 +212,12 @@ class ProfileSettings:
     footer_text: str = FOOTER_TEXT
     footer_logo_asset_id: str | None = None
     footer_height_pct: int = FOOTER_HEIGHT_PCT
+    wait_text: str = ""
+    wait_style: WaitStyle = WaitStyle.SANTA
+    wait_background_asset_id: str | None = None  # a picture or GIF behind it (None: its own sky)
+    wait_middle_asset_id: str | None = None  # a picture or GIF behind the scene, before the back
+    wait_front_asset_id: str | None = None  # a picture or GIF on top of the whole scene
+    wait_look: WaitLook = field(default_factory=WaitLook)
     delivery_mode: DeliveryMode = DeliveryMode.LOCAL_LINK
     # The retention policy the event's visits keep (frozen in each visit when it starts). None
     # in a request: a new profile takes the booth's default policy, an edit keeps its own.
@@ -169,6 +264,11 @@ class ProfileSettings:
             found.append("a frame can be hidden only once")
         if len(self.footer_text) > FOOTER_TEXT_MAX:
             found.append(f"footer_text must be at most {FOOTER_TEXT_MAX} characters")
+        if len(self.wait_text) > WAIT_TEXT_MAX:
+            found.append(f"wait_text must be at most {WAIT_TEXT_MAX} characters")
+        if any(ord(ch) < 32 for ch in self.wait_text):
+            found.append("wait_text must not contain control characters")
+        found.extend(self.wait_look.problems())
         if not FOOTER_HEIGHT_MIN <= self.footer_height_pct <= FOOTER_HEIGHT_MAX:
             found.append(f"footer_height_pct must be {FOOTER_HEIGHT_MIN}-{FOOTER_HEIGHT_MAX}")
         if self.footer_mode == FooterMode.IMAGE and self.footer_logo_asset_id is None:

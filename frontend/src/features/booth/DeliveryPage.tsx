@@ -15,6 +15,8 @@ import { useBoothServices } from './boothServices'
 import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import styles from './DeliveryPage.module.css'
 import { FinishDialog } from './FinishDialog'
+import { PhotoWait } from './PhotoWait'
+import { useUploadProgress } from './useUploadProgress'
 
 /**
  * The end of a visit: the finished photos and the QR code that takes them home.
@@ -37,7 +39,15 @@ function until(iso: string): string {
   })
 }
 
-type Stage = 'loading' | 'ready' | 'failed'
+/** `ending`: the link is here and the waiting animation plays its last moments. */
+type Stage = 'loading' | 'ending' | 'ready' | 'failed'
+
+/**
+ * Santa already delivered the photos on the decorate page, which also started the upload: the
+ * link is usually here at once. The waiting animation is shown again only when it is not (a
+ * retry, a reload, a slow upload), so the guest never sees a second delivery for nothing.
+ */
+const SHOW_WAIT_AFTER_MS = 1200
 
 export function DeliveryPage() {
   const api = useApiClient()
@@ -53,10 +63,20 @@ export function DeliveryPage() {
   const [askingDone, setAskingDone] = useState(false)
   const leavingNow = useRef(false)
   const activity = useRef(0)
+  // The link is slow to come (for this try): the waiting animation shows and plays its ending.
+  const [slowTry, setSlowTry] = useState<number | null>(null)
+  const slow = useRef(false)
+  // While the link is made (the upload to Google Drive), Santa paces himself by it.
+  const uploaded = useUploadProgress(session?.id, stage === 'loading')
 
   // ---- the visit, then its link --------------------------------------------------------
   useEffect(() => {
     let alive = true
+    slow.current = false
+    const showWait = window.setTimeout(() => {
+      slow.current = true
+      setSlowTry(retry)
+    }, SHOW_WAIT_AFTER_MS)
     void (async () => {
       try {
         const current = await api.currentSession()
@@ -84,9 +104,11 @@ export function DeliveryPage() {
         const issued = await api.deliveryLink(current.id)
         if (!alive) return
         setLink(issued)
-        setStage('ready')
+        window.clearTimeout(showWait)
+        setStage(slow.current ? 'ending' : 'ready')
       } catch (error) {
         if (!alive) return
+        window.clearTimeout(showWait)
         setStage('failed')
         const uploadFailed = error instanceof ApiError && error.status === 503
         setDriveFailed(uploadFailed)
@@ -97,6 +119,7 @@ export function DeliveryPage() {
     })()
     return () => {
       alive = false
+      window.clearTimeout(showWait)
     }
   }, [api, booth, retry])
 
@@ -142,10 +165,31 @@ export function DeliveryPage() {
   return (
     <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Your photos">
-        {stage === 'loading' && (
-          <div className={styles.making} role="status" data-testid="loading-photos">
-            <span className={styles.spinner} aria-hidden="true" />
-            <EventHeading level={1}>Getting your photos…</EventHeading>
+        {(stage === 'loading' || stage === 'ending') && (
+          <div className={styles.waiting} data-testid="loading-photos">
+            {(stage === 'ending' || slowTry === retry) && (
+              <PhotoWait
+                label="Getting your photos…"
+                look={menu.isSuccess ? menu.data.wait_style : 'santa'}
+                details={menu.isSuccess ? menu.data.wait_look : undefined}
+                progress={uploaded}
+                headline={menu.isSuccess ? menu.data.wait_text : ''}
+                background={menu.isSuccess ? menu.data.wait_background_url : null}
+                middle={menu.isSuccess ? menu.data.wait_middle_url : null}
+                front={menu.isSuccess ? menu.data.wait_front_url : null}
+                ready={stage === 'ending'}
+                photo={
+                  session?.outputs?.[0]
+                    ? api.outputImageUrl(
+                        session.id,
+                        session.outputs[0].id,
+                        session.outputs[0].version ?? undefined,
+                      )
+                    : null
+                }
+                onDone={() => setStage((current) => (current === 'ending' ? 'ready' : current))}
+              />
+            )}
           </div>
         )}
 

@@ -6,6 +6,7 @@ export type VersionResponse = components['schemas']['VersionResponse']
 export type KioskStatusResponse = components['schemas']['KioskStatusResponse']
 export type PingResponse = components['schemas']['PingResponse']
 export type FrameMenu = components['schemas']['FrameMenuResponse']
+export type UploadProgress = components['schemas']['UploadProgressResponse']
 export type BoothFrame = components['schemas']['BoothFrameResponse']
 export type FramePlan = components['schemas']['FramePlanResponse']
 export type BoothSessionState = components['schemas']['BoothSessionResponse']
@@ -19,6 +20,7 @@ export type StickerOffer = components['schemas']['StickerResponse']
 export type DecorateLayout = components['schemas']['DecorateLayoutResponse']
 export type DecorateOutput = components['schemas']['DecorateOutputResponse']
 export type DecorationRequest = components['schemas']['DecorationBody']
+export type FoundFaces = components['schemas']['FacesResponse']
 
 export class ApiError extends Error {
   readonly status: number
@@ -142,6 +144,23 @@ export function createApiClient(
         },
         photo,
       ),
+    /** Where the faces are in one still of the live camera (shares of the picture, biggest first). */
+    findFaces: async (still: Blob): Promise<FoundFaces> => {
+      const key = deviceKeys.get()
+      if (!key) throw new ApiError(401, 'kiosk is not paired in this browser')
+      const form = new FormData()
+      form.append('file', still, 'still.jpg')
+      const response = await fetcher('/api/booth/faces', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', [DEVICE_KEY_HEADER]: key, ...boothHeaders(deviceKeys) },
+        body: form,
+      })
+      if (!response.ok) {
+        throw new ApiError(response.status, `POST /api/booth/faces failed with ${response.status}`)
+      }
+      return (await response.json()) as FoundFaces
+    },
     /** One photo of this visit, for the screen that took it (a same-origin <img> source). */
     captureImageUrl: (sessionId: string, captureId: string, version?: string) =>
       `/api/booth/sessions/${sessionId}/captures/${captureId}.jpg${version ? `?v=${version}` : ''}`,
@@ -177,6 +196,9 @@ export function createApiClient(
     /** The guest's take-home link and QR code (the same while the booth remembers it). */
     deliveryLink: (sessionId: string) =>
       postJson<DeliveryLink>(`/api/booth/sessions/${sessionId}/delivery`),
+    /** How far the finished photos' upload to Google Drive is (asked while `deliveryLink` runs). */
+    uploadProgress: (sessionId: string) =>
+      getJson<UploadProgress>(`/api/booth/sessions/${sessionId}/delivery/progress`),
     /** The participant leaves: the visit ends and takes no more photos. */
     giveUpSession: (sessionId: string) =>
       postJson<BoothSessionState>(`/api/booth/sessions/${sessionId}/give-up`),

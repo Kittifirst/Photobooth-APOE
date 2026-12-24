@@ -33,7 +33,8 @@ import {
 } from './decorationEditor'
 import { useIdleTimeout, useKeepAlive } from './useIdleTimeout'
 import styles from './DecoratePage.module.css'
-import { WaitingMessages } from './WaitingMessages'
+import { PhotoWait } from './PhotoWait'
+import { useUploadProgress } from './useUploadProgress'
 import { newKey } from '../../shared/random/newKey'
 
 /**
@@ -74,6 +75,11 @@ export function DecoratePage() {
   const [leaving, setLeaving] = useState(false)
   const leavingNow = useRef(false)
   const making = useRef(false)
+  // The finished photos are made and on their way home: the waiting animation may end.
+  const [made, setMade] = useState<{ photo: string | null } | null>(null)
+  // The photos are made and going up to Google Drive: Santa paces himself by the upload.
+  const [uploading, setUploading] = useState(false)
+  const uploaded = useUploadProgress(session?.id, uploading)
   const [editor, dispatch] = useReducer(editorReducer, undefined, initialEditor)
   // One key for this screen's request: a retry after a lost answer never makes a second set.
   const renderKey = useRef(newKey())
@@ -164,9 +170,10 @@ export function DecoratePage() {
     setConfirming(null)
     setStage('making')
     try {
+      let rendered: BoothSessionState
       for (let attempt = 0; ; attempt++) {
         try {
-          await api.renderOutputs(session.id, renderKey.current, decoration)
+          rendered = await api.renderOutputs(session.id, renderKey.current, decoration)
           break
         } catch (error) {
           // The render worker is busy with somebody else's photos: nothing was recorded, so the
@@ -178,12 +185,21 @@ export function DecoratePage() {
           throw error
         }
       }
-      booth.go('done', { replace: true })
+      // The take-home link too (the upload to Google Drive), while the animation still plays:
+      // the take-home screen then shows it at once. It is the same link whoever asks first, and
+      // a failure here is shown (with a retry) by the take-home screen itself.
+      setUploading(true)
+      await api.deliveryLink(session.id).catch(() => undefined)
+      setUploading(false)
+      const first = rendered.outputs?.[0]
+      setMade({
+        photo: first ? api.outputImageUrl(session.id, first.id, first.version ?? undefined) : null,
+      })
     } catch {
       setStage('failed')
       setProblem('Sorry, your photos could not be made. Please start over.')
     }
-  }, [api, booth, confirming, session, stage])
+  }, [api, confirming, session, stage])
 
   // ---- the decorating time the event allows ------------------------------------------------
   // When it runs out, the photos are made with whatever is on screen (no question asked).
@@ -277,13 +293,28 @@ export function DecoratePage() {
   return (
     <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Decorate your photos">
-        {(stage === 'loading' || stage === 'making') && (
-          <div className={styles.making} role="status" data-testid="making-photos">
+        {stage === 'loading' && (
+          <div className={styles.making} role="status">
             <span className={styles.spinner} aria-hidden="true" />
-            <EventHeading level={1}>
-              {stage === 'making' ? 'Making your photos…' : 'Getting your photos…'}
-            </EventHeading>
-            {stage === 'making' && <WaitingMessages />}
+            <EventHeading level={1}>Getting your photos…</EventHeading>
+          </div>
+        )}
+
+        {stage === 'making' && (
+          <div className={styles.waiting} data-testid="making-photos">
+            <PhotoWait
+              label="Making your photos…"
+              look={menu.isSuccess ? menu.data.wait_style : 'santa'}
+              details={menu.isSuccess ? menu.data.wait_look : undefined}
+              progress={uploaded}
+              headline={menu.isSuccess ? menu.data.wait_text : ''}
+              background={menu.isSuccess ? menu.data.wait_background_url : null}
+              middle={menu.isSuccess ? menu.data.wait_middle_url : null}
+              front={menu.isSuccess ? menu.data.wait_front_url : null}
+              ready={made !== null}
+              photo={made?.photo}
+              onDone={() => booth.go('done', { replace: true })}
+            />
           </div>
         )}
 

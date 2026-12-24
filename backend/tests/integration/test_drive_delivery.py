@@ -72,6 +72,10 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
         },
     )
     files: dict[str, tuple[str, bytes]] = {}
+    # How far the booth's waiting screen sees the upload, each time a photo goes up.
+    seen: list[float | None] = []
+    progress = f"{endpoint}/delivery/progress"
+    assert kiosk_client.get(progress, headers=device).json() == {"share": None}
     folder_created = False
     shared = False
     allocations = 0
@@ -100,6 +104,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
             )
             metadata, payload = [part.get_payload(decode=True) for part in message.iter_parts()]
             assert metadata and payload
+            seen.append(container.upload_progress.share(session_id))
             info = json.loads(metadata)
             assert info["parents"] == ["visit-folder"]
             if info["id"] in files:
@@ -143,3 +148,12 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     assert result["qr_svg"] == SegnoQrEncoder().svg(expected_link)
     assert kiosk_client.post(f"{endpoint}/delivery", headers=device).json() == result
     assert shared and allocations == 1
+
+    # Each try starts from the beginning and only goes forward, by the bytes sent so far.
+    first, second = seen[:2], seen[2:]
+    assert first[0] == second[0] == drive.SETUP_SHARE
+    assert second == sorted(second) and len(set(second)) == len(second)
+    assert kiosk_client.get(progress, headers=device).json() == {"share": 1.0}
+    # Another booth can not see how this visit's upload goes.
+    _admin, other = booth(kiosk_client, container)
+    assert kiosk_client.get(progress, headers=other).status_code == 404

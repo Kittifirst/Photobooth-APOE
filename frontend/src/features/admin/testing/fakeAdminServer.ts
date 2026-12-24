@@ -18,6 +18,7 @@ import type {
 import { ADMIN_CSRF_HEADER, presetTheme } from '../../../shared/api/adminClient'
 import type { Fetcher } from '../../../shared/api/client'
 import { DEVICE_KEY_HEADER } from '../../../shared/api/deviceKey'
+import { DEFAULT_WAIT_LOOK } from '../../../shared/waitScreen'
 import { THEME_CATALOG } from './themeCatalog.fixture'
 
 export const DEVICE_KEY = 'k'.repeat(43)
@@ -372,6 +373,12 @@ export class FakeAdminServer {
         footer_text: 'a Place on earth .',
         footer_logo_asset_id: null,
         footer_height_pct: 10,
+        wait_text: '',
+        wait_style: 'santa',
+        wait_background_asset_id: null,
+        wait_middle_asset_id: null,
+        wait_front_asset_id: null,
+        wait_look: { ...DEFAULT_WAIT_LOOK },
         delivery_mode: 'local_link',
         ...settings,
       },

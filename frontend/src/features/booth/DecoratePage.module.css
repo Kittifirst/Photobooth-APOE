@@ -24,6 +24,14 @@
   margin: 4px 0 0;
 }
 
+/* The waiting animation reaches the screen's edges (past the screen's own padding). */
+.waiting {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  margin: calc(-1 * clamp(10px, 2vh, 24px)) calc(-1 * clamp(10px, 2.4vw, 28px));
+}
+
 .making {
   flex: 1 1 auto;
   display: flex;

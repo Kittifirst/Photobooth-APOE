@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { ApiClientProvider } from '../../shared/api/ApiClientContext'
 import { createApiClient, type FrameMenu } from '../../shared/api/client'
 import { FrameSelectPage, SESSION_FRAME_KEY } from './FrameSelectPage'
+import { DEFAULT_WAIT_LOOK } from '../../shared/waitScreen'
 
 const PLAN_46 = {
   frame_id: 'f46',
@@ -44,6 +45,10 @@ function menu(frames: FrameMenu['frames'], surprise = false): FrameMenu {
     start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
     countdown_seconds: 5,
     footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+    wait_text: '',
+    wait_style: 'santa',
+    wait_background_url: null,
+    wait_look: DEFAULT_WAIT_LOOK,
   }
 }
 

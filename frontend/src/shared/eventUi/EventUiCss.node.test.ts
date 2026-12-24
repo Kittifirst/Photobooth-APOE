@@ -55,6 +55,7 @@ describe('event UI stylesheet', () => {
     '../../features/booth/DecoratedPhoto.module.css',
     '../../features/booth/FilterSwatch.module.css',
     '../../features/booth/FinishDialog.module.css',
+    '../../features/booth/PhotoWait.module.css',
   ] as const
 
   it.each(PARTICIPANT)('%s wears the event theme and no Admin colour', (path) => {

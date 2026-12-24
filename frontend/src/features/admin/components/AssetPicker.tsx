@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 
 import {
   ACCEPTED_IMAGE_TYPES,
+  ACCEPTED_WAIT_TYPES,
   AdminApiError,
   ASSET_LIMITS,
   type UploadableAssetKind,
@@ -43,9 +44,13 @@ export function AssetPicker({
   const [serverErrors, setServerErrors] = useState<string[] | null>(null)
 
   const isLogo = kind === 'logo'
+  const isWait = kind === 'wait'
+  const accepted: readonly string[] = isWait ? ACCEPTED_WAIT_TYPES : ACCEPTED_IMAGE_TYPES
   const labelText = label ?? (isLogo ? 'Logo image' : 'Background image')
-  const altText = isLogo ? 'Logo preview' : 'Background preview'
-  const removeText = isLogo ? 'Remove logo' : 'Remove background'
+  // The waiting screen has a picture in each of its layers: each one is named by its own label.
+  const altText = isLogo ? 'Logo preview' : isWait ? `${labelText} preview` : 'Background preview'
+  const removeText = isLogo ? 'Remove logo' : isWait ? 'Remove picture' : 'Remove background'
+  const removeName = isWait ? `Remove picture: ${labelText}` : undefined
   const inputId = `asset-input-${name ?? kind}`
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -55,10 +60,14 @@ export function AssetPicker({
     setClientError(null)
     setServerErrors(null)
 
-    const isAcceptedType = (ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)
+    const isAcceptedType = accepted.includes(file.type)
     if (!isAcceptedType) {
       setClientError(
-        isLogo ? 'Logo must be a PNG or JPEG image.' : 'Background must be a PNG or JPEG image.',
+        isLogo
+          ? 'Logo must be a PNG or JPEG image.'
+          : isWait
+            ? 'The picture must be a PNG, JPEG or GIF image.'
+            : 'Background must be a PNG or JPEG image.',
       )
       e.target.value = ''
       return
@@ -67,7 +76,9 @@ export function AssetPicker({
     const limits = ASSET_LIMITS[kind]
     if (file.size > limits.maxBytes) {
       setClientError(
-        isLogo ? 'Logo is too large to upload.' : 'Background must be 12 MB or smaller.',
+        isLogo
+          ? 'Logo is too large to upload.'
+          : `${isWait ? 'The picture' : 'Background'} must be ${Math.round(limits.maxBytes / (1024 * 1024))} MB or smaller.`,
       )
       e.target.value = ''
       return
@@ -106,7 +117,7 @@ export function AssetPicker({
       <input
         id={inputId}
         type="file"
-        accept="image/png,image/jpeg"
+        accept={accepted.join(',')}
         aria-describedby={`help-asset-${name ?? kind}`}
         onChange={(e) => {
           void handleFileChange(e)
@@ -126,7 +137,13 @@ export function AssetPicker({
       {(clientError !== null || (serverErrors !== null && serverErrors.length > 0)) && (
         <MessageDialog
           kind="error"
-          title={isLogo ? 'The logo was not uploaded' : 'The background was not uploaded'}
+          title={
+            isLogo
+              ? 'The logo was not uploaded'
+              : isWait
+                ? 'The picture was not uploaded'
+                : 'The background was not uploaded'
+          }
           onClose={() => {
             setClientError(null)
             setServerErrors(null)
@@ -153,6 +170,7 @@ export function AssetPicker({
               onClick={handleRemove}
               disabled={disabled}
               className={styles.removeButton}
+              aria-label={removeName}
             >
               {removeText}
             </BigButton>
