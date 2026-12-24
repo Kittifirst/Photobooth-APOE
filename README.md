@@ -127,5 +127,6 @@ docs/               คู่มือเดิมของโปรเจกต
   - `POST /api/booth/face-gate/bypass` — ปลดล็อกด้วยรหัส **Staff Bypass Code** กรณีฉุกเฉิน
 - **ฝั่งแอดมิน (Admin Session):**
   - `GET/PUT /api/admin/face-gate/config` — ตั้งค่าเปิด/ปิด, โหมด `auto`/`hub`/`direct`, ลิงก์ QR ลงทะเบียน และรหัส Staff Bypass
+  - `GET /api/admin/face-gate/places` — รายชื่อจุดที่ตั้งไว้ในแอปใบหน้า ใช้เลือก "จุดของบูธนี้" (ไม่เลือก = ทุกกล้องแบบเดิม เกมที่อยู่จุดเดียวกันเลือกชื่อเดียวกันได้)
   - `GET /api/admin/face-gate/stats` และ `GET /api/admin/face-gate/stats.csv` — สรุปและส่งออกสถิติการตรวจใบหน้า (ผ่าน/ไม่ผ่าน/bypass/จำนวนคนนอกฐานข้อมูลในกลุ่ม) เป็น JSON/CSV
 

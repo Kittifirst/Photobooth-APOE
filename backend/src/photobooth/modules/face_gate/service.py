@@ -106,6 +106,7 @@ class FaceGateService:
                 "direct_url",
                 "enroll_url",
                 "seconds_window",
+                "zone",
             ):
                 if key in updates and updates[key] is not None:
                     cur[key] = updates[key]
@@ -120,7 +121,10 @@ class FaceGateService:
 
     def _candidate_urls(self, cfg: FaceGateConfig, camera: str) -> list[tuple[str, str]]:
         params: dict[str, str] = {"seconds": str(cfg.seconds_window)}
-        if camera:
+        # A place covers its own cameras, so the booth camera is not sent with it.
+        if cfg.zone:
+            params["zone"] = cfg.zone
+        elif camera:
             params["camera"] = camera
         qs = urlencode(params)
         hub = f"{cfg.hub_url}/api/faces/present?{qs}" if cfg.hub_url else ""
@@ -146,6 +150,31 @@ class FaceGateService:
     def _now_iso() -> str:
         return datetime.now(UTC).isoformat()
 
+    def places(self) -> dict[str, object]:
+        """The place names set up in the face app, for the admin page to pick from."""
+        cfg = self.get_config()
+        urls = []
+        if cfg.mode != "direct" and cfg.hub_url:
+            urls.append(f"{cfg.hub_url}/api/faces/zones")
+        if cfg.mode != "hub" and cfg.direct_url:
+            urls.append(f"{cfg.direct_url}/zones")
+        why = "face recognition service unreachable"
+        for url in urls:
+            try:
+                code, payload = self._http_get(url, 4.0)
+            except Exception as exc:
+                why = str(exc) or why
+                continue
+            names = payload.get("zones") if code == 200 and isinstance(payload, dict) else None
+            if isinstance(names, list):
+                said = str(payload.get("why") or "")
+                if names or not said:
+                    return {"zones": [n for n in names if isinstance(n, str) and n], "why": ""}
+                why = said
+            else:
+                why = f"HTTP {code}"
+        return {"zones": [], "why": why}
+
     def check_access(self, camera: str = "") -> FaceGateCheckResult:
         cfg = self.get_config()
         if not cfg.enabled:
@@ -160,6 +189,11 @@ class FaceGateService:
                 continue
             if code != 200 or not isinstance(payload, dict):
                 last_err = f"HTTP {code}"
+                continue
+            # A service that ignores `zone` answers for every camera: somebody at
+            # another place must not open this booth.
+            if cfg.zone and payload.get("from") != "zone":
+                last_err = str(payload.get("why") or "this face service has no places yet")
                 continue
 
             people = payload.get("people")

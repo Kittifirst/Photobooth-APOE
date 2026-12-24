@@ -85,6 +85,36 @@ class FaceGateServiceTests(unittest.TestCase):
         self.assertIn("STAFF_BYPASS", csv_text)
         self.assertIn("denied", csv_text)
 
+    def test_a_place_asks_by_name_and_never_takes_another_places_people(self) -> None:
+        seen: list[str] = []
+        guest = {"who": "MiceGuest", "id": "P001", "known": True}
+
+        def present(url: str, timeout: float) -> tuple[int, dict[str, object]]:
+            seen.append(url)
+            if url.endswith("/zones"):
+                return 200, {"zones": ["Central hall"], "why": ""}
+            if ":8642" in url:  # an old Hub: ignores zone and answers for every camera
+                return 200, {"from": "camera", "people": [guest]}
+            return 200, {"from": "zone", "facesNow": 1, "unknownNow": 1, "people": []}
+
+        svc = FaceGateService(self.tmp, http_get=present)
+        svc.save_config({"enabled": True, "mode": "auto", "zone": " Central hall "})
+
+        res = svc.check_access(camera="booth-cam")
+        self.assertFalse(res.allowed)
+        self.assertEqual((res.outcome, res.source), ("denied", "direct"))
+        self.assertIn("zone=Central+hall", seen[0])
+        self.assertNotIn("camera=", seen[0])
+        self.assertEqual(svc.places(), {"zones": ["Central hall"], "why": ""})
+
+        svc.save_config({"mode": "hub"})
+        self.assertEqual(svc.check_access().outcome, "offline")
+
+        svc.save_config({"zone": ""})
+        res = svc.check_access(camera="booth-cam")
+        self.assertEqual(res.outcome, "matched")
+        self.assertIn("camera=booth-cam", seen[-1])
+
     def test_counts_strangers_the_faces_app_only_reports_as_a_number(self) -> None:
         # The MICE faces app lists only known people; strangers arrive as unknownNow.
         def present(url: str, timeout: float) -> tuple[int, dict[str, object]]:

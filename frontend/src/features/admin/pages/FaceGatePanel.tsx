@@ -21,12 +21,17 @@ export function FaceGatePanel() {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
   const [loadError, setLoadError] = useState('')
+  const [places, setPlaces] = useState<{ zones: string[]; why: string } | null>(null)
 
   useEffect(() => {
     let active = true
     api.faceGate().then(
       (c) => active && setCfg(c),
       (e: unknown) => active && setLoadError(problem(e)),
+    )
+    api.faceGatePlaces().then(
+      (p) => active && setPlaces(p),
+      (e: unknown) => active && setPlaces({ zones: [], why: problem(e) }),
     )
     api.faceGateStats().then(
       (s) => active && setStats(s),
@@ -48,11 +53,13 @@ export function FaceGatePanel() {
       direct_url: cfg.direct_url,
       enroll_url: cfg.enroll_url,
       seconds_window: cfg.seconds_window,
+      zone: cfg.zone,
     }
     if (code.trim()) update.staff_bypass_code = code.trim()
     try {
       setCfg(await api.saveFaceGate(update))
       setCode('')
+      void api.faceGatePlaces().then(setPlaces, () => undefined)
       setMsg('บันทึกแล้ว · Saved')
     } catch (error) {
       setMsg(`บันทึกไม่สำเร็จ · Not saved: ${problem(error)}`)
@@ -99,6 +106,20 @@ export function FaceGatePanel() {
           </label>
           {cfg.mode !== 'direct' && text('ที่อยู่ Hub · Hub address', 'hub_url')}
           {cfg.mode !== 'hub' && text('ที่อยู่แอพใบหน้า · Faces app address', 'direct_url')}
+          <label className={styles.field}>
+            <span>จุดของบูธนี้ · Place of this booth</span>
+            <select value={cfg.zone} onChange={(e) => set({ zone: e.target.value })}>
+              <option value="">ทุกกล้อง · Every camera</option>
+              {[...new Set([cfg.zone, ...(places?.zones ?? [])])].filter(Boolean).map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {places?.why && (
+            <p className={styles.note}>โหลดรายชื่อจุดไม่ได้ · Places not loaded: {places.why}</p>
+          )}
           {text('หน้าลงทะเบียน · Registration page', 'enroll_url')}
           {cfg.enroll_qr_svg && (
             <img
