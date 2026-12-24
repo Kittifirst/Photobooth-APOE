@@ -43,6 +43,7 @@ class FaceGateConfigUpdate(BaseModel):
     enroll_url: str | None = None
     staff_bypass_code: str | None = None
     seconds_window: float | None = Field(default=None, ge=1.0, le=120.0)
+    zone: str | None = Field(default=None, max_length=80)
 
 
 @booth_face_gate_router.get("/status")
@@ -63,6 +64,11 @@ def booth_face_gate_bypass(body: BypassRequest, svc: GateSvc) -> dict[str, objec
 @admin_face_gate_router.get("/config")
 def admin_get_face_gate_config(svc: GateSvc) -> dict[str, object]:
     return svc.public_config()
+
+
+@admin_face_gate_router.get("/places")
+def admin_face_gate_places(svc: GateSvc) -> dict[str, object]:
+    return svc.places()
 
 
 @admin_face_gate_router.put("/config")

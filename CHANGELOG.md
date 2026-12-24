@@ -13,6 +13,10 @@
 - Improve the Photobooth title contrast and keep the start screen within the viewport on portrait and landscape displays.
 - Add the opt-in sideways camera turn (`?cameraTurn=90|180|270`) and the unit tests for the Hub cameras, so this repo matches ChocolateOwO/Photobooth.
 
+## 2026-12-24 · Claude
+
+- Admin → System → Face Gate has "Place of this booth": pick a place set up in the face app, and the booth only counts people seen at that place. A game at the same spot can pick the same place. "Every camera" (the default) works as before. A face service without places is reported as offline instead of letting in somebody seen elsewhere. Needs a face app and MICE Hub that know places.
+
 ## 2026-12-23 · Claude (Face Gate)
 
 - Face Gate works from the kiosk and Admin again: saving settings, checking a face and the staff code were refused (403) because those screens did not send the device key or the admin header.

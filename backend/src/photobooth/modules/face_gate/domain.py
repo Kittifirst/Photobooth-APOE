@@ -18,6 +18,8 @@ class FaceGateConfig:
     enroll_url: str = "http://127.0.0.1:8642/app/faces/enroll.html"
     staff_bypass_code: str = ""
     seconds_window: float = 10.0
+    # A place set up in the face app. Empty means every camera, as before.
+    zone: str = ""
 
     def public_dict(self) -> dict[str, object]:
         return {
@@ -28,6 +30,7 @@ class FaceGateConfig:
             "enroll_url": self.enroll_url,
             "has_staff_bypass_code": bool(self.staff_bypass_code),
             "seconds_window": self.seconds_window,
+            "zone": self.zone,
         }
 
     def storage_dict(self) -> dict[str, object]:
@@ -58,6 +61,7 @@ class FaceGateConfig:
             ).strip(),
             staff_bypass_code=str(d.get("staff_bypass_code") or "").strip(),
             seconds_window=secs,
+            zone=str(d.get("zone") or "").strip()[:80],
         )
 
 
