@@ -144,6 +144,51 @@ class FaceGateServiceTests(unittest.TestCase):
         # No network: a phone cannot open a loopback link, so no QR is offered.
         self.assertEqual(svc_with("127.0.0.1").public_config()["enroll_qr_svg"], "")
 
+    def test_players_and_plays_go_to_the_face_app_of_this_place(self) -> None:
+        sent: list[tuple[str, dict[str, object]]] = []
+        asked: list[str] = []
+
+        def fake_get(url: str, timeout: float) -> tuple[int, dict[str, object]]:
+            asked.append(url)
+            return 200, {
+                "picker": {"enabled": True, "timeout_s": 900},
+                "people": [
+                    {"id": "a", "codename": "Amber", "photo": "http://elsewhere/x.jpg"},
+                    {"codename": "no id"},
+                ],
+            }
+
+        def fake_post(url: str, body: dict[str, object], timeout: float) -> int:
+            sent.append((url, body))
+            return 200
+
+        svc = FaceGateService(self.tmp, http_get=fake_get, http_post=fake_post)
+        # No place chosen: the face app is not asked at all.
+        self.assertFalse(svc.players()["picker"]["enabled"])  # type: ignore[index]
+        self.assertFalse(svc.report_play("p1", "start", [], False))
+        self.assertEqual((asked, sent), ([], []))
+
+        svc.save_config({"zone": "Central hall"})
+        found = svc.players()
+        self.assertEqual(found["picker"], {"enabled": True, "timeout_s": 60})
+        self.assertEqual(
+            found["people"], [{"id": "a", "codename": "Amber", "photo": "", "closest": False}]
+        )
+        self.assertIn("/players?zone=Central+hall", asked[0])
+        self.assertTrue(svc.report_play("p1", "start", ["a"], True))
+        self.assertEqual(sent[0][1]["app"], "photobooth")
+        self.assertEqual(sent[0][1]["zone"], "Central hall")
+
+    def test_picker_stays_off_when_the_face_app_is_down(self) -> None:
+        def down(*_: object) -> tuple[int, dict[str, object]]:
+            raise OSError("down")
+
+        svc = FaceGateService(self.tmp, http_get=down, http_post=down)  # type: ignore[arg-type]
+        svc.save_config({"zone": "Central hall"})
+        self.assertEqual(svc.players()["people"], [])
+        self.assertFalse(svc.players()["picker"]["enabled"])  # type: ignore[index]
+        self.assertFalse(svc.report_play("p1", "end", [], False))
+
 
 if __name__ == "__main__":
     unittest.main()

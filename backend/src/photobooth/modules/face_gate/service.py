@@ -22,6 +22,11 @@ from photobooth.modules.face_gate.domain import (
 )
 
 HttpGetter = Callable[[str, float], tuple[int, dict[str, object]]]
+HttpPoster = Callable[[str, dict[str, object], float], int]
+
+# "Who is playing?": the booth waits this long at most, then starts without asking.
+_PICKER_TIMEOUT_S = 2.0
+_PICKER_MOST_PEOPLE = 8
 
 _LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
@@ -42,6 +47,20 @@ def _default_http_get(url: str, timeout: float = 4.0) -> tuple[int, dict[str, ob
         return int(resp.getcode() or 200), json.loads(raw)
 
 
+def _default_http_post(url: str, body: dict[str, object], timeout: float = 4.0) -> int:
+    scheme = urlparse(url).scheme.lower()
+    if scheme not in ("http", "https"):
+        raise ValueError(f"unsupported url scheme: {scheme}")
+    req = urllib.request.Request(  # noqa: S310
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+        return int(resp.getcode() or 200)
+
+
 class FaceGateService:
     """Persists Face Gate settings & JSONL statistics under `<data_dir>/face_gate/`."""
 
@@ -51,7 +70,9 @@ class FaceGateService:
         http_get: HttpGetter | None = None,
         qr_svg: Callable[[str], str] | None = None,
         lan_address: Callable[[], str] | None = None,
+        http_post: HttpPoster | None = None,
     ) -> None:
+        self._http_post: HttpPoster = http_post or _default_http_post
         self._qr_svg = qr_svg
         self._lan_address = lan_address
         self._dir = data_dir / "face_gate"
@@ -174,6 +195,64 @@ class FaceGateService:
             else:
                 why = f"HTTP {code}"
         return {"zones": [], "why": why}
+
+    def players(self) -> dict[str, object]:
+        """Who the camera sees at this booth's place, for the guest to pick themself.
+
+        The face app decides per place whether to ask. No place, no answer or a broken
+        answer all mean "do not ask": the booth starts as before.
+        """
+        off: dict[str, object] = {"picker": {"enabled": False, "timeout_s": 0}, "people": []}
+        cfg = self.get_config()
+        if not cfg.zone or not cfg.direct_url:
+            return off
+        query = urlencode({"zone": cfg.zone, "seconds": str(cfg.seconds_window)})
+        try:
+            code, payload = self._http_get(f"{cfg.direct_url}/players?{query}", _PICKER_TIMEOUT_S)
+        except Exception:
+            return off
+        picker = payload.get("picker") if code == 200 and isinstance(payload, dict) else None
+        if not isinstance(picker, dict) or picker.get("enabled") is not True:
+            return off
+        wait = _count(picker.get("timeout_s")) or 10
+        rows = payload.get("people")
+        people: list[dict[str, object]] = []
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]:
+                continue
+            photo = row.get("photo")
+            people.append(
+                {
+                    "id": row["id"][:64],
+                    "codename": str(row.get("codename") or "")[:60],
+                    "photo": photo
+                    if isinstance(photo, str) and photo.startswith("data:image/jpeg;base64,")
+                    else "",
+                    "closest": row.get("closest") is True,
+                }
+            )
+        return {
+            "picker": {"enabled": True, "timeout_s": max(3, min(wait, 60))},
+            "people": people[:_PICKER_MOST_PEOPLE],
+        }
+
+    def report_play(self, play_id: str, event: str, players: list[str], guessed: bool) -> bool:
+        """Tell the face app that a visit started or ended. Never stops the booth."""
+        cfg = self.get_config()
+        if not cfg.zone or not cfg.direct_url:
+            return False
+        body: dict[str, object] = {
+            "zone": cfg.zone,
+            "app": "photobooth",
+            "play_id": play_id,
+            "event": event,
+            "players": players,
+            "guessed": guessed,
+        }
+        try:
+            return self._http_post(f"{cfg.direct_url}/plays", body, _PICKER_TIMEOUT_S) == 200
+        except Exception:
+            return False
 
     def check_access(self, camera: str = "") -> FaceGateCheckResult:
         cfg = self.get_config()
