@@ -30,6 +30,8 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `0018_booth_flow_and_frames.py` - Event choices for the photo flow, and a cleaner frame library.
 - `0019_footer_logo.py` - The client's mark in the band at the bottom of the booth screens.
 - `0020_retake_limit.py` - Whether an event's retake number is per photo or for the whole visit.
+- `0024_wait_look.py` - Adds the letters, years, greeting and wishes of the New Year waiting screens.
+- `0025_wait_layers.py` - Adds the middle and front picture layers (picture or GIF) of the waiting screen.
 
 ## backend/src/photobooth/
 
@@ -384,6 +386,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `PhotoSizesSelector.tsx` - (no header line - add one)
 - `RemoveEventDialog.tsx` - (no header line - add one)
 - `ThemeEditor.tsx` - (no header line - add one)
+- `WaitScreenSettings.tsx` - Admin: choose the waiting screen, its letters and every word it shows (one box), and a picture in each of its three layers, with a live preview.
 
 ## frontend/src/features/admin/components/ui/
 
@@ -464,7 +467,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `FrameSelectPage.test.tsx` - (no header line - add one)
 - `FrameSelectPage.tsx` - (no header line - add one)
 - `PhotoDialog.tsx` - (no header line - add one)
-- `WaitingMessages.tsx` - (no header line - add one)
+- `PhotoWait.tsx` - The photo-waiting screen: plays the look the event chose (Santa, snowman, gift box or Valentine carousel) in a frame.
 - `boothMenu.ts` - (no header line - add one)
 - `boothServices.ts` - (no header line - add one)
 - `boothZoom.test.ts` - (no header line - add one)
@@ -495,6 +498,10 @@ Find a file here first, then open only that file or section: `rg` the name, read
 ## frontend/src/
 
 - `main.tsx` - (no header line - add one)
+
+## frontend/src/shared/
+
+- `waitScreen.ts` - Which page shows each waiting look, its address and the messages that change it.
 
 ## frontend/src/shared/api/
 

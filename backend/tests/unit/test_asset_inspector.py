@@ -65,10 +65,10 @@ def _apng() -> bytes:
         (b"", "empty"),
         (b"not an image at all", "not a valid"),
         (b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', "not a valid"),
-        (image_bytes("GIF", mode="RGB"), "not a valid"),
+        (image_bytes("GIF", mode="RGB"), "Only PNG or JPEG"),
         (image_bytes("BMP", mode="RGB"), "not a valid"),
         (image_bytes("WEBP", mode="RGB"), "not a valid"),
-        (_gif_animated(), "not a valid"),
+        (_gif_animated(), "Only PNG or JPEG"),
         (_apng(), "Animated"),
         (image_bytes("PNG")[:60], "not a valid"),  # truncated
         (image_bytes("PNG", size=(8, 8)), "too small"),
@@ -119,3 +119,73 @@ def test_a_logo_of_any_size_is_accepted_but_a_background_is_still_capped() -> No
     assert PillowImageInspector().inspect(wide, LOGO).width == 8000
     with pytest.raises(AssetValidationError, match="too large"):
         PillowImageInspector().inspect(wide, LIMITS[AssetKind.BACKGROUND])
+
+
+WAIT = LIMITS[AssetKind.WAIT]
+
+
+def _gif_with_extras(frames: int = 3) -> bytes:
+    """An animated GIF carrying a comment and an XMP application block."""
+    buffer = io.BytesIO()
+    images = [Image.new("RGB", (40, 30), (i * 90, 40, 200 - i * 60)) for i in range(frames)]
+    images[0].save(
+        buffer,
+        "GIF",
+        save_all=True,
+        append_images=images[1:],
+        duration=[80, 120, 160][:frames],
+        loop=0,
+        comment=b"secret note",
+    )
+    data = buffer.getvalue()
+    xmp = b"!\xff\x0bXMP DataXMP" + bytes([9]) + b"GPS 13.75" + b"\x00"
+    at = data.index(b",")  # before the first image
+    return data[:at] + xmp + data[at:]
+
+
+def test_the_waiting_background_may_be_an_animated_gif() -> None:
+    facts = PillowImageInspector().inspect(_gif_with_extras(), WAIT)
+    assert (facts.format, facts.width, facts.height, facts.animated) == ("GIF", 40, 30, True)
+    # A still GIF, a PNG and a JPEG work too.
+    assert PillowImageInspector().inspect(image_bytes("GIF", mode="RGB"), WAIT).format == "GIF"
+    assert PillowImageInspector().inspect(image_bytes("PNG"), WAIT).format == "PNG"
+
+
+def test_an_animation_too_big_to_play_is_refused() -> None:
+    few = UploadLimits(
+        max_bytes=WAIT.max_bytes,
+        max_width=4096,
+        max_height=4096,
+        formats=WAIT.formats,
+        max_frames=2,
+        max_total_pixels=WAIT.max_total_pixels,
+    )
+    with pytest.raises(AssetValidationError, match="too many frames"):
+        PillowImageInspector().inspect(_gif_with_extras(3), few)
+    small = UploadLimits(
+        max_bytes=WAIT.max_bytes,
+        max_width=4096,
+        max_height=4096,
+        formats=WAIT.formats,
+        max_frames=600,
+        max_total_pixels=40 * 30 * 2,
+    )
+    with pytest.raises(AssetValidationError, match="too big to play"):
+        PillowImageInspector().inspect(_gif_with_extras(3), small)
+
+
+def test_the_guest_copy_of_a_gif_keeps_its_frames_and_drops_notes() -> None:
+    from photobooth.modules.assets.inspector import presentation_copy
+
+    original = _gif_with_extras()
+    copy, mime = presentation_copy(original)
+    assert mime == "image/gif"
+    assert b"secret note" not in copy and b"XMP" not in copy and b"GPS" not in copy
+    assert b"NETSCAPE2.0" in copy  # it still loops
+    with Image.open(io.BytesIO(copy)) as again, Image.open(io.BytesIO(original)) as before:
+        assert again.n_frames == before.n_frames == 3
+        for index in range(3):
+            again.seek(index)
+            before.seek(index)
+            assert again.info.get("duration") == before.info.get("duration")
+            assert again.convert("RGB").tobytes() == before.convert("RGB").tobytes()

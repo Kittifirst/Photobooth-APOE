@@ -2,7 +2,8 @@
 
 - GET  /api/booth/frames                      frames offered by the active event, in order, with
                                               the start screen (Start text, logo/background URLs)
-- GET  /api/booth/start/{logo|background}     the active event's own logo or background image
+- GET  /api/booth/start/{kind}                the active event's own logo, background, bottom mark
+                                              or a waiting layer (wait, wait_middle, wait_front)
 - GET  /api/booth/frames/{id}/preview.jpg     rendered sample of an offered frame
 Confirming a frame belongs to a visit, so it lives with the session routes
 (POST /api/booth/sessions/{id}/frame), not here.
@@ -80,10 +81,10 @@ async def frame_preview(frame_id: FrameId, service: Service) -> Response:
 @router.get(
     "/start/{kind}",
     response_class=Response,
-    responses={200: {"content": {"image/png": {}, "image/jpeg": {}}}},
+    responses={200: {"content": {"image/png": {}, "image/jpeg": {}, "image/gif": {}}}},
 )
 def start_image(kind: Annotated[StartImageKind, Path()], service: Service) -> Response:
-    """The active event's logo or background (never another asset; no ids or paths exposed)."""
+    """The active event's logo or a background (never another asset; no ids or paths exposed)."""
     try:
         image = service.start_image(kind)
     except (NoActiveEventError, ImageNotSetError) as exc:

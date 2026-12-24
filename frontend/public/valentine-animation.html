@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ม้าหมุนวาเลนไทน์</title>
+<!--
+  Photobooth waiting animation — ม้าหมุนวาเลนไทน์ Love Carousel (ใช้แทน spinner ระหว่างรอรูป)
+
+  ม้าหมุน 3 มิติ หมี หัวใจ ผ้าไหม และแสงอัดเป็นวิดีโอไว้แล้ว (valentine/*.webm) หน้านี้เปิดเล่น แล้ววางข้อความ ป้าย และรูปแขกทับ
+  เวลาตายตัว 17 วินาที ไม่ปรับตามการอัปโหลด:
+     0.0  หมุนช้า ๆ ตั้งแต่เฟรมแรก ไฟรอบหลังคาติดทีละดวงแล้ววิ่งวน หมีกะพริบตาและขยับหัว
+     7.4  เช็กว่ารูปมาหรือยัง : มาแล้ว = เล่นต่อ, ยังไม่มา = กลับไป 3.4 (ครบรอบพอดี ภาพต่อกันสนิท)
+     7.7  Almost Ready : หมุนเร็วขึ้นเล็กน้อย หมียื่นหัวใจออกมา ฐานเรืองแสงชมพู    9.2  ค่อย ๆ ชะลอ กล้องถอย หมีกอดหัวใจแน่น
+    12.1  ข้อความตอนจบขึ้นด้านบน    12.7  หยุด
+    13.2  รูปแขกลอยขึ้นมาอยู่เหนือหลังคา (ending=scene หรือไม่มีรูป = จบที่ม้าหมุน)      17.0  จบ ค้างเฟรมสุดท้าย
+
+  URL query (แก้ได้):  ?greeting=Happy Valentine's Day  ?sign=Made with Love  ?almost=Almost Ready  ?ending=photo|scene
+                       ?background=/path  ?photo=/path
+                       ?headline=  ?headfont=mitr|mali|k2d|pacifico  ?headcolor=%23D93F65  ?frame=none|line|fill  ?framecolor=%23E8B94E
+                       ?auto=1|0 (1 = ไม่ต้องรอรูป ; เปิดตรง ๆ = 1, ใน iframe = 0)  ?autostart=0  ?panel=0  ?sample=1 (ไม่มีรูปแขกให้ขึ้นรูปตัวอย่าง)
+  postMessage จาก parent (แบบเดียวกับ print-animation.html):
+    print:start | print:finish {photo} | print:reset | print:background {url}
+    print:headline {text, font?, color?, frame?, frameColor?}
+    + print:greeting {text} | print:sign {text} | print:almost {text} | print:ending {value}      (print:progress รับไว้เฉย ๆ ไม่ใช้)
+  บอกกลับ: {type:'print:ready'} และ {type:'print:done'}
+
+  แก้ฉาก: tools/valentine-video/ (scene.html และ carousel.js) แล้วอัดใหม่ด้วย tools/snowman-video/ (render.mjs และ encode.sh) ; จังหวะเวลา: valentine/track.js
+  ฟอนต์และตัวปั้นตัวหนังสือใช้ร่วมกับโฟลเดอร์ newyear
+-->
+<style>
+  @font-face{font-family:"NY Pacifico";src:url(newyear/Pacifico-Regular.ttf)}
+  @font-face{font-family:"NY Mitr";src:url(newyear/Mitr-SemiBold.ttf)}
+  @font-face{font-family:"NY Mali";src:url(newyear/THMali-Bold.ttf)}
+  @font-face{font-family:"NY K2D";src:url(newyear/THK2D-Bold.ttf)}
+  :root{
+    --cream:#FFF0E6;
+    --card:#4a1a30; --sunk:#341021; --line:#8f4d69; --txt:#fff3f0; --mut:#e9c0cc; --acc:#F5A6BC; --on-acc:#4a1a30; --err:#ffd08a;
+    --ui:"Leelawadee UI","Noto Sans Thai","Segoe UI",system-ui,sans-serif;
+  }
+  html,body{margin:0;height:100%;}
+  body{overflow:hidden;font-family:var(--ui);background:linear-gradient(180deg,#d6b6b8 0,#d0adb9 40%,#c3a2b1 72%,#e79fb9 80%,#dd8fae 100%);}
+  body.custom-bg{background:#000;}
+  #bgimg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
+  body.custom-bg #bgimg{display:block;}
+  #stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;margin:-960px 0 0 -540px;transform-origin:center;}
+  #stage > *{position:absolute;}
+  #sides{position:absolute;left:50%;top:50%;width:1080px;height:1920px;margin:-960px 0 0 -540px;transform-origin:center;}   /* จอกว้างกว่าฉากเล็กน้อย: ภาพสะท้อนต่อขอบ */
+  #sides canvas{position:absolute;top:0;height:1920px;}
+  #film,#glass{left:-100px;top:0;width:1280px;height:1920px;display:block;}
+  #glass{display:none;}
+  body.glass #glass{display:block;}
+  body.glass #film{width:4px;height:4px;}   /* ต้องยังอยู่บนจอ ไม่งั้นเบราว์เซอร์หยุดส่งเฟรม */
+
+  #print{left:0;top:0;box-sizing:border-box;padding:14px;background:linear-gradient(#fffaf5,var(--cream) 30%,#fbdfd6);border-radius:34px;opacity:0;will-change:transform;box-shadow:0 14px 30px rgba(120,24,60,.38),inset 0 6px 7px rgba(255,255,255,.9),inset 0 -9px 10px rgba(200,120,120,.34),inset 6px 0 8px rgba(255,255,255,.5),inset -7px 0 9px rgba(200,120,120,.2);}
+  #print canvas{display:block;width:100%;height:100%;border-radius:20px;}
+
+  #greet{left:540px;top:0;width:0;height:0;transform:rotate(-2deg);visibility:hidden;}
+  #greet canvas,#headline canvas,#almost canvas,#sign canvas{position:absolute;}
+  #greet.show{visibility:visible;}
+  #greet .w{position:absolute;}
+  #greet.show .w{animation:boing .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*150ms);}
+  @keyframes boing{from{transform:scale(0)}to{transform:scale(1)}}
+  #sign{left:540px;top:1830px;width:0;height:0;opacity:.004;will-change:transform;}
+  #headline,#almost{left:540px;top:262px;width:0;height:0;transition:transform .35s cubic-bezier(.5,-.4,.8,.6),opacity .35s;}
+  #headline.away,#almost.away{transform:translateY(-80px) scale(.5);opacity:0;}
+  #almost{opacity:.004;transform:scale(.8);}
+  #almost.show{opacity:1;transform:none;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .4s;}   /* ค่อย ๆ ชัดพร้อมขยายเล็กน้อย */
+
+  #oops{position:fixed;inset:0;z-index:9;margin:auto;width:min(440px,88vw);height:fit-content;box-sizing:border-box;padding:20px;border-radius:10px;background:var(--card);color:var(--txt);font:16px/1.6 var(--ui);text-align:center;}
+  #oops[hidden]{display:none;}
+
+  /* แผงทดลอง (เฉพาะเปิดไฟล์ตรง ๆ) */
+  #panel{position:fixed;right:12px;bottom:12px;z-index:10;width:min(272px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font:14px/1.45 var(--ui);}
+  #panel[hidden],#pBody[hidden]{display:none;}
+  #panel *{box-sizing:border-box;}
+  #pToggle{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:inherit;font:600 14px var(--ui);cursor:pointer;}
+  #pToggle[aria-expanded=false] svg{transform:rotate(180deg);}
+  #pBody{display:grid;gap:12px;padding:0 12px 12px;}
+  #pBody .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  #pBody label{display:block;margin-bottom:4px;font-size:13px;}
+  #pBody input{width:100%;min-height:36px;font:13px var(--ui);color:var(--txt);}
+  #pBody input[type=text]{padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--sunk);font-size:14px;}
+  #pBody input::file-selector-button,#pBody button{min-height:36px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--sunk);color:var(--txt);font:600 13px var(--ui);cursor:pointer;}
+  #pBody button.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc);}
+  #pBody button:hover:not(:disabled){border-color:var(--acc);}
+  #pBody button:disabled{opacity:.5;cursor:not-allowed;}
+  #panel :focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+  #panel #pToggle:focus-visible{outline-offset:-3px;}
+  #pStatus{margin:0;font-size:13px;color:var(--mut);min-height:1.45em;}
+  #pStatus.err{color:var(--err);}
+  #pBody textarea{display:block;width:100%;min-height:56px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--sunk);color:var(--txt);font:14px/1.5 var(--ui);resize:vertical;}
+  #pBody small{color:var(--mut);font-size:12px;}
+  #pBody select{width:100%;min-height:36px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--sunk);color:var(--txt);font:14px var(--ui);}
+  #pBody input[type=color]{height:36px;padding:3px;border-radius:7px;border:1px solid var(--line);background:var(--sunk);cursor:pointer;}
+  #pBody input:disabled{opacity:.4;cursor:not-allowed;}
+  #pBody fieldset{margin:0;padding:10px;border:1px solid var(--line);border-radius:8px;display:grid;gap:10px;min-width:0;}
+  #pBody legend{padding:0 6px;font-weight:600;font-size:13px;}
+  @media (prefers-reduced-motion: reduce){#greet.show .w{animation:none;}#headline,#almost,#almost.show{transition:none;}}
+</style>
+</head>
+<body>
+<img id="bgimg" alt="">
+<div id="sides" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+<div id="stage" aria-hidden="true">
+  <video id="film" muted playsinline preload="auto" disablepictureinpicture></video>
+  <canvas id="glass" width="854" height="1280"></canvas>
+  <div id="greet"></div>
+  <div id="sign"></div>
+  <div id="headline"></div>
+  <div id="almost"></div>
+  <div id="print"></div>
+</div>
+
+<section id="panel" hidden aria-label="ทดลองแก้ข้อความ">
+  <button id="pToggle" type="button" aria-expanded="true" aria-controls="pBody">ทดลองแก้ข้อความ
+    <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div id="pBody">
+    <fieldset><legend>ข้อความระหว่างรอ</legend>
+      <div><label for="pHead">ข้อความ</label><textarea id="pHead" rows="2" maxlength="80"></textarea><small>กด Enter เพื่อขึ้นบรรทัดใหม่</small></div>
+      <div class="row">
+        <div><label for="pFont">ฟอนต์</label><select id="pFont"></select></div>
+        <div><label for="pColor">สีข้อความ</label><input id="pColor" type="color"></div>
+      </div>
+      <div class="row">
+        <div><label for="pFrame">กรอบ</label><select id="pFrame"><option value="none">ไม่มีกรอบ</option><option value="line">กรอบเส้น</option><option value="fill">ป้ายสีทึบ</option></select></div>
+        <div><label for="pFrameColor">สีกรอบ</label><input id="pFrameColor" type="color"></div>
+      </div>
+    </fieldset>
+    <div><label for="pAlmost">ข้อความตอนใกล้เสร็จ</label><input id="pAlmost" type="text" maxlength="40"></div>
+    <div><label for="pGreet">ข้อความตอนจบ</label><input id="pGreet" type="text" maxlength="40"></div>
+    <div><label for="pSign">ป้ายด้านล่าง</label><input id="pSign" type="text" maxlength="40"></div>
+    <div><label for="pEnd">ตอนจบ</label><select id="pEnd"><option value="photo">มีรูปแขก</option><option value="scene">มีแต่ม้าหมุน</option></select></div>
+    <div><label for="pPhoto">รูปแขก</label><input id="pPhoto" type="file" accept="image/*"></div>
+    <div><label for="pBg">พื้นหลัง (รูปหรือ GIF)</label><input id="pBg" type="file" accept="image/*"></div>
+    <div class="row">
+      <button id="pPlay" type="button" class="primary">เล่นใหม่</button>
+      <button id="pBgClear" type="button" disabled>เอาพื้นหลังออก</button>
+    </div>
+    <p id="pStatus" role="status"></p>
+  </div>
+</section>
+
+<p id="oops" hidden>ยังเล่นไม่ได้ เพราะหาโฟลเดอร์ <b>valentine</b> หรือ <b>newyear</b> ไม่เจอ<br>เปิดไฟล์นี้จาก File Explorer ด้วย Chrome หรือ Edge โดยให้ทั้งสองโฟลเดอร์อยู่ข้างไฟล์</p>
+
+<script src="valentine/track.js"></script>
+<script src="newyear/clay.js"></script>
+<script src="wait-layers.js"></script>
+<script>
+(() => {
+  'use strict';
+  // เปิดตรง ๆ แล้วไม่มีไฟล์ประกอบ: บอกสาเหตุ ดีกว่าขึ้นจอว่าง (ในตู้ไม่แสดงให้แขกเห็น)
+  const oops = () => { if (window.self === window.top) document.getElementById('oops').hidden = false; };
+  if (typeof TRACK === 'undefined' || typeof Clay === 'undefined'){ oops(); return; }
+  const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), standalone = window.self === window.top;
+  const AUTO = params.has('auto') ? params.get('auto') !== '0' : standalone;
+  const clean = (v, n, d) => { const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); return t || d; };
+  const ROSE = '#D93F65', WINE = '#7E1F41', GOLD = '#E8B94E', CREAM = '#FFF0E6';
+  const FONTS = { mitr: ['Mitr ตัวกลม', '"NY Mitr"'], mali: ['Mali ลายมือ', '"NY Mali","NY Mitr"'], k2d: ['K2D เรียบ', '"NY K2D","NY Mitr"'], pacifico: ['Pacifico (อังกฤษ)', '"NY Pacifico","NY Mitr"'] };
+  const STD = { greeting: "Happy Valentine's Day", sign: 'Made with Love', almost: 'Almost Ready' };   // ใช้เมื่อช่องว่าง
+  let GREETING = clean(params.get('greeting'), 40, STD.greeting), SIGN = clean(params.get('sign'), 40, STD.sign), ALMOST = clean(params.get('almost'), 40, STD.almost);
+  const SAMPLE = standalone || params.get('sample') === '1';   // ไม่มีรูปแขก: แสดงรูปตัวอย่าง (หน้าทดลองและตัวอย่างใน Admin)
+  const HEAD = { text: '', font: 'mitr', color: ROSE, frame: 'none', frameColor: GOLD };
+  let ENDING = ['scene', 'cards'].includes(params.get('ending')) ? 'scene' : 'photo';
+  const film = $('film'), stage = $('stage'), sign = $('sign'), printEl = $('print'), greet = $('greet'), headline = $('headline'), almost = $('almost'), bg = $('bgimg');
+  const T = TRACK, tell = (type) => { if (!standalone){ try { parent.postMessage({ type }, '*'); } catch(e) {} } };
+
+  // ---------- ตัวหนังสือปั้นนูน ----------
+  // ปั้นหนึ่งครั้งต่อการแก้ข้อความ แล้วใช้เป็นรูปตลอด ; หน่วยพิกัดครึ่งหนึ่งของเวที (540x960) วาดที่ 2 เท่า
+  const CW = 560, CH = 300, clay0 = Clay(CW, CH, 2), clay = (g, f, c, r, o) => clay0(g, f, c, r, { shc: 'rgba(120,24,60,.36)', ...o }), pen = document.createElement('canvas').getContext('2d'), EMOJI = /(\p{Extended_Pictographic}[\p{Emoji_Modifier}\uFE0F]?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|\p{Regional_Indicator}{2})/u;
+  const fontOf = (f, s) => `${s}px ${f},"Leelawadee UI","Segoe UI Emoji",sans-serif`, measure = (f, s, t) => { pen.font = fontOf(f, s); return pen.measureText(t); };
+  function wrap(f, text, w100, words){   // w100 = ความกว้างสูงสุดเมื่อฟอนต์ 100px
+    const seg = !words && window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map(s => s.segment) : text.split(/(?<=\s)/), out = []; let line = '';
+    for (const s of seg){ if (line.trim() && measure(f, 100, (line + s).trim()).width > w100){ out.push(line.trim()); line = s; } else line += s; }
+    if (line.trim()) out.push(line.trim()); return out;
+  }
+  // ขนาดใหญ่สุดที่ลงกล่อง w x h โดยตัดได้ไม่เกิน max บรรทัด ; ขึ้นบรรทัดเอง (Enter) ใช้ตามนั้น
+  function fitText(f, text, w, h, big, max){
+    const own = text.split('\n').map(l => l.trim()).filter(Boolean), size = (lines, s) => { const ms = lines.map(l => measure(f, s, l)), a = Math.max(...ms.map(m => m.actualBoundingBoxAscent)), d = Math.max(...ms.map(m => m.actualBoundingBoxDescent)), lead = Math.max(s*1.02, a + d + s*.12), tw = Math.max(...ms.map(m => m.width)); return { s, lines, a, lead, tw, th: a + d + lead*(lines.length - 1) }; };
+    const split = (n, s) => { if (own.length > 1) return own; if (n === 1) return own; const k = w*100/s; for (const words of [true, false]){ let out = wrap(f, own[0], k, words); if (out.length !== n || out.some(l => measure(f, 100, l).width > k)) continue; for (let q = k*.97; q > k*.4; q *= .97){ const t = wrap(f, own[0], q, words); if (t.length !== n) break; out = t; } return out; } return null; };   // แบ่งบรรทัดให้ยาวใกล้กัน ; ตัดตรงช่องว่างก่อน ไม่ได้ค่อยตัดกลางวลี
+    let best = null;
+    for (let n = own.length > 1 ? own.length : 1; n <= Math.max(max, own.length); n++) for (let s = big; s > 14; s -= 2){ const lines = split(n, s); if (!lines) continue; const m = size(lines, s); if (m.tw > w || m.th > h) continue; if (!best || s > best.s*1.3) best = m; break; }   // เพิ่มบรรทัดเมื่อได้ตัวใหญ่ขึ้นชัดเจนเท่านั้น
+    return best || size([text.replace(/\n/g, ' ')], 14);
+  }
+  function lettering(text, f, color, box, frame){
+    const c = document.createElement('canvas'); c.width = CW*2; c.height = CH*2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(CW/2, CH/2);
+    const m = fitText(f, text, box.w, box.h, box.s, box.lines || 1), W = m.tw/2 + (box.pad || [26, 17])[0], H = m.th/2 + (box.pad || [26, 17])[1];
+    if (frame && frame.kind === 'fill') clay(g, k => { k.beginPath(); k.roundRect(-W, -H, W*2, H*2, Math.min(30, H)); k.fill(); }, frame.color, 14, { flat: .5 });
+    if (frame && frame.kind === 'line') clay(g, k => { k.lineWidth = 10; k.beginPath(); k.roundRect(-W, -H, W*2, H*2, Math.min(30, H)); k.stroke(); }, frame.color, 6, { sh: 7 });
+    const emoji = [];
+    const ink = fat => k => { k.font = fontOf(f, m.s); k.textAlign = 'left'; k.lineWidth = m.s*.03 + fat;
+      m.lines.forEach((l, i) => { let x = -measure(f, m.s, l).width/2; const y = -m.th/2 + m.a + i*m.lead; l.split(EMOJI).forEach((p, j) => { if (!p) return; if (j % 2) emoji.push([p, x, y]); else { k.fillText(p, x, y); k.strokeText(p, x, y); } x += measure(f, m.s, p).width; }); });
+    };
+    if (box.edge) clay(g, ink(13), box.edge, 5, { sh: 8 });   // ขอบรอบตัวอักษร ให้อ่านออกบนพลุและพื้นหลังทุกสี
+    clay(g, ink(0), color, Math.max(3, m.s*.09), { sh: box.edge ? 3 : 7, sp: .16 });
+    g.font = fontOf(f, m.s); g.fillStyle = '#000'; for (const [p, x, y] of emoji) g.fillText(p, x, y);
+    c.style.cssText = `left:${-CW}px;top:${-CH}px;width:${CW*2}px;height:${CH*2}px`; return { c, m };
+  }
+  const SCRIPT = FONTS.pacifico[1];
+  function setSign(text){ SIGN = clean(text, 40, STD.sign); sign.replaceChildren(lettering(SIGN, SCRIPT, CREAM, { w: 300, h: 30, s: 25, pad: [22, 9] }, { kind: 'fill', color: ROSE }).c); }
+  function setEnding(v){ ENDING = v === 'scene' || v === 'cards' ? 'scene' : 'photo'; setGreeting(GREETING); overlay(clock()); }
+  let greetEnd = 110;   // ขอบล่างของข้อความตอนจบ (หน่วยครึ่งเวที) รูปแขกเริ่มต่อจากตรงนี้
+  function setGreeting(text){
+    GREETING = clean(text, 40, STD.greeting); greet.replaceChildren(); let i = 0;
+    const add = (t, color, x, y, box) => { const w = document.createElement('div'); w.className = 'w'; w.style.cssText = `left:${x*2}px;top:${y*2}px;--i:${i++}`; w.append(lettering(t, SCRIPT, color, box).c); greet.append(w); };
+    // บรรทัดเดียวถ้าไม่เล็กเกินไป ไม่งั้นสองบรรทัด ; เด้งขึ้นทีละคำ ; มีรูปแขก = ชิดบนเว้นที่ให้รูป, ไม่มีรูป = ตัวใหญ่กลางที่ว่างเหนือหลังคา
+    const tight = ENDING === 'photo' && hasPrint, m = tight ? fitText(SCRIPT, GREETING, 440, 96, 58, 2) : fitText(SCRIPT, GREETING, 470, 200, 92, 2), lead = m.s*1.12, n0 = (m.lines.length - 1)/2, mid = tight ? 36 + m.s*.45 + n0*lead : 190;
+    const gap = m.s*.3; m.lines.forEach((l, n) => { const ws = l.split(' '), wd = ws.map(w => measure(SCRIPT, m.s, w).width), full = wd.reduce((a, b) => a + b, 0) + gap*(ws.length - 1); let x = -full/2, y = mid + (n - n0)*lead; ws.forEach((w, j) => { add(w, ROSE, x + wd[j]/2, y, { w: 530, h: 200, s: m.s, edge: CREAM }); x += wd[j] + gap; }); });
+    greetEnd = mid + n0*lead + m.s*.62; if (tight) place();
+  }
+  // ขอบตัวอักษรตรงข้ามกับสีที่เลือก: ตัวเข้มขอบครีม ตัวอ่อนขอบไวน์
+  const rim = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r*.3 + g*.59 + b*.11 > 165 ? WINE : CREAM; };
+  function setHeadline(o){
+    const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+    if (o.text != null) HEAD.text = String(o.text).split(/\r?\n/).slice(0, 3).map(l => clean(l, 60, '')).filter(Boolean).join('\n').slice(0, 80); if (FONTS[o.font]) HEAD.font = o.font; if (['none', 'line', 'fill'].includes(o.frame)) HEAD.frame = o.frame;
+    HEAD.color = hex(o.color, HEAD.color); HEAD.frameColor = hex(o.frameColor, HEAD.frameColor);
+    headline.replaceChildren(); const put = (el, t) => el.replaceChildren(lettering(t, FONTS[HEAD.font][1], HEAD.color, { w: 440, h: 180, s: 84, lines: 3, edge: HEAD.frame === 'none' ? rim(HEAD.color) : '' }, { kind: HEAD.frame, color: HEAD.frameColor }).c); if (HEAD.text) put(headline, HEAD.text); put(almost, ALMOST);   // ข้อความใกล้เสร็จใช้ฟอนต์ สี และกรอบเดียวกัน
+  }
+  function setAlmost(text){ ALMOST = clean(text, 40, STD.almost); setHeadline({}); }
+
+  // ---------- รูปของแขก: สัดส่วนตามรูปจริง ----------
+  let photoSrc = '', ask = 0, hasPrint = false, half = [0, 0];
+  // เฉพาะไฟล์จากเว็บเดียวกัน ; ไฟล์ที่เลือกเองในแผงทดลองเป็น blob:
+  function safeUrl(url, picked){
+    if (typeof url !== 'string' || !url.trim()) return ''; if (picked && url.startsWith('blob:')) return url;
+    try { const u = new URL(url, location.href); return u.origin === location.origin && /^https?:$/.test(u.protocol) ? u.href : ''; } catch(e) { return ''; }
+  }
+  // การ์ดรูปอยู่ระหว่างข้อความตอนจบกับหัวใจยอดหลังคา ไม่บังหลังคา ; สัดส่วนตามรูปจริง
+  const ROOF = 694; let shot = null, dim = [3, 4], home = 0;
+  function drawPrint(img, nw, nh){ shot = img; dim = [nw, nh]; hasPrint = !!img || SAMPLE; setGreeting(GREETING); if (!hasPrint) printEl.replaceChildren(); }   // ไม่มีรูป: จบที่ม้าหมุน
+  function place(){
+    const b = 14, top = greetEnd*2 + 6, [nw, nh] = dim, k = Math.min((560 - b*2)/nw, (ROOF - top - b*2)/nh), pw = nw*k + b*2, ph = nh*k + b*2;
+    printEl.style.cssText = `width:${pw}px;height:${ph}px;opacity:0`; printEl.replaceChildren(); half = [pw/2, ph/2]; home = (top + ROOF)/2;
+    if (shot){ const c = document.createElement('canvas'); c.width = Math.round((pw - b*2)*1.5); c.height = Math.round((ph - b*2)*1.5); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(shot, 0, 0, c.width, c.height); printEl.append(c); }   // ย่อไว้ก่อน จะได้ไม่ต้องแตกไฟล์รูปใหญ่ตอนโผล่
+    else printEl.append(sample(pw - b*2, ph - b*2, b));
+    overlay(clock());
+  }
+  // รูปตัวอย่างในหน้าทดลอง (ในตู้ไม่ใช้)
+  function sample(w, h, m){   // m = ขอบการ์ด ใช้เป็นระยะห่างระหว่างช่องด้วย ช่องไฟจึงเท่ากันทุกด้าน
+    const c = document.createElement('canvas'); c.width = w*2; c.height = h*2; const g = c.getContext('2d'), cw = (w - m)/2, ch = (h - m - 34)/2; g.scale(2, 2);
+    [['#ffd3c2', '#a8554d', '#7d3b39'], ['#c3e2ee', '#2f6a83', '#1f4b60'], ['#ffe5a6', '#b07a24', '#7f5516'], ['#d7ddfb', '#4e5ea8', '#37447f']].forEach(([a, p, q], i) => {
+      const x = (i % 2)*(cw + m), y = (i >> 1)*(ch + m), box = () => { g.beginPath(); g.roundRect(x, y, cw, ch, 16); }; g.save(); box(); g.clip(); g.fillStyle = a; g.fillRect(x, y, cw, ch);
+      [[.34, .46, p], [.68, i % 2 ? .52 : .42, q]].forEach(([u, v, col]) => { const X = x + cw*u, Y = y + ch*v, R = cw*.15; g.fillStyle = col; g.beginPath(); g.ellipse(X, Y + R*2.9, R*1.7, R*2, 0, 0, 7); g.fill(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(X, Y + R*.1, R*.45, .2*Math.PI, .8*Math.PI); g.stroke(); });
+      // เงาด้านในให้ช่องดูบุ๋มลงเท่ากันทุกช่อง
+      g.shadowColor = 'rgba(110,40,60,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.strokeStyle = 'rgba(150,80,90,.5)'; g.lineWidth = 3; box(); g.stroke(); g.restore(); });
+    g.fillStyle = WINE; g.font = '22px "NY Mitr"'; g.textAlign = 'center'; g.fillText('ตัวอย่างรูปแขก', w/2, h - 6); return c;
+  }
+  function setPhoto(url, picked, then){
+    const src = safeUrl(url, picked), n = ++ask, end = (im, ok) => { if (n !== ask) return; photoSrc = im ? src : ''; drawPrint(im, im ? im.naturalWidth : 3, im ? im.naturalHeight : 4); overlay(clock()); if (then) then(ok); };
+    if (!src){ end(null, false); return; }
+    const im = new Image(); im.alt = ''; im.src = src; im.decode().then(() => end(im, true), () => end(null, false));
+  }
+
+  // ---------- พื้นใส ----------
+  // clear.webm เป็นวิดีโอธรรมดาที่ต่อกันสองชั้น (บน: สี, ล่าง: ความทึบ) การ์ดจอรวมให้ตอนเปลี่ยนเฟรม
+  // เบากว่าวิดีโอแบบมีช่องใสในตัว ซึ่งเบราว์เซอร์ถอดรหัสด้วย CPU เสมอ
+  // เปิดไฟล์ตรง ๆ (file://) เบราว์เซอร์ไม่ให้การ์ดจออ่านวิดีโอ จึงใช้ clear-alpha.webm แทน
+  const glass = (() => {
+    if (location.protocol === 'file:') return null;
+    const gl = $('glass').getContext('webgl', { premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) return null;
+    const sh = (k, src) => { const o = gl.createShader(k); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 v;void main(){float a=clamp((texture2D(t,vec2(v.x,.5004+v.y*.4992)).r-.012)*1.02,0.,1.);gl_FragColor=vec4(texture2D(t,vec2(v.x,v.y*.4992)).rgb*a,a);}'));
+    gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return () => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, film); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  })();
+
+  // ---------- วิดีโอ ----------
+  let state = 'idle', passed = false, broken = false, stamp = [0, 0];
+  const want = () => 'valentine/' + (!/\bcustom-(bg|mid)\b/.test(document.body.className) ? 'night' : glass ? 'clear' : 'clear-alpha') + '.webm';
+  // โหลดทั้งไฟล์เข้าหน่วยความจำก่อน: ย้อนไปจุดวนได้เสมอ แม้เซิร์ฟเวอร์ไม่รองรับการข้ามช่วงวิดีโอ (เปิดจาก file:// ใช้ไฟล์ตรง ๆ)
+  const films = {}; let now = '';
+  const fetchFilm = u => films[u] || (films[u] = location.protocol === 'file:' ? Promise.resolve(u) : fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'video/webm' }))).catch(() => u));
+  function load(){
+    const u = want(); if (now === u) return; now = u;
+    fetchFilm(u).then(src => { if (now !== u) return; document.body.classList.toggle('glass', u.endsWith('clear.webm')); const t = film.currentTime || 0, over = state === 'done'; film.src = src; if (t) film.currentTime = over ? T.LEN - .05 : t; if (state === 'running') play(); else film.load(); });
+  }
+  const play = () => { const p = film.play(); if (p) p.catch(() => {}); };
+  function start(){ passed = AUTO; state = 'running'; stamp = [0, performance.now()]; if (film.readyState) film.currentTime = 0; overlay(0); if (film.src) play(); }
+  function finish(m){ setPhoto(m && m.photo, false, () => { passed = true; if (broken) done(); }); }
+  function reset(){ state = 'idle'; film.pause(); film.currentTime = 0; stamp = [0, performance.now()]; overlay(0); }
+  function done(){ if (state === 'done') return; state = 'done'; window.dispatchEvent(new CustomEvent('printanim:done')); tell('print:done'); }
+  film.addEventListener('ended', () => { if (state !== 'running') return; stamp = [T.LEN, performance.now()]; overlay(T.LEN); done(); });
+  film.addEventListener('error', () => { broken = true; oops(); if (passed) done(); });
+  // เวลาของวิดีโอระหว่างเฟรม (วิดีโอ 30 ภาพ/วินาที แต่ตอนพลิกวาดตามรอบจอ จะได้ลื่น)
+  const clock = () => state === 'running' ? stamp[0] + Math.min(.1, (performance.now() - stamp[1])/1000) : stamp[0];
+
+  // ---------- ข้อความ ป้าย และรูปแขก ----------
+  const { cl, kick, soft } = T, mix = (a, b, t) => a + (b - a)*t, n2 = v => v.toFixed(2);
+  let drawing = 0; const HID = .004;   // ซ่อนแบบเกือบใส ขนาดเต็ม ให้การ์ดจอเตรียมภาพไว้ก่อน ไม่งั้นสะดุดตอนโผล่ครั้งแรก
+  function overlay(t){
+    greet.classList.toggle('show', t >= T.TEXT); headline.classList.toggle('away', t >= T.ALMOST); almost.classList.toggle('show', t >= T.ALMOST + .3 && t < T.HEART - .3); almost.classList.toggle('away', t >= T.HEART - .3);
+    const s = cl((t - T.TEXT - .5)/.6); sign.style.opacity = s > 0 ? 1 : HID; sign.style.transform = `scale(${n2(s > 0 ? Math.max(.01, kick(s)) : 1)})`;
+    // รูปแขก: ลอยขึ้นจากหัวใจยอดหลังคา ขยายจนเต็มที่ว่างด้านบน
+    const photo = ENDING === 'photo' && hasPrint, q = photo ? (t - T.PHOTO)/1.05 : 0; printEl.style.opacity = q > 0 ? 1 : photo ? HID : 0;
+    printEl.style.transform = `translate(${n2(540 - half[0])}px,${n2(mix(ROOF + 40, home, soft(cl(q*1.2))) + Math.sin(t*1.3)*3*T.sm(1, 2, q) - half[1])}px) rotate(${mix(-7, -1.2, soft(q)).toFixed(3)}deg) scale(${(q > 0 ? mix(.12, 1, kick(cl(q))) : 1).toFixed(4)})`;
+    if (state === 'running' && !drawing && busy(t)) drawing = requestAnimationFrame(spin);
+  }
+  // ช่วงที่มีการเคลื่อนไหวเร็ว วาดทุกรอบจอ ; ช่วงอื่นตามเฟรมวิดีโอ
+  const busy = t => (t >= T.TEXT + .4 && t < T.TEXT + 1.2) || (ENDING === 'photo' && t >= T.PHOTO - .05 && t < T.PHOTO + 1.3);
+  function spin(){ drawing = 0; overlay(clock()); }
+  // อัปเดตเฉพาะตอนวิดีโอเปลี่ยนเฟรม ; เฉพาะช่วงพลิก 1.2 วิ วาดทุกรอบจอ
+  function frame(at, m){
+    film.requestVideoFrameCallback(frame); const t = m.mediaTime; if (document.body.classList.contains('glass') && m.height > 2*m.width) glass(); sides();
+    if (state !== 'running') return;
+    if (!passed && t >= T.LOOP[1] - .5/T.FPS && t < T.COAST){ film.currentTime = T.LOOP[0] + .5/T.FPS; return; }
+    stamp = [Math.max(t, busy(t) ? clock() : 0), performance.now()]; if (!drawing) overlay(t);
+  }
+  film.requestVideoFrameCallback(frame);
+
+  function setBackground(url, picked, then){
+    const src = safeUrl(url, picked); if ((bg.getAttribute('src') || '') === src) return;
+    const off = () => { bg.removeAttribute('src'); document.body.classList.remove('custom-bg'); load(); };
+    if (!src){ off(); return; }
+    bg.onload = () => { document.body.classList.add('custom-bg'); load(); if (then) then(true); }; bg.onerror = () => { off(); if (then) then(false); }; bg.src = src;
+  }
+  // วิดีโอกว้าง 1280 ล้นเวทีข้างละ 100 พอดีจอตู้ที่มีแถบชื่อร้านด้านล่าง ; จอที่กว้างกว่านั้นอีกเล็กน้อยต่อขอบด้วยภาพสะท้อน
+  const wing = [...document.querySelectorAll('#sides canvas')].map(c => c.getContext('2d')), WING_MAX = 300; let wingW = 0;
+  function sides(){
+    if (!wingW || film.readyState < 2) return; const src = document.body.classList.contains('glass') ? $('glass') : film, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+    wing.forEach((g, i) => { const { width: w, height: h } = g.canvas, cut = sw*wingW/1280; g.setTransform(-1, 0, 0, 1, w, 0); g.clearRect(0, 0, w, h); g.drawImage(src, i ? sw - cut : 0, 0, cut, sh, 0, 0, w, h); });
+  }
+  function fit(){
+    const k = Math.min(innerWidth/1080, innerHeight/1920), gap = (innerWidth/k - 1280)/2; stage.style.transform = $('sides').style.transform = `scale(${k})`; wingW = gap > .5 && gap <= WING_MAX ? Math.ceil(gap) + 1 : 0;
+    wing.forEach((g, i) => { const c = g.canvas; c.width = Math.ceil(wingW*2/3); c.height = wingW ? 1280 : 0; c.style.cssText = `width:${wingW}px;left:${i ? 1179 : -99 - wingW}px;display:${wingW ? 'block' : 'none'}`; }); sides();
+  }
+
+  window.printAnim = { start, finish, reset, setHeadline: o => setHeadline(typeof o === 'object' && o ? o : { text: o || '' }), setBackground: u => setBackground(u), setGreeting, setSign, setAlmost, setEnding, setPhoto: u => setPhoto(u), get state(){ return state; }, get time(){ return film.currentTime; } };
+  function init(){
+    waitLayers.init(load);   // ชั้นกลางและชั้นหน้า (wait-layers.js): มีชั้นกลางเมื่อไหร่ ใช้วิดีโอพื้นใส
+    drawPrint(null, 3, 4); setSign(SIGN); setHeadline({ text: params.get('headline') || (standalone ? 'กำลังเตรียมรูปของคุณ' : ''), font: params.get('headfont'), color: params.get('headcolor'), frame: params.get('frame'), frameColor: params.get('framecolor') });
+    addEventListener('message', e => {
+      if (e.source !== window && e.source !== parent) return;
+      const m = e.data; if (!m || typeof m !== 'object') return;
+      if (m.type === 'print:start') start(); else if (m.type === 'print:finish') finish(m); else if (m.type === 'print:reset') reset();
+      else if (m.type === 'print:headline') setHeadline({ ...m, text: m.text || '' }); else if (m.type === 'print:background') setBackground(m.url);
+      else if (m.type === 'print:greeting') setGreeting(m.text); else if (m.type === 'print:sign') setSign(m.text); else if (m.type === 'print:almost') setAlmost(m.text); else if (m.type === 'print:ending') setEnding(m.value);
+    });
+    if (standalone && params.get('panel') !== '0') panel();
+    if (params.get('photo')) setPhoto(params.get('photo'));
+    if (safeUrl(params.get('background'))) setBackground(params.get('background')); else load();
+    if (params.get('autostart') !== '0') start(); else overlay(0);
+    tell('print:ready');
+  }
+  function panel(){
+    $('panel').hidden = false;
+    const say = (t, err) => { const s = $('pStatus'); s.textContent = t; s.classList.toggle('err', !!err); };
+    const bind = (id, v, fn) => { const i = $(id); let w = 0; i.value = v; i.addEventListener('input', () => { clearTimeout(w); w = setTimeout(() => fn(i.value), 120); }); };
+    for (const [k, [name]] of Object.entries(FONTS)) $('pFont').append(new Option(name, k));
+    const back2head = () => { if (state === 'done'){ start(); } };   // จบแล้วข้อความบนหัวหายไป: เล่นใหม่ให้เห็นผล
+    const head = k => v => { setHeadline({ [k]: v }); $('pFrameColor').disabled = HEAD.frame === 'none'; back2head(); };
+    bind('pHead', HEAD.text, head('text')); bind('pFont', HEAD.font, head('font')); bind('pColor', HEAD.color, head('color')); bind('pFrame', HEAD.frame, head('frame')); bind('pFrameColor', HEAD.frameColor, head('frameColor')); $('pFrameColor').disabled = HEAD.frame === 'none';
+    bind('pGreet', GREETING, setGreeting); bind('pSign', SIGN, setSign); bind('pAlmost', ALMOST, setAlmost);
+    bind('pEnd', ENDING, v => { setEnding(v); back2head(); });
+    const pick = (id, use, ok) => $(id).addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; use(URL.createObjectURL(f), true, good => { if (good && id === 'pPhoto'){ setEnding('photo'); $('pEnd').value = 'photo'; } say(good ? ok : `เปิดไฟล์ ${f.name} ไม่ได้ ลองใช้ไฟล์ JPG, PNG หรือ GIF`, !good); if (id === 'pBg') $('pBgClear').disabled = !good; if (!good) e.target.value = ''; }); });
+    pick('pBg', setBackground, 'ใส่พื้นหลังแล้ว'); pick('pPhoto', setPhoto, 'ใส่รูปแล้ว');
+    $('pBgClear').addEventListener('click', () => { setBackground(''); $('pBg').value = ''; $('pBgClear').disabled = true; say('เอาพื้นหลังออกแล้ว'); });
+    $('pPlay').addEventListener('click', () => { start(); say(''); });
+    const tg = $('pToggle'), open = on => { tg.setAttribute('aria-expanded', on); $('pBody').hidden = !on; }; tg.addEventListener('click', () => open($('pBody').hidden)); open(innerWidth >= 900);
+  }
+  addEventListener('resize', fit); fit();
+  // รอฟอนต์ก่อนปั้น (ฟอนต์ไหนไม่มา ใช้ฟอนต์ของเครื่องแทน)
+  Promise.allSettled(['Pacifico', 'Mitr', 'Mali', 'K2D'].map(n => document.fonts.load(`40px "NY ${n}"`, 'กAa2'))).then(init);
+})();
+</script>
+</body>
+</html>

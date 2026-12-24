@@ -13,6 +13,7 @@ class AssetKind(StrEnum):
     LOGO = "logo"
     BACKGROUND = "background"
     FRAME = "frame"  # uploaded through the frames module, which validates it against a template
+    WAIT = "wait"  # the waiting screen's background: a picture or an animated GIF
 
 
 class AssetValidationError(Exception):
@@ -31,6 +32,11 @@ class UploadLimits:
     max_height: int
     min_width: int = 16
     min_height: int = 16
+    formats: tuple[str, ...] = ("PNG", "JPEG")
+    # Animated GIFs: at most this many frames, and this many pixels over all frames together
+    # (a guard against a small file that would take too much memory or time to open).
+    max_frames: int = 1
+    max_total_pixels: int = 0
 
 
 LOGO_MAX_BYTES = 512 * 1024 * 1024
@@ -45,11 +51,21 @@ LIMITS: dict[AssetKind, UploadLimits] = {
     AssetKind.BACKGROUND: UploadLimits(max_bytes=12 * 1024 * 1024, max_width=7680, max_height=7680),
     # Frame rules (plan): PNG, exact canvas size, at most 10 MB.
     AssetKind.FRAME: UploadLimits(max_bytes=10 * 1024 * 1024, max_width=7680, max_height=7680),
+    # Fills the booth screen behind Santa: a still picture or a moving GIF.
+    AssetKind.WAIT: UploadLimits(
+        max_bytes=20 * 1024 * 1024,
+        max_width=4096,
+        max_height=4096,
+        formats=("PNG", "JPEG", "GIF"),
+        max_frames=600,
+        max_total_pixels=250_000_000,
+    ),
 }
 
 ALLOWED_FORMATS: dict[str, tuple[str, str]] = {  # detected format -> (mime, extension)
     "PNG": ("image/png", "png"),
     "JPEG": ("image/jpeg", "jpg"),
+    "GIF": ("image/gif", "gif"),
 }
 
 

@@ -25,6 +25,14 @@ from photobooth.modules.event_profiles.domain import (
     RETAKES_MAX,
     RETAKES_MIN,
     RETAKES_PER_PHOTO,
+    WAIT_CALL_MAX,
+    WAIT_COUNT_MAX,
+    WAIT_COUNTS,
+    WAIT_GREETING_MAX,
+    WAIT_TEXT_MAX,
+    WAIT_WISH_MAX,
+    WAIT_WISHES,
+    WAIT_YEAR_MAX,
     DeliveryMode,
     EventProfile,
     FooterMode,
@@ -32,6 +40,10 @@ from photobooth.modules.event_profiles.domain import (
     RetakeLimit,
     RetakeMode,
     ShotAdvance,
+    WaitFont,
+    WaitFrame,
+    WaitLook,
+    WaitStyle,
 )
 from photobooth.modules.themes.domain import (
     PALETTE_MAX,
@@ -93,6 +105,98 @@ class EventThemeBody(BaseModel):
             text_outline=theme.text_outline,
             countdown_colour=theme.countdown_colour,
             countdown_outline=theme.countdown_outline,
+        )
+
+
+class WaitLookBody(BaseModel):
+    """Letters and words of every waiting screen. An empty word means the standard one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    font: WaitFont = Field(default=WaitFont.MITR, description="Letters of the words (wait_text)")
+    text_color: Color = "#FFF2D9"
+    frame: WaitFrame = Field(default=WaitFrame.NONE, description="Around the words")
+    frame_color: Color = "#F5B83D"
+    year_from: str = Field(default="2026", max_length=WAIT_YEAR_MAX)
+    year_to: str = Field(default="2027", max_length=WAIT_YEAR_MAX)
+    greeting: str = Field(default="Happy New Year", max_length=WAIT_GREETING_MAX)
+    wishes: list[Annotated[str, Field(max_length=WAIT_WISH_MAX)]] = Field(
+        default_factory=lambda: list(WaitLook().wishes),
+        min_length=WAIT_WISHES,
+        max_length=WAIT_WISHES,
+        description="The four cards of the gift box: smile, trophy, heart, apple",
+    )
+    show_photo: bool = Field(
+        default=True,
+        description="Snowman, gift box and carousel: the guest's photo comes out last",
+    )
+    almost: str = Field(
+        default="Almost Ready",
+        max_length=WAIT_GREETING_MAX,
+        description="The carousel: words once the photo is nearly ready",
+    )
+    love_greeting: str = Field(
+        default="Happy Valentine's Day",
+        max_length=WAIT_GREETING_MAX,
+        description="The carousel: the greeting at the end",
+    )
+    sign: str = Field(
+        default="Made with Love", max_length=WAIT_GREETING_MAX, description="The carousel's sign"
+    )
+    santa_greeting: str = Field(
+        default="Merry Christmas",
+        max_length=WAIT_GREETING_MAX,
+        description="Santa: the greeting at the end",
+    )
+    santa_call: str = Field(
+        default="Ho Ho Ho!",
+        max_length=WAIT_CALL_MAX,
+        description="Santa: the call in its speech bubble",
+    )
+    countdown: list[Annotated[str, Field(max_length=WAIT_COUNT_MAX)]] = Field(
+        default_factory=lambda: list(WaitLook().countdown),
+        min_length=WAIT_COUNTS,
+        max_length=WAIT_COUNTS,
+        description="The snowman: the three steps its sign counts down",
+    )
+
+    def to_domain(self) -> WaitLook:
+        return WaitLook(
+            font=self.font,
+            text_color=self.text_color,
+            frame=self.frame,
+            frame_color=self.frame_color,
+            year_from=self.year_from.strip(),
+            year_to=self.year_to.strip(),
+            greeting=self.greeting.strip(),
+            wishes=tuple(wish.strip() for wish in self.wishes),
+            show_photo=self.show_photo,
+            almost=self.almost.strip(),
+            love_greeting=self.love_greeting.strip(),
+            sign=self.sign.strip(),
+            santa_greeting=self.santa_greeting.strip(),
+            santa_call=self.santa_call.strip(),
+            countdown=tuple(step.strip() for step in self.countdown),
+        )
+
+    @classmethod
+    def of(cls, look: WaitLook) -> WaitLookBody:
+        return cls(
+            font=look.font,
+            text_color=look.text_color,
+            frame=look.frame,
+            frame_color=look.frame_color,
+            year_from=look.year_from,
+            year_to=look.year_to,
+            greeting=look.greeting,
+            wishes=list(look.wishes),
+            show_photo=look.show_photo,
+            almost=look.almost,
+            love_greeting=look.love_greeting,
+            sign=look.sign,
+            santa_greeting=look.santa_greeting,
+            santa_call=look.santa_call,
+            countdown=list(look.countdown),
         )
 
 
@@ -174,6 +278,34 @@ class ProfileSettingsBody(BaseModel):
         le=FOOTER_HEIGHT_MAX,
         description="Height of the bottom mark as a share of the screen height (%)",
     )
+    wait_text: str = Field(
+        default="",
+        max_length=WAIT_TEXT_MAX,
+        description="Words at the top of the screen while the guest waits for the finished "
+        "photos (empty: none)",
+    )
+    wait_style: WaitStyle = Field(
+        default=WaitStyle.SANTA,
+        description="The waiting screen while the photos are made: santa (Santa delivers the "
+        "photo down a chimney), snowman (counts down to the New Year), gift (a gift box "
+        "opens) or valentine (a love carousel)",
+    )
+    wait_background_asset_id: AssetId | None = Field(
+        default=None,
+        description="An uploaded picture or GIF behind the waiting animation (null: its own sky)",
+    )
+    wait_middle_asset_id: AssetId | None = Field(
+        default=None,
+        description="An uploaded picture or GIF behind the scene, in front of the background",
+    )
+    wait_front_asset_id: AssetId | None = Field(
+        default=None,
+        description="An uploaded picture or GIF on top of the whole waiting scene",
+    )
+    wait_look: WaitLookBody = Field(
+        default_factory=WaitLookBody,
+        description="Letters, colours and words of the waiting screens",
+    )
     delivery_mode: DeliveryMode = DeliveryMode.LOCAL_LINK
     retention_policy_id: str | None = Field(
         default=None,
@@ -209,6 +341,12 @@ class ProfileSettingsBody(BaseModel):
             footer_text=self.footer_text.strip(),
             footer_logo_asset_id=self.footer_logo_asset_id,
             footer_height_pct=self.footer_height_pct,
+            wait_text=self.wait_text.strip(),
+            wait_style=self.wait_style,
+            wait_background_asset_id=self.wait_background_asset_id,
+            wait_middle_asset_id=self.wait_middle_asset_id,
+            wait_front_asset_id=self.wait_front_asset_id,
+            wait_look=self.wait_look.to_domain(),
             delivery_mode=self.delivery_mode,
             retention_policy_id=self.retention_policy_id,
         )
@@ -238,6 +376,12 @@ class ProfileSettingsBody(BaseModel):
             footer_text=settings.footer_text,
             footer_logo_asset_id=settings.footer_logo_asset_id,
             footer_height_pct=settings.footer_height_pct,
+            wait_text=settings.wait_text,
+            wait_style=settings.wait_style,
+            wait_background_asset_id=settings.wait_background_asset_id,
+            wait_middle_asset_id=settings.wait_middle_asset_id,
+            wait_front_asset_id=settings.wait_front_asset_id,
+            wait_look=WaitLookBody.of(settings.wait_look),
             delivery_mode=settings.delivery_mode,
             retention_policy_id=settings.retention_policy_id,
         )

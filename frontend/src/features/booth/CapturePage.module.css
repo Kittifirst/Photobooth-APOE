@@ -86,9 +86,19 @@
 }
 
 /* The stored photo is never flipped; what is shown follows the print's mirror setting. */
-.preview[data-mirrored],
 .big[data-mirrored] {
   transform: scaleX(-1);
+}
+
+/* The live picture is enlarged from its centre by the chosen zoom: the photo keeps exactly the
+   part the slot shows. */
+.preview {
+  transform: scale(var(--pb-zoom, 1));
+  transition: transform 300ms ease-out;
+}
+
+.preview[data-mirrored] {
+  transform: scale(calc(-1 * var(--pb-zoom, 1)), var(--pb-zoom, 1));
 }
 
 .bigButton {
@@ -185,6 +195,96 @@
   margin: 0;
   padding: 24px;
   color: inherit;
+}
+
+/* The zoom step before the first photo: a large scale bar, easy to drag with a finger. */
+.zoom {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+.zoomBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 720px);
+}
+
+.zoomRange {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  accent-color: var(--ev-primary-bg, currentColor);
+  cursor: pointer;
+}
+
+.zoomStep {
+  min-width: 64px;
+  min-height: 64px;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.zoomValue {
+  min-width: 3.2em;
+  color: var(--ev-body);
+  font-size: clamp(18px, 2.6vh, 28px);
+  font-weight: 700;
+  text-align: right;
+}
+
+.zoomActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.zoomActions button {
+  min-height: 64px;
+}
+
+/* The faces the booth found, outlined over the preview while the guest chooses the zoom. */
+.faceMarks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.faceMark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid var(--ev-focus-ring);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--ev-surface);
+  transition:
+    left 300ms ease-out,
+    top 300ms ease-out,
+    width 300ms ease-out,
+    height 300ms ease-out;
+}
+
+.zoomNote {
+  margin: 0;
+  color: var(--ev-body);
+  font-size: clamp(14px, 2vh, 20px);
+  font-weight: 600;
+}
+
+/* Leaving: a smaller button in the bottom right corner, in the flow above the logo band. */
+.stopRow {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.stopButton {
+  min-height: 44px;
+  padding: 0.45em 1.2em;
+  font-size: clamp(13px, 1.7vh, 16px);
 }
 
 /* Short screens: the controls give their room to the picture, and stay touch friendly. */

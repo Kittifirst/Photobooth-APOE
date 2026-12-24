@@ -13,6 +13,7 @@ import {
 } from '../../shared/api/client'
 import { DeliveryPage } from './DeliveryPage'
 import { LEAVE_DEADLINE_MS } from './kiosk'
+import { DEFAULT_WAIT_LOOK } from '../../shared/waitScreen'
 
 /**
  * The end of a visit: the finished photos (made when the guest confirmed their decorations)
@@ -67,6 +68,10 @@ const MENU: FrameMenu = {
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+  wait_text: '',
+  wait_style: 'santa',
+  wait_background_url: null,
+  wait_look: DEFAULT_WAIT_LOOK,
 }
 
 function json(body: unknown, status = 200): Response {
@@ -154,6 +159,38 @@ describe('DeliveryPage (the finished photos)', () => {
     expect(screen.getByTestId('delivery-url')).toHaveTextContent(URL)
     expect(screen.getByText(/same Wi-Fi as the booth/)).toBeInTheDocument()
     expect(screen.getByText(/The link works until/)).toBeInTheDocument()
+    // Santa already delivered on the decorate page: the link was here at once, so no second run.
+    expect(screen.queryByTestId('photo-wait')).not.toBeInTheDocument()
+  })
+
+  it('shows Santa again only when the link is slow to come', async () => {
+    const { fetcher: quick } = server(visit())
+    let release: () => void = () => undefined
+    const fetcher = async (path: string, init?: RequestInit): Promise<Response> => {
+      if (path.endsWith('/delivery')) await new Promise<void>((resolve) => (release = resolve))
+      return quick(path, init)
+    }
+    renderDone(fetcher)
+    expect(screen.queryByTestId('photo-wait')).not.toBeInTheDocument()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1300)
+    })
+    expect(screen.getByTestId('photo-wait')).toBeInTheDocument()
+    // The animation runs (a test page has none): without this the booth would not wait for it.
+    const scene = screen.getByTitle('Waiting animation') as HTMLIFrameElement
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: { type: 'print:ready' },
+          origin: window.location.origin,
+          source: scene.contentWindow,
+        }),
+      )
+    })
+    act(() => release())
+    // The link came: Santa plays his ending, and the photos follow when he is done.
+    await waitFor(() => expect(screen.getByTestId('photo-wait')).toBeInTheDocument())
+    expect(screen.queryByTestId('finished-photos')).not.toBeInTheDocument()
   })
 
   it('sends a visit that is still decorating back to decorating, making nothing', async () => {

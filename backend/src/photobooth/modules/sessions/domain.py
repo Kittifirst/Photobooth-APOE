@@ -633,6 +633,11 @@ class DeliveryLinks(Protocol):
 
     def animation(self, session_id: str) -> bytes: ...
 
+    def upload_progress(self, session_id: str) -> float | None:
+        """How far the visit's upload to Google Drive is (0 to 1), or None when none is
+        known (no Drive, or not started). Never waits for the visit's lock."""
+        ...
+
     def revoke(self, session_id: str) -> int:
         """End every link of a visit (its finished photos are gone)."""
         ...

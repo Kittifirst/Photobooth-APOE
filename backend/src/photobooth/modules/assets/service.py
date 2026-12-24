@@ -46,7 +46,9 @@ class AssetService:
         try:
             asset_kind = AssetKind(kind)
         except ValueError as exc:
-            raise AssetValidationError("Asset kind must be 'logo' or 'background'.") from exc
+            raise AssetValidationError(
+                "Asset kind must be 'logo', 'background' or 'wait'."
+            ) from exc
         facts = self._inspector.inspect(data, LIMITS[asset_kind])
         mime, extension = ALLOWED_FORMATS[facts.format]
         digest = hashlib.sha256(data).hexdigest()

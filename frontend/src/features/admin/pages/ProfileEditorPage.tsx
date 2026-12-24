@@ -29,6 +29,7 @@ import {
 } from '../api/hooks'
 import { AssetPicker } from '../components/AssetPicker'
 import { FooterSettings } from '../components/FooterSettings'
+import { WaitScreenSettings, type WaitLayer } from '../components/WaitScreenSettings'
 import { CountdownControl } from '../components/CountdownControl'
 import { EventPreview } from '../components/EventPreview'
 import { PhotoSizesSelector } from '../components/PhotoSizesSelector'
@@ -190,7 +191,14 @@ function ProfileEditorForm({
   const [currentRevision, setCurrentRevision] = useState<number>(() => initialRevision)
   const [isSaving, setIsSaving] = useState(false)
   // Saving while an image upload is in flight would store the previous asset id.
-  const [uploading, setUploading] = useState({ logo: false, background: false, footer: false })
+  const [uploading, setUploading] = useState({
+    logo: false,
+    background: false,
+    footer: false,
+    wait_background: false,
+    wait_middle: false,
+    wait_front: false,
+  })
   const extractMutation = useExtractTheme()
   // Every extraction gets a number; a theme edit or a newer background invalidates older ones, so
   // a late answer never overwrites a newer choice (P5R-002).
@@ -198,7 +206,13 @@ function ProfileEditorForm({
   const [pendingExtraction, setPendingExtraction] = useState<number | null>(null)
   // Saving mid-upload would store the previous asset; mid-extraction, the previous theme.
   const uploadPending =
-    uploading.logo || uploading.background || uploading.footer || pendingExtraction !== null
+    uploading.logo ||
+    uploading.background ||
+    uploading.footer ||
+    uploading.wait_background ||
+    uploading.wait_middle ||
+    uploading.wait_front ||
+    pendingExtraction !== null
   const [themeHistory, setThemeHistory] = useState<EventTheme[]>([])
   const [extractError, setExtractError] = useState<string | null>(null)
   const themeRef = useRef(initialSettings.theme)
@@ -731,6 +745,42 @@ function ProfileEditorForm({
             </p>
           </div>
 
+          <WaitScreenSettings
+            settings={settings}
+            onChange={(change) => setSettings((current) => ({ ...current, ...change }))}
+            disabled={isDeleted}
+            textError={fieldError('field-wait-text')}
+            textFieldProps={fieldProps('field-wait-text', 'help-wait-text')}
+            pictures={{
+              background: settings.wait_background_asset_id
+                ? api.assetContentUrl(settings.wait_background_asset_id)
+                : null,
+              middle: settings.wait_middle_asset_id
+                ? api.assetContentUrl(settings.wait_middle_asset_id)
+                : null,
+              front: settings.wait_front_asset_id
+                ? api.assetContentUrl(settings.wait_front_asset_id)
+                : null,
+            }}
+            picturePicker={(layer) => {
+              const field = WAIT_LAYER_FIELDS[layer.key]
+              return (
+                <AssetPicker
+                  kind="wait"
+                  name={`wait-${layer.key}`}
+                  label={`${layer.label} (optional)`}
+                  help={`${layer.help} PNG, JPEG or a moving GIF, up to 20 MB; a portrait picture fits best.`}
+                  assetId={settings[field]}
+                  onChange={(id) => setSettings((current) => ({ ...current, [field]: id }))}
+                  onUploadingChange={(active) =>
+                    setUploading((u) => ({ ...u, [`wait_${layer.key}`]: active }))
+                  }
+                  disabled={isDeleted || isSaving}
+                />
+              )
+            }}
+          />
+
           <Switch
             checked={settings.allow_surprise_me}
             disabled={isDeleted}
@@ -945,6 +995,13 @@ function ProfileEditorForm({
     </div>
   )
 }
+
+/** The profile field that holds the picture of each layer of the waiting screen. */
+const WAIT_LAYER_FIELDS = {
+  background: 'wait_background_asset_id',
+  middle: 'wait_middle_asset_id',
+  front: 'wait_front_asset_id',
+} as const satisfies Record<WaitLayer, keyof ProfileSettings>
 
 export function ProfileEditorPage() {
   const { profileId } = useParams<{ profileId?: string }>()

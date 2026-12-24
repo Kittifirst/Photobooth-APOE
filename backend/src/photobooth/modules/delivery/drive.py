@@ -18,6 +18,7 @@ from urllib.request import Request, urlopen
 
 from photobooth.core.errors import PhotoboothError
 from photobooth.modules.delivery.domain import DeliveryUnavailableError
+from photobooth.modules.delivery.progress import UploadProgress
 
 DRIVE_CONFIG_NAME = "google-drive.json"
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
@@ -26,6 +27,12 @@ _UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
 _OAUTH_ENDPOINT = "https://oauth2.googleapis.com/token"
 _FOLDER = "application/vnd.google-apps.folder"
 _DRIVE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
+# The share of the upload before the photos are sent (folder checks, the visit's folder), and
+# the photos themselves; sharing the folder is the rest.
+SETUP_SHARE = 0.06
+FILES_SHARE = 0.9
 
 
 class DriveError(PhotoboothError):
@@ -253,11 +260,13 @@ class DriveDelivery:
         records: Path,
         outputs: VisitExports,
         event_of: Callable[[str], str | None] | None = None,
+        progress: UploadProgress | None = None,
     ) -> None:
         self.config = config
         self._event_of = event_of
         self._records = records
         self._outputs = outputs
+        self._progress = progress
 
     def export(self, session_id: str) -> tuple[str, bool]:
         """Run under the visit lock; a retry uses the same folder and file IDs."""
@@ -284,21 +293,37 @@ class DriveDelivery:
         folder = drive_id(record.get("folder"))
         published_now = record.get("published") is not True
         if published_now:
+            self._report(session_id, None)
             drive.check_root(root)
             photos = record.get("photos")
             if not isinstance(photos, list) or len(photos) != len(files):
                 raise DriveError("The saved Drive export is incomplete")
             timestamp = finished.astimezone().strftime("%Y-%m-%d %H%M%S")
             drive.folder(folder, f"{timestamp} - {session_id[:8]}", root)
-            for remote_id, file in zip(photos, files, strict=True):
-                drive.upload(
-                    drive_id(remote_id), folder, file, self._outputs.read(session_id, file.key)
-                )
+            self._report(session_id, SETUP_SHARE)
+            # How far the upload is goes by the bytes sent: the photos are most of the time.
+            contents = [self._outputs.read(session_id, file.key) for file in files]
+            total = sum(len(data) for data in contents) or 1
+            sent = 0
+            for remote_id, file, data in zip(photos, files, contents, strict=True):
+                drive.upload(drive_id(remote_id), folder, file, data)
+                sent += len(data)
+                self._report(session_id, SETUP_SHARE + (FILES_SHARE * sent) / total)
             drive.share_visit(folder)
             record["resource_key"] = drive.resource_key(folder)
             record["published"] = True
             save_json(record_path, record)
+        self._report(session_id, 1.0)
         link = f"https://drive.google.com/drive/folders/{folder}"
         if key := record.get("resource_key"):
             link += f"?resourcekey={drive_id(key)}"
         return link, published_now
+
+    def _report(self, session_id: str, share: float | None) -> None:
+        """Tell the booth's waiting screen how far the upload is (None: it starts now)."""
+        if self._progress is None:
+            return
+        if share is None:
+            self._progress.started(session_id)
+        else:
+            self._progress.report(session_id, share)

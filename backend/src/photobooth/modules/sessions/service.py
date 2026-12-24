@@ -718,6 +718,14 @@ class BoothSessionService:
                 raise OutputNotFoundError()
             return self._links.animation(session_id)
 
+    def upload_progress(self, device_id: str, session_id: str) -> float | None:
+        """How far this visit's upload is, for its own booth's waiting screen.
+
+        Read without the visit's lock on purpose: the upload holds it while it runs.
+        """
+        self._owned(device_id, session_id)
+        return self._links.upload_progress(session_id)
+
     def delivery_link(self, device_id: str, session_id: str) -> DeliveryLink:
         """The take-home link and QR code for a delivered visit.
 

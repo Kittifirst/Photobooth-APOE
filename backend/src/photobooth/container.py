@@ -60,6 +60,7 @@ from photobooth.modules.booth.domain import (
     PhotoSlot,
     PreviewBusyError,
     PreviewFailedError,
+    WaitLook,
     layout_label,
 )
 from photobooth.modules.booth.service import BoothService
@@ -80,6 +81,7 @@ from photobooth.modules.delivery.drive import (
 )
 from photobooth.modules.delivery.drive_setup import LocalDriveSetup
 from photobooth.modules.delivery.drive_setup_domain import DriveSetup
+from photobooth.modules.delivery.progress import UploadProgress
 from photobooth.modules.delivery.qr import SegnoQrEncoder
 from photobooth.modules.delivery.repository import SqlDeliveryTokenRepository
 from photobooth.modules.delivery.service import DeliveryService, RequestBudget
@@ -91,6 +93,8 @@ from photobooth.modules.frames.domain import FrameError
 from photobooth.modules.frames.repository import SqlFrameRepository
 from photobooth.modules.frames.service import FrameService
 from photobooth.modules.frames.validator import PillowFrameValidator
+from photobooth.modules.framing.service import FramingService
+from photobooth.modules.framing.yunet import YuNetFaces
 from photobooth.modules.kiosk.service import KioskPairingService
 from photobooth.modules.rendering.animation import photo_animation
 from photobooth.modules.rendering.domain import (
@@ -218,6 +222,28 @@ class _BoothEvent:
             footer_text=settings.footer_text,
             footer_logo_asset_id=settings.footer_logo_asset_id,
             footer_height_pct=settings.footer_height_pct,
+            wait_text=settings.wait_text,
+            wait_style=settings.wait_style.value,
+            wait_background_asset_id=settings.wait_background_asset_id,
+            wait_middle_asset_id=settings.wait_middle_asset_id,
+            wait_front_asset_id=settings.wait_front_asset_id,
+            wait_look=WaitLook(
+                font=settings.wait_look.font.value,
+                text_color=settings.wait_look.text_color,
+                frame=settings.wait_look.frame.value,
+                frame_color=settings.wait_look.frame_color,
+                year_from=settings.wait_look.year_from,
+                year_to=settings.wait_look.year_to,
+                greeting=settings.wait_look.greeting,
+                wishes=settings.wait_look.wishes,
+                show_photo=settings.wait_look.show_photo,
+                almost=settings.wait_look.almost,
+                love_greeting=settings.wait_look.love_greeting,
+                sign=settings.wait_look.sign,
+                santa_greeting=settings.wait_look.santa_greeting,
+                santa_call=settings.wait_look.santa_call,
+                countdown=settings.wait_look.countdown,
+            ),
         )
 
 
@@ -776,9 +802,11 @@ class _SessionLinks:
         drive: DriveDelivery,
         downloads: _VisitDownloads,
         qr: SegnoQrEncoder,
+        progress: UploadProgress | None = None,
     ) -> None:
         self._delivery = delivery
         self._drive = drive
+        self._progress = progress
         self._downloads = downloads
         self._qr = qr
 
@@ -808,6 +836,9 @@ class _SessionLinks:
             return self._downloads.read(session_id, "animation")
         except (DeliveryNotFoundError, OSError, ValueError) as exc:
             raise OutputNotFoundError() from exc
+
+    def upload_progress(self, session_id: str) -> float | None:
+        return None if self._progress is None else self._progress.share(session_id)
 
     def revoke(self, session_id: str) -> int:
         return self._delivery.revoke(session_id)
@@ -1143,6 +1174,7 @@ class Container:
         self.registry.register(KioskPairingService, self.kiosk_pairing_service)
         self.registry.register(TvPairingService, self.tv_pairing)
         self.registry.register(PcCameraService, self.pc_cameras)
+        self.registry.register(FramingService, FramingService(YuNetFaces()))
         self.registry.register(TvAddress, TvAddress(_tv_url(settings)))
         self.registry.register(TemplateSpecService, self.template_service)
         self.registry.register(RenderService, self.render_service)
@@ -1188,6 +1220,8 @@ class Container:
             DeliveryBudgets,
             DeliveryBudgets(requests=RequestBudget(limit=120), archives=RequestBudget(limit=10)),
         )
+        # How far each visit's upload to Google Drive is (the booth's waiting screen asks).
+        self.upload_progress = upload_progress = UploadProgress()
         self.session_service = BoothSessionService(
             self.session_repository,
             _SessionEvent(
@@ -1211,9 +1245,11 @@ class Container:
                     settings.data_dir / "drive-deliveries",
                     visit_downloads,
                     visit_downloads.event_of,
+                    upload_progress,
                 ),
                 visit_downloads,
                 qr,
+                upload_progress,
             ),
             decorations=_DecorationRules(self.decoration_service),
             activity=_SessionActivity(self.activity_service),

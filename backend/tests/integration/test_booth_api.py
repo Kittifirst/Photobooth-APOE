@@ -250,6 +250,12 @@ def test_start_screen_gives_only_presentation_data(
         "start_screen",
         "countdown_seconds",
         "footer",
+        "wait_text",
+        "wait_style",
+        "wait_background_url",
+        "wait_middle_url",
+        "wait_front_url",
+        "wait_look",
     }
     # No asset ids, storage, profile internals or admin-only texts reach participants.
     text = menu.text

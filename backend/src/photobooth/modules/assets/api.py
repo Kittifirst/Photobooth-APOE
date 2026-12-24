@@ -24,7 +24,7 @@ router = APIRouter(
 )
 
 # Frames are uploaded through /api/admin/frames, which validates them against a template first.
-UPLOADABLE_KINDS = (AssetKind.LOGO, AssetKind.BACKGROUND)
+UPLOADABLE_KINDS = (AssetKind.LOGO, AssetKind.BACKGROUND, AssetKind.WAIT)
 
 Service = Annotated[AssetService, Depends(provide(AssetService))]
 Admission = Annotated[UploadAdmission, Depends(provide(UploadAdmission))]
@@ -48,7 +48,7 @@ async def _read_form(request: Request) -> tuple[AssetKind, bytes]:
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Asset kind must be 'logo' or 'background'.",
+            detail="Asset kind must be 'logo', 'background' or 'wait'.",
         ) from exc
     if len(data) > LIMITS[kind].max_bytes:
         raise HTTPException(

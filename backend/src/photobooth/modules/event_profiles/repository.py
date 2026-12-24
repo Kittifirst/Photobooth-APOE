@@ -11,6 +11,7 @@ Invariants enforced by the database, not only by the service:
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any, cast
 
@@ -54,6 +55,10 @@ from photobooth.modules.event_profiles.domain import (
     RetakeLimit,
     RetakeMode,
     ShotAdvance,
+    WaitFont,
+    WaitFrame,
+    WaitLook,
+    WaitStyle,
 )
 from photobooth.modules.themes.domain import EventTheme, ThemeSource
 
@@ -155,6 +160,21 @@ class EventProfileRow(Base):
     footer_height_pct: Mapped[int] = mapped_column(
         Integer, nullable=False, default=FOOTER_HEIGHT_PCT, server_default=str(FOOTER_HEIGHT_PCT)
     )
+    # Migration 0022: which waiting screen the guest sees while the photos are made.
+    wait_style: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="santa", server_default="santa"
+    )
+    # Migration 0023: an uploaded picture or GIF behind the waiting animation (None: its sky).
+    wait_background_asset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    # Migration 0025: pictures or GIFs behind the scene (middle) and on top of it (front).
+    wait_middle_asset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    wait_front_asset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    # Migration 0024: letters, years, greeting and wishes of the New Year screens (JSON).
+    wait_look: Mapped[str] = mapped_column(Text, nullable=False, default="{}", server_default="{}")
+    # Migration 0021: the words above the waiting animation (empty: none).
+    wait_text: Mapped[str] = mapped_column(
+        String(80), nullable=False, default="", server_default=""
+    )
     delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     allow_surprise_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # The retention policy its visits keep (migration 0012; checked by the application).
@@ -196,6 +216,12 @@ class EventProfileRow(Base):
         self.footer_text = settings.footer_text
         self.footer_logo_asset_id = settings.footer_logo_asset_id
         self.footer_height_pct = settings.footer_height_pct
+        self.wait_text = settings.wait_text
+        self.wait_style = settings.wait_style.value
+        self.wait_background_asset_id = settings.wait_background_asset_id
+        self.wait_middle_asset_id = settings.wait_middle_asset_id
+        self.wait_front_asset_id = settings.wait_front_asset_id
+        self.wait_look = json.dumps(asdict(settings.wait_look), ensure_ascii=False)
         self.delivery_mode = settings.delivery_mode.value
         self.allow_surprise_me = settings.allow_surprise_me
         self.retention_policy_id = settings.retention_policy_id or ""
@@ -226,6 +252,12 @@ class EventProfileRow(Base):
                 footer_text=self.footer_text,
                 footer_logo_asset_id=self.footer_logo_asset_id,
                 footer_height_pct=self.footer_height_pct,
+                wait_text=self.wait_text or "",
+                wait_style=_wait_style(self.wait_style),
+                wait_background_asset_id=self.wait_background_asset_id,
+                wait_middle_asset_id=self.wait_middle_asset_id,
+                wait_front_asset_id=self.wait_front_asset_id,
+                wait_look=_wait_look(self.wait_look),
                 delivery_mode=DeliveryMode(self.delivery_mode),
                 retention_policy_id=self.retention_policy_id or None,
             ),
@@ -235,6 +267,40 @@ class EventProfileRow(Base):
             updated_at=self.updated_at,
             deleted_at=self.deleted_at,
         )
+
+
+def _wait_style(value: str | None) -> WaitStyle:
+    """The saved waiting screen; one the booth no longer offers falls back to Santa."""
+    try:
+        return WaitStyle(value or WaitStyle.SANTA)
+    except ValueError:
+        return WaitStyle.SANTA
+
+
+def _wait_look(value: str | None) -> WaitLook:
+    """The saved look; what is missing (an event from before it existed) is the standard look."""
+    saved = json.loads(value or "{}")
+    if not saved:
+        return WaitLook()
+    return WaitLook(
+        font=WaitFont(saved["font"]),
+        text_color=str(saved["text_color"]),
+        frame=WaitFrame(saved["frame"]),
+        frame_color=str(saved["frame_color"]),
+        year_from=str(saved["year_from"]),
+        year_to=str(saved["year_to"]),
+        greeting=str(saved["greeting"]),
+        wishes=tuple(str(wish) for wish in saved["wishes"]),
+        show_photo=bool(saved["show_photo"]),
+        # Added with the Valentine carousel: looks saved before it have none of these.
+        almost=str(saved.get("almost", WaitLook.almost)),
+        love_greeting=str(saved.get("love_greeting", WaitLook.love_greeting)),
+        sign=str(saved.get("sign", WaitLook.sign)),
+        # Added when every word became the organizer's: Santa's words and the countdown.
+        santa_greeting=str(saved.get("santa_greeting", WaitLook.santa_greeting)),
+        santa_call=str(saved.get("santa_call", WaitLook.santa_call)),
+        countdown=tuple(str(step) for step in saved.get("countdown", WaitLook.countdown)),
+    )
 
 
 def _theme_json(theme: EventTheme) -> str:

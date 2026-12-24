@@ -2,6 +2,7 @@ import type { Fetcher } from './client'
 import type { BoothSessionState, FrameMenu } from './client'
 import { boothHeaders, DEVICE_KEY_HEADER, type DeviceKeyStore } from './deviceKey'
 import type { components } from './schema'
+import { DEFAULT_WAIT_LOOK } from '../waitScreen'
 
 type Schemas = components['schemas']
 /** Stored/edited settings: the theme is always complete (the API also accepts it omitted). */
@@ -71,13 +72,20 @@ function query(params: Record<string, string | number | readonly string[] | unde
 export const ADMIN_CSRF_HEADER = 'X-Photobooth-Admin-CSRF'
 
 /** Limits enforced by the backend (Phase 3); the UI checks them first for friendlier messages. */
-export const ASSET_LIMITS: Record<'logo' | 'background', { maxBytes: number; maxSide: number }> = {
+export const ASSET_LIMITS: Record<
+  'logo' | 'background' | 'wait',
+  { maxBytes: number; maxSide: number }
+> = {
   logo: { maxBytes: 512 * 1024 * 1024, maxSide: 65535 },
   background: { maxBytes: 12 * 1024 * 1024, maxSide: 7680 },
+  // The waiting screen's background: a still picture or a moving GIF.
+  wait: { maxBytes: 20 * 1024 * 1024, maxSide: 4096 },
 }
-/** Only these two kinds are uploaded through /api/admin/assets; frames have their own routes. */
+/** Only these kinds are uploaded through /api/admin/assets; frames have their own routes. */
 export type UploadableAssetKind = keyof typeof ASSET_LIMITS
 export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
+/** The waiting background may also be a GIF (it may move). */
+export const ACCEPTED_WAIT_TYPES = ['image/png', 'image/jpeg', 'image/gif'] as const
 export const INACTIVITY_LIMITS = { min: 30, max: 900 } as const
 export const COUNTDOWN_LIMITS = { min: 1, max: 10, default: 5 } as const
 /** Frame rules from the approved templates (the server checks them again). */
@@ -562,6 +570,12 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     footer_text: FOOTER_LIMITS.defaultText,
     footer_logo_asset_id: null,
     footer_height_pct: FOOTER_LIMITS.default,
+    wait_text: '',
+    wait_style: 'santa',
+    wait_background_asset_id: null,
+    wait_middle_asset_id: null,
+    wait_front_asset_id: null,
+    wait_look: { ...DEFAULT_WAIT_LOOK },
     delivery_mode: 'local_link',
   }
 }

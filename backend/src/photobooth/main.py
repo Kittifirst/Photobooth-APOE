@@ -44,6 +44,7 @@ from photobooth.modules.event_profiles.api import router as profiles_router
 from photobooth.modules.face_gate.api import admin_face_gate_router, booth_face_gate_router
 from photobooth.modules.frames.api import MAX_UPLOAD_BODY as FRAME_UPLOAD_BODY
 from photobooth.modules.frames.api import router as frames_router
+from photobooth.modules.framing.api import router as framing_router
 from photobooth.modules.kiosk.api import booth_router, pairing_router, status_router
 from photobooth.modules.rendering.api import router as rendering_router
 from photobooth.modules.retention.api import router as retention_router
@@ -96,6 +97,7 @@ def create_kiosk_app(registry: ServiceRegistry, options: KioskAppOptions) -> Fas
     app.include_router(drive_setup_router)
     app.include_router(tv_router)
     app.include_router(booth_camera_router)
+    app.include_router(framing_router)
     app.include_router(screen_admin_router)
     app.include_router(booth_face_gate_router)
     app.include_router(admin_face_gate_router)

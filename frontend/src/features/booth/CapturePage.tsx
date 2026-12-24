@@ -26,6 +26,22 @@ import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import { CapturedPhotos } from './CapturedPhotos'
 import { PhotoDialog } from './PhotoDialog'
 import styles from './CapturePage.module.css'
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  ZOOM_STEP,
+  clampZoom,
+  previewStill,
+  rememberZoom,
+  rememberedZoom,
+  faceMarks,
+  frontFaces,
+  steadyZoom,
+  ZOOM_DEADBAND,
+  suggestZoom,
+  zoomPhoto,
+  type FoundFace,
+} from './photoZoom'
 import { newKey } from '../../shared/random/newKey'
 
 /**
@@ -76,9 +92,11 @@ interface PendingPhoto {
 interface CapturePageProps {
   /** The booth camera. The real booth picks its own; tests hand in a stand-in. */
   camera?: CameraSource
+  /** Before the first photo the guest picks how close the photos are (tests may skip it). */
+  chooseZoom?: boolean
 }
 
-export function CapturePage({ camera: given }: CapturePageProps = {}) {
+export function CapturePage({ camera: given, chooseZoom = true }: CapturePageProps = {}) {
   const api = useApiClient()
   const menu = useBoothMenu()
   const booth = useBoothServices()
@@ -106,7 +124,21 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
   // The photo waiting for its answer. A retry sends these very bytes again under the same key,
   // so a lost answer never turns into a second (different) photo (P67-002).
   const pending = useRef<PendingPhoto | null>(null)
+  // The photo slot's width / height, for the zoom suggestion (known once the menu is).
+  const frameShape = useRef<number | null>(null)
   const camera = useMemo(() => given ?? chooseCamera(undefined, api.cameraFrame), [api, given])
+  // How close the photos are: chosen before the first photo, kept for the whole visit.
+  const [zoom, setZoom] = useState(MIN_ZOOM)
+  const [zoomChosen, setZoomChosen] = useState(false)
+  const [suggested, setSuggested] = useState<number | null>(null)
+  const [finding, setFinding] = useState(false)
+  // The faces last found in the preview (shares of the camera picture), and its width / height.
+  const [faces, setFaces] = useState<{ found: FoundFace[]; cameraAspect: number } | null>(null)
+  const searching = useRef(false)
+  // The last few suggestions: the zoom follows their middle value, not every single reading.
+  const recent = useRef<number[]>([])
+  // Once the guest moves the scale bar, a suggestion arriving later never overrides it.
+  const touchedZoom = useRef(false)
 
   const clearTimers = useCallback(() => {
     for (const timer of timers.current) window.clearTimeout(timer)
@@ -157,6 +189,11 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
         if (current.state === 'delivered') {
           booth.go('done', { replace: true }) // the finished photos are made
           return
+        }
+        const kept = rememberedZoom(current.id)
+        if (kept !== null) {
+          setZoom(kept)
+          setZoomChosen(true)
         }
         setSession(current)
         setPhase(current.state === 'capturing' ? 'ready' : 'complete')
@@ -245,10 +282,13 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
           shot: shot.shot_index,
           attempt: shot.attempt_no,
           key: newKey(),
-          photo: await beforeDeadline(
-            () => view.photo(),
-            SHOT_DEADLINE_MS,
-            () => new CameraError('slow', cameraMessage('slow')),
+          photo: await zoomPhoto(
+            await beforeDeadline(
+              () => view.photo(),
+              SHOT_DEADLINE_MS,
+              () => new CameraError('slow', cameraMessage('slow')),
+            ),
+            zoom,
           ),
         }
       } catch (error) {
@@ -297,12 +337,76 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
       setProblem({ text: 'That photo did not reach the booth. Try again.', kind: 'session' })
       setPhase('ready')
     }
-  }, [api, later, booth, next, seenSomebody, session])
+  }, [api, later, booth, next, seenSomebody, session, zoom])
+
+  // ---- the zoom, before the first photo -----------------------------------------------------
+  const choosing =
+    chooseZoom && !zoomChosen && session?.state === 'capturing' && (session?.taken ?? 0) === 0
+
+  /**
+   * Find the faces in the preview and suggest the zoom that makes them a third of the photo.
+   * Until the guest moves the scale bar the zoom follows the suggestion, so stepping closer or
+   * further away changes it; pressing "Suggested" goes back to following it.
+   */
+  const suggest = useCallback(
+    async (apply: boolean) => {
+      const video = videoRef.current
+      const shape = frameShape.current
+      if (!video || !shape || searching.current) return
+      searching.current = true
+      if (apply) {
+        touchedZoom.current = false
+        recent.current = []
+        setFinding(true)
+      }
+      try {
+        const still = await previewStill(video)
+        if (!still) return
+        const found = await api.findFaces(still)
+        const cameraAspect = video.videoWidth / video.videoHeight
+        setFaces({ found: found.faces, cameraAspect })
+        const zoomFor = suggestZoom(found.faces, cameraAspect, shape)
+        if (zoomFor === null) return // nobody in the picture: the zoom stays where it is
+        recent.current = [...recent.current, zoomFor].slice(-3)
+        const steady = steadyZoom(recent.current) ?? zoomFor
+        setSuggested(steady)
+        if (!touchedZoom.current) {
+          // Small changes (somebody shifting in their seat) do not move the picture.
+          setZoom((was) =>
+            apply || Math.abs(steady - was) >= ZOOM_DEADBAND ? steady : was,
+          )
+        }
+      } catch {
+        // No suggestion this time; the guest can still zoom by hand.
+      } finally {
+        searching.current = false
+        setFinding(false)
+      }
+    },
+    [api],
+  )
+
+  // While the guest is choosing, the booth keeps looking for faces a few times a second.
+  useEffect(() => {
+    if (!choosing || !live || problem) return undefined
+    const first = window.setTimeout(() => void suggest(false), 200)
+    const again = window.setInterval(() => void suggest(false), 350)
+    return () => {
+      window.clearTimeout(first)
+      window.clearInterval(again)
+    }
+  }, [choosing, live, problem, suggest])
+
+  const confirmZoom = () => {
+    if (!session) return
+    rememberZoom(session.id, zoom)
+    setZoomChosen(true)
+  }
 
   // ---- the countdown -----------------------------------------------------------------------
   const startCountdown = useCallback(() => {
     // Never count down towards a photo the camera can not take.
-    if (!session || !next || problem || !live?.live()) return
+    if (!session || !next || problem || !live?.live() || choosing) return
     clearTimers()
     const seconds = session.countdown_seconds
     setCount(seconds)
@@ -313,7 +417,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
     later(() => {
       void sendPhoto()
     }, seconds * 1000)
-  }, [clearTimers, later, live, next, problem, sendPhoto, session])
+  }, [choosing, clearTimers, later, live, next, problem, sendPhoto, session])
 
   // The next photo starts by itself once the booth is ready for it, unless the guest has to
   // press Start first: before each photo ('tap'), or once ('first'), after which the other
@@ -323,10 +427,10 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
   const byTap =
     session?.shot_advance === 'tap' || (session?.shot_advance === 'first' && !pressedStart)
   useEffect(() => {
-    if (byTap || phase !== 'ready' || problem || !next || !live) return
+    if (byTap || choosing || phase !== 'ready' || problem || !next || !live) return
     const start = window.setTimeout(() => startCountdown(), 400)
     return () => window.clearTimeout(start)
-  }, [byTap, live, next, phase, problem, startCountdown])
+  }, [byTap, choosing, live, next, phase, problem, startCountdown])
 
   // A camera that stops while the booth waits (unplugged, or refused) stops the countdown too;
   // the number itself is only on screen while a countdown is running.
@@ -438,6 +542,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
   // The camera is shown in the shape of one photo of this frame, so what the participant sees is
   // what the print keeps. The shape comes from the template itself, never from a guess here.
   const slot = frame?.plan.photo_slot ?? null
+  frameShape.current = slot ? slot.width / slot.height : null
   const shape = slot
     ? ({ '--pb-slot-w': String(slot.width), '--pb-slot-h': String(slot.height) } as CSSProperties)
     : undefined
@@ -462,7 +567,8 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
   // The light stays on from the first photo's countdown until the last photo is taken: it going
   // out tells the guest the photos are done.
   const lit = !complete && !problem && (taken > 0 || phase !== 'ready')
-  const waitingForStart = byTap && phase === 'ready' && !problem && !complete && !!live
+  const waitingForStart =
+    byTap && !choosing && phase === 'ready' && !problem && !complete && !!live
 
   // The review shows one photo big; until somebody picks another it is the first one taken.
   const withPhoto = session.shots.filter((shot) => photoUrl(shot) !== null)
@@ -485,7 +591,7 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
       <EventScreen tokens={tokens} className={styles.screen} label="Photo session">
         <div className={styles.header}>
           <EventHeading level={1}>
-            {complete ? 'All photos taken' : 'Look at the camera'}
+            {complete ? 'All photos taken' : choosing ? 'How close?' : 'Look at the camera'}
           </EventHeading>
           <p className={styles.progress} data-testid="capture-progress" role="status">
             {complete
@@ -525,12 +631,37 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
               <video
                 ref={videoRef}
                 className={styles.preview}
+                style={{ '--pb-zoom': String(zoom) } as CSSProperties}
+                data-zoom={zoom}
                 data-mirrored={session.mirror ? '' : undefined}
                 playsInline
                 muted
                 autoPlay
                 aria-label="Camera preview"
               />
+            )}
+            {choosing && faces && slot && (
+              // The faces the booth found, where they are in the preview (zoom and mirror too).
+              <div className={styles.faceMarks} aria-hidden="true" data-testid="face-marks">
+                {faceMarks(
+                  frontFaces(faces.found),
+                  faces.cameraAspect,
+                  slot.width / slot.height,
+                  zoom,
+                  session.mirror,
+                ).map((mark, index) => (
+                  <span
+                    key={index}
+                    className={styles.faceMark}
+                    style={{
+                      left: `${mark.left}%`,
+                      top: `${mark.top}%`,
+                      width: `${mark.width}%`,
+                      height: `${mark.height}%`,
+                    }}
+                  />
+                ))}
+              </div>
             )}
             {phase === 'counting' && (
               <p className={styles.countdown} data-testid="countdown" aria-live="assertive">
@@ -591,6 +722,76 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
           {...(shown ? { selected: shown.shot_index } : {})}
         />
 
+        {choosing && (
+          <div className={styles.zoom} role="group" aria-label="Zoom">
+            <div className={styles.zoomBar}>
+              <EventButton
+                variant="secondary"
+                className={styles.zoomStep}
+                aria-label="Zoom out"
+                disabled={zoom <= MIN_ZOOM}
+                onClick={() => {
+                  touchedZoom.current = true
+                  setZoom((was) => clampZoom(was - ZOOM_STEP * 2))
+                }}
+              >
+                −
+              </EventButton>
+              <input
+                type="range"
+                className={styles.zoomRange}
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
+                step={ZOOM_STEP}
+                value={zoom}
+                aria-label="Zoom"
+                aria-valuetext={`${zoom.toFixed(1)} times`}
+                onChange={(event) => {
+                  touchedZoom.current = true
+                  setZoom(clampZoom(Number(event.currentTarget.value)))
+                }}
+              />
+              <EventButton
+                variant="secondary"
+                className={styles.zoomStep}
+                aria-label="Zoom in"
+                disabled={zoom >= MAX_ZOOM}
+                onClick={() => {
+                  touchedZoom.current = true
+                  setZoom((was) => clampZoom(was + ZOOM_STEP * 2))
+                }}
+              >
+                +
+              </EventButton>
+              <span className={styles.zoomValue} data-testid="zoom-value">
+                {zoom.toFixed(1)}×
+              </span>
+            </div>
+            <p className={styles.zoomNote} role="status" data-testid="face-status">
+              {faces === null
+                ? 'Looking for faces…'
+                : frontFaces(faces.found).length === 0
+                  ? 'No face found yet: step into the picture'
+                  : 'Zooming to the person nearest the camera'}
+            </p>
+            <div className={styles.zoomActions}>
+              <EventButton
+                variant="secondary"
+                disabled={finding}
+                onClick={() => void suggest(true)}
+                data-testid="zoom-suggest"
+              >
+                {suggested !== null
+                  ? `Suggested: faces fill 1/3 (${suggested.toFixed(1)}×)`
+                  : 'Suggest a zoom'}
+              </EventButton>
+              <EventButton variant="primary" onClick={confirmZoom}>
+                Continue
+              </EventButton>
+            </div>
+          </div>
+        )}
+
         <div className={styles.actions}>
           {complete ? (
             <>
@@ -638,12 +839,21 @@ export function CapturePage({ camera: given }: CapturePageProps = {}) {
                 </EventButton>
               )}
             </>
-          ) : (
-            <EventButton variant="secondary" onClick={() => void leave('gave-up')}>
+          ) : null}
+        </div>
+
+        {!complete && (
+          // Small, in the bottom right corner, above the event's logo band (never over it).
+          <div className={styles.stopRow}>
+            <EventButton
+              variant="secondary"
+              className={styles.stopButton}
+              onClick={() => void leave('gave-up')}
+            >
               Stop and start over
             </EventButton>
-          )}
-        </div>
+          </div>
+        )}
 
         {open && openUrl && (
           <PhotoDialog

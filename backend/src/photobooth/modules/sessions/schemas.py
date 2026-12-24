@@ -169,6 +169,14 @@ class DeliveryLinkResponse(BaseModel):
         return cls(url=link.url, expires_at=link.expires_at, qr_svg=link.qr_svg)
 
 
+class UploadProgressResponse(BaseModel):
+    """How far the finished photos' upload to Google Drive is, for the waiting screen."""
+
+    share: float | None = Field(
+        description="0 to 1; null when no upload is known (no Drive, or not started yet)"
+    )
+
+
 class ShotResponse(BaseModel):
     shot_index: int
     attempt_no: int

@@ -9,6 +9,7 @@ import { createApiClient, type FrameMenu } from '../../shared/api/client'
 import { tokenVar } from '../../shared/eventTheme/theme'
 import { BoothStartPage } from './BoothStartPage'
 import { FrameSelectPage } from './FrameSelectPage'
+import { DEFAULT_WAIT_LOOK } from '../../shared/waitScreen'
 
 const THEME = { background: '#101418', heading: '#F0E6D2', primary_bg: '#AA2244', primary_text: '#FFFFFF' }
 
@@ -33,6 +34,10 @@ function menu(start: FrameMenu['start_screen']): FrameMenu {
     start_screen: start,
     countdown_seconds: 5,
     footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+    wait_text: '',
+    wait_style: 'santa',
+    wait_background_url: null,
+    wait_look: DEFAULT_WAIT_LOOK,
   }
 }
 

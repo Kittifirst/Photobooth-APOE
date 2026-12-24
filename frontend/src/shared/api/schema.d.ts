@@ -884,6 +884,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booth/faces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Faces
+         * @description Where the faces are in one still from the live camera. Nothing is stored.
+         */
+        post: operations["find_faces_api_booth_faces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booth/frames": {
         parameters: {
             query?: never;
@@ -1091,6 +1111,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booth/sessions/{session_id}/delivery/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Upload Progress
+         * @description How far the upload of the finished photos is (asked while the delivery request runs).
+         */
+        get: operations["upload_progress_api_booth_sessions__session_id__delivery_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booth/sessions/{session_id}/finish": {
         parameters: {
             query?: never;
@@ -1240,7 +1280,7 @@ export interface paths {
         };
         /**
          * Start Image
-         * @description The active event's logo or background (never another asset; no ids or paths exposed).
+         * @description The active event's logo or a background (never another asset; no ids or paths exposed).
          */
         get: operations["start_image_api_booth_start__kind__get"];
         put?: never;
@@ -1483,7 +1523,7 @@ export interface components {
          * AssetKind
          * @enum {string}
          */
-        AssetKind: "logo" | "background" | "frame";
+        AssetKind: "logo" | "background" | "frame" | "wait";
         /** BoothFrameResponse */
         BoothFrameResponse: {
             /** Id */
@@ -1816,6 +1856,42 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** FaceResponse */
+        FaceResponse: {
+            /**
+             * H
+             * @description Height, as a share of the picture's height.
+             */
+            h: number;
+            /**
+             * Score
+             * @description How sure the finder is that this is a face (0 to 1).
+             */
+            score: number;
+            /**
+             * W
+             * @description Width, as a share of the picture's width.
+             */
+            w: number;
+            /**
+             * X
+             * @description Left edge, as a share of the picture's width (0 to 1).
+             */
+            x: number;
+            /**
+             * Y
+             * @description Top edge, as a share of the picture's height (0 to 1).
+             */
+            y: number;
+        };
+        /** FacesResponse */
+        FacesResponse: {
+            /**
+             * Faces
+             * @description Every face found, biggest first.
+             */
+            faces: components["schemas"]["FaceResponse"][];
+        };
         /** FilterResponse */
         FilterResponse: {
             /**
@@ -1890,6 +1966,35 @@ export interface components {
             theme: {
                 [key: string]: string;
             };
+            /**
+             * Wait Background Url
+             * @description A picture or GIF behind the waiting screen, or null for none
+             */
+            wait_background_url?: string | null;
+            /**
+             * Wait Front Url
+             * @description A picture or GIF on top of the whole waiting scene
+             */
+            wait_front_url?: string | null;
+            wait_look: components["schemas"]["WaitLookResponse"];
+            /**
+             * Wait Middle Url
+             * @description A picture or GIF behind the scene, in front of the background
+             */
+            wait_middle_url?: string | null;
+            /**
+             * Wait Style
+             * @description The waiting screen while the photos are made
+             * @default santa
+             * @enum {string}
+             */
+            wait_style: "santa" | "snowman" | "gift" | "valentine";
+            /**
+             * Wait Text
+             * @description Words above the waiting animation (empty: none)
+             * @default
+             */
+            wait_text: string;
         };
         /** FramePlanResponse */
         FramePlanResponse: {
@@ -2358,6 +2463,34 @@ export interface components {
              * @description Preparation screen title
              */
             title: string;
+            /**
+             * Wait Background Asset Id
+             * @description An uploaded picture or GIF behind the waiting animation (null: its own sky)
+             */
+            wait_background_asset_id?: string | null;
+            /**
+             * Wait Front Asset Id
+             * @description An uploaded picture or GIF on top of the whole waiting scene
+             */
+            wait_front_asset_id?: string | null;
+            /** @description Letters, colours and words of the waiting screens */
+            wait_look?: components["schemas"]["WaitLookBody"];
+            /**
+             * Wait Middle Asset Id
+             * @description An uploaded picture or GIF behind the scene, in front of the background
+             */
+            wait_middle_asset_id?: string | null;
+            /**
+             * @description The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)
+             * @default santa
+             */
+            wait_style: components["schemas"]["WaitStyle"];
+            /**
+             * Wait Text
+             * @description Words at the top of the screen while the guest waits for the finished photos (empty: none)
+             * @default
+             */
+            wait_text: string;
         };
         /**
          * ProfileSettingsResponse
@@ -2465,6 +2598,34 @@ export interface components {
              * @description Preparation screen title
              */
             title: string;
+            /**
+             * Wait Background Asset Id
+             * @description An uploaded picture or GIF behind the waiting animation (null: its own sky)
+             */
+            wait_background_asset_id?: string | null;
+            /**
+             * Wait Front Asset Id
+             * @description An uploaded picture or GIF on top of the whole waiting scene
+             */
+            wait_front_asset_id?: string | null;
+            /** @description Letters, colours and words of the waiting screens */
+            wait_look?: components["schemas"]["WaitLookBody"];
+            /**
+             * Wait Middle Asset Id
+             * @description An uploaded picture or GIF behind the scene, in front of the background
+             */
+            wait_middle_asset_id?: string | null;
+            /**
+             * @description The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)
+             * @default santa
+             */
+            wait_style: components["schemas"]["WaitStyle"];
+            /**
+             * Wait Text
+             * @description Words at the top of the screen while the guest waits for the finished photos (empty: none)
+             * @default
+             */
+            wait_text: string;
         };
         /** ProfileUpdateBody */
         ProfileUpdateBody: {
@@ -2581,6 +2742,34 @@ export interface components {
              * @description Preparation screen title
              */
             title: string;
+            /**
+             * Wait Background Asset Id
+             * @description An uploaded picture or GIF behind the waiting animation (null: its own sky)
+             */
+            wait_background_asset_id?: string | null;
+            /**
+             * Wait Front Asset Id
+             * @description An uploaded picture or GIF on top of the whole waiting scene
+             */
+            wait_front_asset_id?: string | null;
+            /** @description Letters, colours and words of the waiting screens */
+            wait_look?: components["schemas"]["WaitLookBody"];
+            /**
+             * Wait Middle Asset Id
+             * @description An uploaded picture or GIF behind the scene, in front of the background
+             */
+            wait_middle_asset_id?: string | null;
+            /**
+             * @description The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)
+             * @default santa
+             */
+            wait_style: components["schemas"]["WaitStyle"];
+            /**
+             * Wait Text
+             * @description Words at the top of the screen while the guest waits for the finished photos (empty: none)
+             * @default
+             */
+            wait_text: string;
         };
         /** RectModel */
         RectModel: {
@@ -3127,6 +3316,17 @@ export interface components {
             /** Tv Url */
             tv_url: string | null;
         };
+        /**
+         * UploadProgressResponse
+         * @description How far the finished photos' upload to Google Drive is, for the waiting screen.
+         */
+        UploadProgressResponse: {
+            /**
+             * Share
+             * @description 0 to 1; null when no upload is known (no Drive, or not started yet)
+             */
+            share: number | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -3202,6 +3402,181 @@ export interface components {
             /** Stickers */
             stickers: number;
         };
+        /**
+         * WaitFont
+         * @description The letters of the words on the New Year waiting screens.
+         * @enum {string}
+         */
+        WaitFont: "mitr" | "mali" | "k2d" | "pacifico";
+        /**
+         * WaitFrame
+         * @description What surrounds those words.
+         * @enum {string}
+         */
+        WaitFrame: "none" | "line" | "fill";
+        /**
+         * WaitLookBody
+         * @description Letters and words of every waiting screen. An empty word means the standard one.
+         */
+        WaitLookBody: {
+            /**
+             * Almost
+             * @description The carousel: words once the photo is nearly ready
+             * @default Almost Ready
+             */
+            almost: string;
+            /**
+             * Countdown
+             * @description The snowman: the three steps its sign counts down
+             */
+            countdown?: string[];
+            /**
+             * @description Letters of the words (wait_text)
+             * @default mitr
+             */
+            font: components["schemas"]["WaitFont"];
+            /**
+             * @description Around the words
+             * @default none
+             */
+            frame: components["schemas"]["WaitFrame"];
+            /**
+             * Frame Color
+             * @default #F5B83D
+             * @example #2F6FD6
+             */
+            frame_color: string;
+            /**
+             * Greeting
+             * @default Happy New Year
+             */
+            greeting: string;
+            /**
+             * Love Greeting
+             * @description The carousel: the greeting at the end
+             * @default Happy Valentine's Day
+             */
+            love_greeting: string;
+            /**
+             * Santa Call
+             * @description Santa: the call in its speech bubble
+             * @default Ho Ho Ho!
+             */
+            santa_call: string;
+            /**
+             * Santa Greeting
+             * @description Santa: the greeting at the end
+             * @default Merry Christmas
+             */
+            santa_greeting: string;
+            /**
+             * Show Photo
+             * @description Snowman, gift box and carousel: the guest's photo comes out last
+             * @default true
+             */
+            show_photo: boolean;
+            /**
+             * Sign
+             * @description The carousel's sign
+             * @default Made with Love
+             */
+            sign: string;
+            /**
+             * Text Color
+             * @default #FFF2D9
+             * @example #2F6FD6
+             */
+            text_color: string;
+            /**
+             * Wishes
+             * @description The four cards of the gift box: smile, trophy, heart, apple
+             */
+            wishes?: string[];
+            /**
+             * Year From
+             * @default 2026
+             */
+            year_from: string;
+            /**
+             * Year To
+             * @default 2027
+             */
+            year_to: string;
+        };
+        /**
+         * WaitLookResponse
+         * @description Letters and words of the waiting screens (an empty word: the standard one).
+         */
+        WaitLookResponse: {
+            /**
+             * Almost
+             * @description The carousel: words once the photo is nearly ready
+             */
+            almost: string;
+            /**
+             * Countdown
+             * @description The snowman's three countdown steps
+             */
+            countdown?: string[];
+            /**
+             * Font
+             * @enum {string}
+             */
+            font: "mitr" | "mali" | "k2d" | "pacifico";
+            /**
+             * Frame
+             * @enum {string}
+             */
+            frame: "none" | "line" | "fill";
+            /** Frame Color */
+            frame_color: string;
+            /** Greeting */
+            greeting: string;
+            /**
+             * Love Greeting
+             * @description The carousel: the greeting at the end
+             */
+            love_greeting: string;
+            /**
+             * Santa Call
+             * @description Santa: the call in its speech bubble
+             * @default
+             */
+            santa_call: string;
+            /**
+             * Santa Greeting
+             * @description Santa: the greeting at the end
+             * @default
+             */
+            santa_greeting: string;
+            /**
+             * Show Photo
+             * @description Snowman, gift box and carousel: the guest's photo comes out last
+             */
+            show_photo: boolean;
+            /**
+             * Sign
+             * @description The carousel's sign
+             */
+            sign: string;
+            /** Text Color */
+            text_color: string;
+            /**
+             * Wishes
+             * @description The gift box's cards: smile, trophy, heart, apple
+             */
+            wishes: string[];
+            /** Year From */
+            year_from: string;
+            /** Year To */
+            year_to: string;
+        };
+        /**
+         * WaitStyle
+         * @description What the guest sees while the finished photos are made (and uploaded).
+         * @enum {string}
+         */
+        WaitStyle: "santa" | "snowman" | "gift" | "valentine";
         /** CountResponse */
         photobooth__modules__activity__schemas__CountResponse: {
             /** Count */
@@ -3283,7 +3658,7 @@ export interface operations {
                     /** Format: binary */
                     file: string;
                     /** @enum {string} */
-                    kind: "logo" | "background";
+                    kind: "logo" | "background" | "wait";
                 };
             };
         };
@@ -5046,6 +5421,33 @@ export interface operations {
             };
         };
     };
+    find_faces_api_booth_faces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacesResponse"];
+                };
+            };
+        };
+    };
     frame_menu_api_booth_frames_get: {
         parameters: {
             query?: never;
@@ -5370,6 +5772,37 @@ export interface operations {
             };
         };
     };
+    upload_progress_api_booth_sessions__session_id__delivery_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     finish_api_booth_sessions__session_id__finish_post: {
         parameters: {
             query?: never;
@@ -5612,7 +6045,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "logo" | "background" | "footer";
+                kind: "logo" | "background" | "footer" | "wait" | "wait_middle" | "wait_front";
             };
             cookie?: never;
         };
@@ -5624,6 +6057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "image/gif": unknown;
                     "image/jpeg": unknown;
                     "image/png": unknown;
                 };

@@ -37,7 +37,7 @@ photobooth = "photobooth.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-photobooth = ["templates_data/*.json", "frames_data/builtin/*.png", "stickers_data/builtin/*.png"]
+photobooth = ["templates_data/*.json", "frames_data/builtin/*.png", "stickers_data/builtin/*.png", "modules/framing/*.onnx"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "../scripts/tests"]
@@ -108,6 +108,7 @@ containers = [
     "photobooth.modules.activity",
     "photobooth.modules.retention",
     "photobooth.modules.screen",
+    "photobooth.modules.framing",
 ]
 layers = ["api", "service", "domain"]
 exhaustive = false
@@ -145,6 +146,8 @@ source_modules = [
     "photobooth.modules.retention.service",
     "photobooth.modules.screen.api",
     "photobooth.modules.screen.service",
+    "photobooth.modules.framing.api",
+    "photobooth.modules.framing.service",
 ]
 forbidden_modules = [
     "photobooth.modules.system.repository",
@@ -170,6 +173,7 @@ forbidden_modules = [
     "photobooth.modules.retention.repository",
     "photobooth.modules.retention.files",
     "photobooth.modules.screen.opencv",
+    "photobooth.modules.framing.yunet",
     "cv2",
     "segno",
     "PIL",
@@ -197,6 +201,7 @@ source_modules = [
     "photobooth.modules.activity.domain",
     "photobooth.modules.retention.domain",
     "photobooth.modules.screen.domain",
+    "photobooth.modules.framing.domain",
 ]
 forbidden_modules = [
     "fastapi",

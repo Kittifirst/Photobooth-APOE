@@ -33,9 +33,9 @@ class ImageNotSetError(BoothError):
         super().__init__(f"the active event has no {kind} image")
 
 
-StartImageKind = Literal["logo", "background", "footer"]
+StartImageKind = Literal["logo", "background", "footer", "wait", "wait_middle", "wait_front"]
 # The stored picture's own kind: the bottom mark is an uploaded logo too.
-AssetKind = Literal["logo", "background"]
+AssetKind = Literal["logo", "background", "wait"]
 DEFAULT_START_TEXT = "Start"
 
 
@@ -110,6 +110,27 @@ class Footer:
 
 
 @dataclass(frozen=True)
+class WaitLook:
+    """Letters and words of the waiting screens (an empty word: the standard one)."""
+
+    font: str = "mitr"
+    text_color: str = "#FFF2D9"
+    frame: str = "none"  # none, line or fill
+    frame_color: str = "#F5B83D"
+    year_from: str = ""
+    year_to: str = ""
+    greeting: str = ""
+    wishes: tuple[str, ...] = ("", "", "", "")
+    show_photo: bool = True
+    almost: str = ""  # the Valentine carousel
+    love_greeting: str = ""
+    sign: str = ""
+    santa_greeting: str = ""  # Santa
+    santa_call: str = ""
+    countdown: tuple[str, ...] = ("", "", "")  # the snowman
+
+
+@dataclass(frozen=True)
 class FrameMenu:
     frames: tuple[BoothFrame, ...]
     allow_surprise_me: bool  # already false when fewer than two frames are offered
@@ -117,6 +138,12 @@ class FrameMenu:
     start_screen: StartScreen
     countdown_seconds: int
     footer: Footer = Footer("none", "", None, 10)
+    wait_text: str = ""  # the words above the waiting animation (empty: none)
+    wait_style: str = "santa"  # the waiting animation the event chose
+    wait_background_version: str | None = None  # the picture behind it (None: its own sky)
+    wait_middle_version: str | None = None  # behind the scene, in front of the background
+    wait_front_version: str | None = None  # on top of the whole scene
+    wait_look: WaitLook = WaitLook()
 
     @property
     def layouts(self) -> list[str]:
@@ -143,6 +170,12 @@ class EventOffer:
     footer_text: str = "a Place on earth ."
     footer_logo_asset_id: str | None = None
     footer_height_pct: int = 10
+    wait_text: str = ""
+    wait_style: str = "santa"
+    wait_background_asset_id: str | None = None
+    wait_middle_asset_id: str | None = None
+    wait_front_asset_id: str | None = None
+    wait_look: WaitLook = WaitLook()
 
 
 @dataclass(frozen=True)

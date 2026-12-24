@@ -168,7 +168,8 @@
         "enum": [
           "logo",
           "background",
-          "frame"
+          "frame",
+          "wait"
         ],
         "title": "AssetKind",
         "type": "string"
@@ -1012,6 +1013,61 @@
         "title": "ExtractedTheme",
         "type": "object"
       },
+      "FaceResponse": {
+        "properties": {
+          "h": {
+            "description": "Height, as a share of the picture's height.",
+            "title": "H",
+            "type": "number"
+          },
+          "score": {
+            "description": "How sure the finder is that this is a face (0 to 1).",
+            "title": "Score",
+            "type": "number"
+          },
+          "w": {
+            "description": "Width, as a share of the picture's width.",
+            "title": "W",
+            "type": "number"
+          },
+          "x": {
+            "description": "Left edge, as a share of the picture's width (0 to 1).",
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "description": "Top edge, as a share of the picture's height (0 to 1).",
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "score"
+        ],
+        "title": "FaceResponse",
+        "type": "object"
+      },
+      "FacesResponse": {
+        "properties": {
+          "faces": {
+            "description": "Every face found, biggest first.",
+            "items": {
+              "$ref": "#/components/schemas/FaceResponse"
+            },
+            "title": "Faces",
+            "type": "array"
+          }
+        },
+        "required": [
+          "faces"
+        ],
+        "title": "FacesResponse",
+        "type": "object"
+      },
       "FilterResponse": {
         "properties": {
           "key": {
@@ -1139,6 +1195,63 @@
             "description": "Event theme tokens for the participant screens",
             "title": "Theme",
             "type": "object"
+          },
+          "wait_background_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture or GIF behind the waiting screen, or null for none",
+            "title": "Wait Background Url"
+          },
+          "wait_front_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture or GIF on top of the whole waiting scene",
+            "title": "Wait Front Url"
+          },
+          "wait_look": {
+            "$ref": "#/components/schemas/WaitLookResponse"
+          },
+          "wait_middle_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A picture or GIF behind the scene, in front of the background",
+            "title": "Wait Middle Url"
+          },
+          "wait_style": {
+            "default": "santa",
+            "description": "The waiting screen while the photos are made",
+            "enum": [
+              "santa",
+              "snowman",
+              "gift",
+              "valentine"
+            ],
+            "title": "Wait Style",
+            "type": "string"
+          },
+          "wait_text": {
+            "default": "",
+            "description": "Words above the waiting animation (empty: none)",
+            "title": "Wait Text",
+            "type": "string"
           }
         },
         "required": [
@@ -1148,7 +1261,8 @@
           "theme",
           "start_screen",
           "countdown_seconds",
-          "footer"
+          "footer",
+          "wait_look"
         ],
         "title": "FrameMenuResponse",
         "type": "object"
@@ -2100,6 +2214,61 @@
             "minLength": 1,
             "title": "Title",
             "type": "string"
+          },
+          "wait_background_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the waiting animation (null: its own sky)",
+            "title": "Wait Background Asset Id"
+          },
+          "wait_front_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF on top of the whole waiting scene",
+            "title": "Wait Front Asset Id"
+          },
+          "wait_look": {
+            "$ref": "#/components/schemas/WaitLookBody",
+            "description": "Letters, colours and words of the waiting screens"
+          },
+          "wait_middle_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the scene, in front of the background",
+            "title": "Wait Middle Asset Id"
+          },
+          "wait_style": {
+            "$ref": "#/components/schemas/WaitStyle",
+            "default": "santa",
+            "description": "The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)"
+          },
+          "wait_text": {
+            "default": "",
+            "description": "Words at the top of the screen while the guest waits for the finished photos (empty: none)",
+            "maxLength": 80,
+            "title": "Wait Text",
+            "type": "string"
           }
         },
         "required": [
@@ -2286,6 +2455,61 @@
             "maxLength": 120,
             "minLength": 1,
             "title": "Title",
+            "type": "string"
+          },
+          "wait_background_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the waiting animation (null: its own sky)",
+            "title": "Wait Background Asset Id"
+          },
+          "wait_front_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF on top of the whole waiting scene",
+            "title": "Wait Front Asset Id"
+          },
+          "wait_look": {
+            "$ref": "#/components/schemas/WaitLookBody",
+            "description": "Letters, colours and words of the waiting screens"
+          },
+          "wait_middle_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the scene, in front of the background",
+            "title": "Wait Middle Asset Id"
+          },
+          "wait_style": {
+            "$ref": "#/components/schemas/WaitStyle",
+            "default": "santa",
+            "description": "The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)"
+          },
+          "wait_text": {
+            "default": "",
+            "description": "Words at the top of the screen while the guest waits for the finished photos (empty: none)",
+            "maxLength": 80,
+            "title": "Wait Text",
             "type": "string"
           }
         },
@@ -2492,6 +2716,61 @@
             "maxLength": 120,
             "minLength": 1,
             "title": "Title",
+            "type": "string"
+          },
+          "wait_background_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the waiting animation (null: its own sky)",
+            "title": "Wait Background Asset Id"
+          },
+          "wait_front_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF on top of the whole waiting scene",
+            "title": "Wait Front Asset Id"
+          },
+          "wait_look": {
+            "$ref": "#/components/schemas/WaitLookBody",
+            "description": "Letters, colours and words of the waiting screens"
+          },
+          "wait_middle_asset_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An uploaded picture or GIF behind the scene, in front of the background",
+            "title": "Wait Middle Asset Id"
+          },
+          "wait_style": {
+            "$ref": "#/components/schemas/WaitStyle",
+            "default": "santa",
+            "description": "The waiting screen while the photos are made: santa (Santa delivers the photo down a chimney), snowman (counts down to the New Year), gift (a gift box opens) or valentine (a love carousel)"
+          },
+          "wait_text": {
+            "default": "",
+            "description": "Words at the top of the screen while the guest waits for the finished photos (empty: none)",
+            "maxLength": 80,
+            "title": "Wait Text",
             "type": "string"
           }
         },
@@ -3869,6 +4148,28 @@
         "title": "TvCodeResponse",
         "type": "object"
       },
+      "UploadProgressResponse": {
+        "description": "How far the finished photos' upload to Google Drive is, for the waiting screen.",
+        "properties": {
+          "share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 to 1; null when no upload is known (no Drive, or not started yet)",
+            "title": "Share"
+          }
+        },
+        "required": [
+          "share"
+        ],
+        "title": "UploadProgressResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -4107,6 +4408,263 @@
         "title": "VisitResponse",
         "type": "object"
       },
+      "WaitFont": {
+        "description": "The letters of the words on the New Year waiting screens.",
+        "enum": [
+          "mitr",
+          "mali",
+          "k2d",
+          "pacifico"
+        ],
+        "title": "WaitFont",
+        "type": "string"
+      },
+      "WaitFrame": {
+        "description": "What surrounds those words.",
+        "enum": [
+          "none",
+          "line",
+          "fill"
+        ],
+        "title": "WaitFrame",
+        "type": "string"
+      },
+      "WaitLookBody": {
+        "additionalProperties": false,
+        "description": "Letters and words of every waiting screen. An empty word means the standard one.",
+        "properties": {
+          "almost": {
+            "default": "Almost Ready",
+            "description": "The carousel: words once the photo is nearly ready",
+            "maxLength": 40,
+            "title": "Almost",
+            "type": "string"
+          },
+          "countdown": {
+            "description": "The snowman: the three steps its sign counts down",
+            "items": {
+              "maxLength": 6,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Countdown",
+            "type": "array"
+          },
+          "font": {
+            "$ref": "#/components/schemas/WaitFont",
+            "default": "mitr",
+            "description": "Letters of the words (wait_text)"
+          },
+          "frame": {
+            "$ref": "#/components/schemas/WaitFrame",
+            "default": "none",
+            "description": "Around the words"
+          },
+          "frame_color": {
+            "default": "#F5B83D",
+            "examples": [
+              "#2F6FD6"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Frame Color",
+            "type": "string"
+          },
+          "greeting": {
+            "default": "Happy New Year",
+            "maxLength": 40,
+            "title": "Greeting",
+            "type": "string"
+          },
+          "love_greeting": {
+            "default": "Happy Valentine's Day",
+            "description": "The carousel: the greeting at the end",
+            "maxLength": 40,
+            "title": "Love Greeting",
+            "type": "string"
+          },
+          "santa_call": {
+            "default": "Ho Ho Ho!",
+            "description": "Santa: the call in its speech bubble",
+            "maxLength": 24,
+            "title": "Santa Call",
+            "type": "string"
+          },
+          "santa_greeting": {
+            "default": "Merry Christmas",
+            "description": "Santa: the greeting at the end",
+            "maxLength": 40,
+            "title": "Santa Greeting",
+            "type": "string"
+          },
+          "show_photo": {
+            "default": true,
+            "description": "Snowman, gift box and carousel: the guest's photo comes out last",
+            "title": "Show Photo",
+            "type": "boolean"
+          },
+          "sign": {
+            "default": "Made with Love",
+            "description": "The carousel's sign",
+            "maxLength": 40,
+            "title": "Sign",
+            "type": "string"
+          },
+          "text_color": {
+            "default": "#FFF2D9",
+            "examples": [
+              "#2F6FD6"
+            ],
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Text Color",
+            "type": "string"
+          },
+          "wishes": {
+            "description": "The four cards of the gift box: smile, trophy, heart, apple",
+            "items": {
+              "maxLength": 24,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Wishes",
+            "type": "array"
+          },
+          "year_from": {
+            "default": "2026",
+            "maxLength": 14,
+            "title": "Year From",
+            "type": "string"
+          },
+          "year_to": {
+            "default": "2027",
+            "maxLength": 14,
+            "title": "Year To",
+            "type": "string"
+          }
+        },
+        "title": "WaitLookBody",
+        "type": "object"
+      },
+      "WaitLookResponse": {
+        "description": "Letters and words of the waiting screens (an empty word: the standard one).",
+        "properties": {
+          "almost": {
+            "description": "The carousel: words once the photo is nearly ready",
+            "title": "Almost",
+            "type": "string"
+          },
+          "countdown": {
+            "description": "The snowman's three countdown steps",
+            "items": {
+              "type": "string"
+            },
+            "title": "Countdown",
+            "type": "array"
+          },
+          "font": {
+            "enum": [
+              "mitr",
+              "mali",
+              "k2d",
+              "pacifico"
+            ],
+            "title": "Font",
+            "type": "string"
+          },
+          "frame": {
+            "enum": [
+              "none",
+              "line",
+              "fill"
+            ],
+            "title": "Frame",
+            "type": "string"
+          },
+          "frame_color": {
+            "title": "Frame Color",
+            "type": "string"
+          },
+          "greeting": {
+            "title": "Greeting",
+            "type": "string"
+          },
+          "love_greeting": {
+            "description": "The carousel: the greeting at the end",
+            "title": "Love Greeting",
+            "type": "string"
+          },
+          "santa_call": {
+            "default": "",
+            "description": "Santa: the call in its speech bubble",
+            "title": "Santa Call",
+            "type": "string"
+          },
+          "santa_greeting": {
+            "default": "",
+            "description": "Santa: the greeting at the end",
+            "title": "Santa Greeting",
+            "type": "string"
+          },
+          "show_photo": {
+            "description": "Snowman, gift box and carousel: the guest's photo comes out last",
+            "title": "Show Photo",
+            "type": "boolean"
+          },
+          "sign": {
+            "description": "The carousel's sign",
+            "title": "Sign",
+            "type": "string"
+          },
+          "text_color": {
+            "title": "Text Color",
+            "type": "string"
+          },
+          "wishes": {
+            "description": "The gift box's cards: smile, trophy, heart, apple",
+            "items": {
+              "type": "string"
+            },
+            "title": "Wishes",
+            "type": "array"
+          },
+          "year_from": {
+            "title": "Year From",
+            "type": "string"
+          },
+          "year_to": {
+            "title": "Year To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "font",
+          "text_color",
+          "frame",
+          "frame_color",
+          "year_from",
+          "year_to",
+          "greeting",
+          "wishes",
+          "show_photo",
+          "almost",
+          "love_greeting",
+          "sign"
+        ],
+        "title": "WaitLookResponse",
+        "type": "object"
+      },
+      "WaitStyle": {
+        "description": "What the guest sees while the finished photos are made (and uploaded).",
+        "enum": [
+          "santa",
+          "snowman",
+          "gift",
+          "valentine"
+        ],
+        "title": "WaitStyle",
+        "type": "string"
+      },
       "photobooth__modules__activity__schemas__CountResponse": {
         "properties": {
           "count": {
@@ -4328,7 +4886,8 @@
                   "kind": {
                     "enum": [
                       "logo",
-                      "background"
+                      "background",
+                      "wait"
                     ],
                     "type": "string"
                   }
@@ -6776,6 +7335,47 @@
         ]
       }
     },
+    "/api/booth/faces": {
+      "post": {
+        "description": "Where the faces are in one still from the live camera. Nothing is stored.",
+        "operationId": "find_faces_api_booth_faces_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Find Faces",
+        "tags": [
+          "booth"
+        ]
+      }
+    },
     "/api/booth/frames": {
       "get": {
         "operationId": "frame_menu_api_booth_frames_get",
@@ -7233,6 +7833,50 @@
         ]
       }
     },
+    "/api/booth/sessions/{session_id}/delivery/progress": {
+      "get": {
+        "description": "How far the upload of the finished photos is (asked while the delivery request runs).",
+        "operationId": "upload_progress_api_booth_sessions__session_id__delivery_progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadProgressResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Progress",
+        "tags": [
+          "booth"
+        ]
+      }
+    },
     "/api/booth/sessions/{session_id}/finish": {
       "post": {
         "description": "Every photo is in; the camera step is over and the finished photos come next.",
@@ -7578,7 +8222,7 @@
     },
     "/api/booth/start/{kind}": {
       "get": {
-        "description": "The active event's logo or background (never another asset; no ids or paths exposed).",
+        "description": "The active event's logo or a background (never another asset; no ids or paths exposed).",
         "operationId": "start_image_api_booth_start__kind__get",
         "parameters": [
           {
@@ -7589,7 +8233,10 @@
               "enum": [
                 "logo",
                 "background",
-                "footer"
+                "footer",
+                "wait",
+                "wait_middle",
+                "wait_front"
               ],
               "title": "Kind",
               "type": "string"
@@ -7599,6 +8246,7 @@
         "responses": {
           "200": {
             "content": {
+              "image/gif": {},
               "image/jpeg": {},
               "image/png": {}
             },
