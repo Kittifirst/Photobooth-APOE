@@ -106,6 +106,19 @@ def test_large_file_rejected(repo: Path) -> None:
     assert "[size]" in result.stderr
 
 
+def test_listed_files_are_allowed_but_their_neighbours_are_not(repo: Path) -> None:
+    big = "a" * (5 * 1024 * 1024 + 1)
+    _stage(repo, "frontend/public/newyear/night.webm", big)
+    _stage(repo, "backend/src/photobooth/modules/framing/yunet.onnx", b"\x00\x01\x02")
+    assert _run(repo).returncode == 0
+    _stage(repo, "frontend/public/newyear/other.webm", big)
+    _stage(repo, "backend/src/photobooth/modules/framing/other.onnx", b"\x00\x01\x02")
+    result = _run(repo)
+    assert result.returncode == 1
+    assert "other.webm: [size]" in result.stderr
+    assert "other.onnx: [binary]" in result.stderr
+
+
 def test_binary_outside_allowed_dirs_rejected_but_fixture_allowed(repo: Path) -> None:
     _stage(repo, "backend/tests/fixtures/ok.bin", b"\x00\x01\x02")
     assert _run(repo).returncode == 0

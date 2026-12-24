@@ -34,6 +34,22 @@ BINARY_ALLOWED_PREFIXES = (
     "help/img/",
     "scripts/assets/christmas_sources/",
 )
+# Files committed on purpose that break one rule each. Exact paths only, so a new large or binary
+# file is still rejected. The videos are the waiting screens, the model finds faces for framing.
+LARGE_FILES_ALLOWED = frozenset(
+    {
+        "frontend/public/newyear/clear-alpha.webm",
+        "frontend/public/newyear/clear.webm",
+        "frontend/public/newyear/gift-clear-alpha.webm",
+        "frontend/public/newyear/gift-clear.webm",
+        "frontend/public/newyear/gift-night.webm",
+        "frontend/public/newyear/night.webm",
+        "frontend/public/valentine/clear-alpha.webm",
+        "frontend/public/valentine/clear.webm",
+        "frontend/public/valentine/night.webm",
+    }
+)
+BINARY_FILES_ALLOWED = frozenset({"backend/src/photobooth/modules/framing/yunet.onnx"})
 
 # ---- path rules -------------------------------------------------------------------------------
 SENSITIVE_NAME_PATTERNS = (
@@ -191,9 +207,13 @@ def value_violations(path: str, data: bytes) -> list[Violation]:
 def content_violations(path: str, data: bytes) -> list[Violation]:
     posix = path.replace("\\", "/")
     found: list[Violation] = []
-    if len(data) > MAX_BYTES:
+    if len(data) > MAX_BYTES and posix not in LARGE_FILES_ALLOWED:
         found.append(Violation(posix, "size", f"{len(data)} bytes > {MAX_BYTES}"))
-    if b"\0" in data[:8000] and not posix.startswith(BINARY_ALLOWED_PREFIXES):
+    if (
+        b"\0" in data[:8000]
+        and not posix.startswith(BINARY_ALLOWED_PREFIXES)
+        and posix not in BINARY_FILES_ALLOWED
+    ):
         found.append(Violation(posix, "binary", "binary file outside allowed fixture/public dirs"))
     found.extend(value_violations(posix, data))
     return found

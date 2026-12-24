@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 · Claude (file guard)
+
+- The full backend tests pass again: the file guard now accepts the waiting-screen videos and the face model that are already in the project. It lists each file by name, so any new large or binary file is still refused.
+
 ## 2026-12-18 · Claude
 
 - Fixed "The camera could not be started" after the countdown on the Hub-camera booth (every frame, not one): the booth server asked the Hub for its camera list again every few seconds and a photo that arrived during that slow answer waited past the 8 s limit. The list is now renewed in the background and an open camera stream is used without it. A full photo that hangs is dropped after 5 s and asked for again (up to 3 tries), and a photo that still does not come says "The camera is slow to answer. Try again." instead of a start-up error.
