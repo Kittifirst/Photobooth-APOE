@@ -36,8 +36,11 @@
 .normalSize {
   position: absolute;
   z-index: 60;
-  top: calc(env(safe-area-inset-top) + 12px);
-  right: calc(env(safe-area-inset-right) + 12px);
+  /* Bottom middle: the admin test booth keeps its own buttons in the top corner. */
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   min-height: 48px;
   padding: 0 20px;
   border: 2px solid #fff;

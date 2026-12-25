@@ -144,7 +144,7 @@ class FrameMenu:
     wait_middle_version: str | None = None  # behind the scene, in front of the background
     wait_front_version: str | None = None  # on top of the whole scene
     wait_look: WaitLook = WaitLook()
-    page_zoom_locked: bool = False
+    page_zoom_locked: bool = True
     camera_zoom_mode: str = "off"  # "off" | "fixed" | "guest"
     camera_zoom: float = 1.0
 
@@ -179,7 +179,7 @@ class EventOffer:
     wait_middle_asset_id: str | None = None
     wait_front_asset_id: str | None = None
     wait_look: WaitLook = WaitLook()
-    page_zoom_locked: bool = False
+    page_zoom_locked: bool = True
     camera_zoom_mode: str = "off"  # "off" | "fixed" | "guest"
     camera_zoom: float = 1.0
 

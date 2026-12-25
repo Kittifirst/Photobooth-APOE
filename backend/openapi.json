@@ -1213,7 +1213,7 @@
             "type": "array"
           },
           "page_zoom_locked": {
-            "default": false,
+            "default": true,
             "description": "Keep the booth page from zooming",
             "title": "Page Zoom Locked",
             "type": "boolean"
@@ -2195,7 +2195,7 @@
             "type": "string"
           },
           "page_zoom_locked": {
-            "default": false,
+            "default": true,
             "description": "The booth screen itself cannot be zoomed",
             "title": "Page Zoom Locked",
             "type": "boolean"
@@ -2466,7 +2466,7 @@
             "type": "string"
           },
           "page_zoom_locked": {
-            "default": false,
+            "default": true,
             "description": "The booth screen itself cannot be zoomed",
             "title": "Page Zoom Locked",
             "type": "boolean"
@@ -2730,7 +2730,7 @@
             "type": "string"
           },
           "page_zoom_locked": {
-            "default": false,
+            "default": true,
             "description": "The booth screen itself cannot be zoomed",
             "title": "Page Zoom Locked",
             "type": "boolean"

@@ -207,7 +207,7 @@ class ProfileSettings:
     # Offer a "Surprise me" card (random choice among the offered frames; needs two or more).
     allow_surprise_me: bool = False
     # The booth screen itself cannot be zoomed (the camera zoom is a separate choice).
-    page_zoom_locked: bool = False
+    page_zoom_locked: bool = True
     camera_zoom_mode: CameraZoom = CameraZoom.OFF
     camera_zoom: float = 1.0  # used when the mode is fixed
     countdown_seconds: int = COUNTDOWN_SECONDS

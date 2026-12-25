@@ -178,7 +178,7 @@ class FrameMenuResponse(BaseModel):
         default=None, description="A picture or GIF on top of the whole waiting scene"
     )
     wait_look: WaitLookResponse
-    page_zoom_locked: bool = Field(default=False, description="Keep the booth page from zooming")
+    page_zoom_locked: bool = Field(default=True, description="Keep the booth page from zooming")
     camera_zoom_mode: Literal["off", "fixed", "guest"] = Field(
         default="off", description="Who sets how close the photos are"
     )

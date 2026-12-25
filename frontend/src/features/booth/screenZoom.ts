@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { ZOOM_KEYS } from './kiosk'
 
 export const MAX_SCREEN_ZOOM = 3
+/** A zoomed screen nobody touches goes back to normal for the next guest. */
+export const IDLE_RESET_MS = 60_000
+const MODAL = '[role="dialog"][aria-modal="true"]'
 
 /** `x`, `y`: how far the enlarged screen is moved, in the screen's own pixels. */
 export interface ScreenView {
@@ -26,7 +29,8 @@ export function zoomAt(
   size: { width: number; height: number },
 ): ScreenView {
   const next = Math.min(MAX_SCREEN_ZOOM, Math.max(1, scale))
-  if (next <= 1.01) return NORMAL
+  // Almost normal snaps back, unless it is growing: a touchpad zooms in very small steps.
+  if (next <= 1 || (next <= 1.01 && next <= view.scale)) return NORMAL
   const within = (at: number, length: number) => Math.min(0, Math.max(length * (1 - next), at))
   return {
     scale: next,
@@ -47,10 +51,18 @@ export function useScreenZoom(screen: HTMLElement | null, enabled: boolean) {
   useEffect(() => {
     if (!screen || !enabled) return undefined
     let now = NORMAL
+    let idle: number | undefined
     const sync = (next: ScreenView) => {
-      now = next
-      setView(next)
+      // A dialog must be seen whole, so the screen stays at normal size while one is open.
+      now = screen.querySelector(MODAL) ? NORMAL : next
+      setView(now)
+      wait()
     }
+    const wait = () => {
+      window.clearTimeout(idle)
+      if (now.scale > 1) idle = window.setTimeout(normal, IDLE_RESET_MS)
+    }
+    const normal = () => sync(NORMAL)
     // Another part of the page (the button) may have put the size back.
     const current = () => {
       if (!screen.style.transform) now = NORMAL
@@ -102,6 +114,7 @@ export function useScreenZoom(screen: HTMLElement | null, enabled: boolean) {
     }
     const end = (event: TouchEvent) => {
       if (event.touches.length < 2) pinch = null
+      if (event.touches.length === 0 && current().scale <= 1.01) normal()
       // Lifting the fingers after a pinch must not press whatever is under one of them.
       if (pinched && event.cancelable) event.preventDefault()
     }
@@ -127,7 +140,17 @@ export function useScreenZoom(screen: HTMLElement | null, enabled: boolean) {
     screen.addEventListener('touchcancel', end)
     document.addEventListener('wheel', wheel, { capture: true, passive: true })
     document.addEventListener('keydown', key, { capture: true })
+    screen.addEventListener('pointerdown', wait)
+    window.addEventListener('resize', normal)
+    const dialogs = new MutationObserver(() => {
+      if (screen.querySelector(MODAL)) normal()
+    })
+    dialogs.observe(screen, { childList: true, subtree: true })
     return () => {
+      window.clearTimeout(idle)
+      dialogs.disconnect()
+      screen.removeEventListener('pointerdown', wait)
+      window.removeEventListener('resize', normal)
       screen.removeEventListener('touchstart', start)
       screen.removeEventListener('touchmove', move)
       screen.removeEventListener('touchend', end)

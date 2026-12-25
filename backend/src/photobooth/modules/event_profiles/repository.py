@@ -181,7 +181,7 @@ class EventProfileRow(Base):
     allow_surprise_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # Migration 0026: whether the booth screen can be zoomed, and who sets the camera zoom.
     page_zoom_locked: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="0"
+        Boolean, nullable=False, default=True, server_default="1"
     )
     camera_zoom_mode: Mapped[str] = mapped_column(
         String(8), nullable=False, default="off", server_default="off"

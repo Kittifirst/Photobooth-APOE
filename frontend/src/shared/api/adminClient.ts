@@ -561,7 +561,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     theme,
     enabled_layouts: [...layouts],
     allow_surprise_me: false,
-    page_zoom_locked: false,
+    page_zoom_locked: true,
     camera_zoom_mode: 'off',
     camera_zoom: 1,
     countdown_seconds: COUNTDOWN_LIMITS.default,

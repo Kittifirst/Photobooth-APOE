@@ -363,7 +363,7 @@ export class FakeAdminServer {
         theme: defaultTheme(),
         enabled_layouts: this.templates.map((t) => t.key),
         allow_surprise_me: false,
-        page_zoom_locked: false,
+        page_zoom_locked: true,
         camera_zoom_mode: 'off',
         camera_zoom: 1,
         countdown_seconds: 5,

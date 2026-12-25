@@ -1980,7 +1980,7 @@ export interface components {
             /**
              * Page Zoom Locked
              * @description Keep the booth page from zooming
-             * @default false
+             * @default true
              */
             page_zoom_locked: boolean;
             start_screen: components["schemas"]["StartScreenResponse"];
@@ -2461,7 +2461,7 @@ export interface components {
             /**
              * Page Zoom Locked
              * @description The booth screen itself cannot be zoomed
-             * @default false
+             * @default true
              */
             page_zoom_locked: boolean;
             /**
@@ -2617,7 +2617,7 @@ export interface components {
             /**
              * Page Zoom Locked
              * @description The booth screen itself cannot be zoomed
-             * @default false
+             * @default true
              */
             page_zoom_locked: boolean;
             /**
@@ -2769,7 +2769,7 @@ export interface components {
             /**
              * Page Zoom Locked
              * @description The booth screen itself cannot be zoomed
-             * @default false
+             * @default true
              */
             page_zoom_locked: boolean;
             /**

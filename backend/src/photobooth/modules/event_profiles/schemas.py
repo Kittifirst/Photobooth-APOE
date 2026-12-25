@@ -227,7 +227,7 @@ class ProfileSettingsBody(BaseModel):
         default=False, description="Offer a random 'Surprise me' choice (needs two frames)"
     )
     page_zoom_locked: bool = Field(
-        default=False, description="The booth screen itself cannot be zoomed"
+        default=True, description="The booth screen itself cannot be zoomed"
     )
     camera_zoom_mode: CameraZoom = Field(
         default=CameraZoom.OFF, description="Camera zoom: off, a fixed value, or the guest's choice"
