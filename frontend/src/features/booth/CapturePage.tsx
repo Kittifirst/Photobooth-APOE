@@ -128,7 +128,15 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
   const frameShape = useRef<number | null>(null)
   const camera = useMemo(() => given ?? chooseCamera(undefined, api.cameraFrame), [api, given])
   // How close the photos are: chosen before the first photo, kept for the whole visit.
-  const [zoom, setZoom] = useState(MIN_ZOOM)
+  // The event says who sets it: nobody (off), the organizer (one value), or each guest.
+  const [ownZoom, setZoom] = useState(MIN_ZOOM)
+  const zoomMode = menu.data?.camera_zoom_mode ?? 'off'
+  const zoom =
+    zoomMode === 'guest'
+      ? ownZoom
+      : zoomMode === 'fixed'
+        ? clampZoom(menu.data?.camera_zoom ?? MIN_ZOOM)
+        : MIN_ZOOM
   const [zoomChosen, setZoomChosen] = useState(false)
   const [suggested, setSuggested] = useState<number | null>(null)
   const [finding, setFinding] = useState(false)
@@ -341,7 +349,7 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
 
   // ---- the zoom, before the first photo -----------------------------------------------------
   const choosing =
-    chooseZoom && !zoomChosen && session?.state === 'capturing' && (session?.taken ?? 0) === 0
+    chooseZoom && zoomMode === 'guest' && !zoomChosen && session?.state === 'capturing' && (session?.taken ?? 0) === 0
 
   /**
    * Find the faces in the preview and suggest the zoom that makes them a third of the photo.

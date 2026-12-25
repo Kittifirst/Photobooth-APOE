@@ -70,6 +70,9 @@ describe('the start screen with "who is playing?"', () => {
         frames: [],
         layouts: [],
         allow_surprise_me: false,
+        page_zoom_locked: false,
+        camera_zoom_mode: 'off' as const,
+        camera_zoom: 1,
         theme: {},
         start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
       })

@@ -178,6 +178,11 @@ class FrameMenuResponse(BaseModel):
         default=None, description="A picture or GIF on top of the whole waiting scene"
     )
     wait_look: WaitLookResponse
+    page_zoom_locked: bool = Field(default=False, description="Keep the booth page from zooming")
+    camera_zoom_mode: Literal["off", "fixed", "guest"] = Field(
+        default="off", description="Who sets how close the photos are"
+    )
+    camera_zoom: float = Field(default=1.0, description="The camera zoom when the mode is fixed")
 
     @classmethod
     def of(cls, menu: FrameMenu) -> FrameMenuResponse:
@@ -190,6 +195,9 @@ class FrameMenuResponse(BaseModel):
             countdown_seconds=menu.countdown_seconds,
             footer=FooterResponse.of(menu.footer),
             wait_text=menu.wait_text,
+            page_zoom_locked=menu.page_zoom_locked,
+            camera_zoom_mode=cast(Literal["off", "fixed", "guest"], menu.camera_zoom_mode),
+            camera_zoom=menu.camera_zoom,
             wait_style=cast(Literal["santa", "snowman", "gift", "valentine"], menu.wait_style),
             wait_background_url=(
                 None

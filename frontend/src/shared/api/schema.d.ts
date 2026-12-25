@@ -1627,6 +1627,12 @@ export interface components {
             /** Hub */
             hub: boolean;
         };
+        /**
+         * CameraZoom
+         * @description Who sets how close the photos are.
+         * @enum {string}
+         */
+        CameraZoom: "off" | "fixed" | "guest";
         /** CaptureResponse */
         CaptureResponse: {
             /** Attempt No */
@@ -1943,6 +1949,19 @@ export interface components {
             /** Allow Surprise Me */
             allow_surprise_me: boolean;
             /**
+             * Camera Zoom
+             * @description The camera zoom when the mode is fixed
+             * @default 1
+             */
+            camera_zoom: number;
+            /**
+             * Camera Zoom Mode
+             * @description Who sets how close the photos are
+             * @default off
+             * @enum {string}
+             */
+            camera_zoom_mode: "off" | "fixed" | "guest";
+            /**
              * Countdown Seconds
              * @description Seconds counted down before each photo
              */
@@ -1958,6 +1977,12 @@ export interface components {
              * @description Layouts with at least one offered frame
              */
             layouts: string[];
+            /**
+             * Page Zoom Locked
+             * @description Keep the booth page from zooming
+             * @default false
+             */
+            page_zoom_locked: boolean;
             start_screen: components["schemas"]["StartScreenResponse"];
             /**
              * Theme
@@ -2364,6 +2389,17 @@ export interface components {
             /** Background Asset Id */
             background_asset_id?: string | null;
             /**
+             * Camera Zoom
+             * @description Used when fixed
+             * @default 1
+             */
+            camera_zoom: number;
+            /**
+             * @description Camera zoom: off, a fixed value, or the guest's choice
+             * @default off
+             */
+            camera_zoom_mode: components["schemas"]["CameraZoom"];
+            /**
              * Countdown Seconds
              * @description Seconds counted down before each photo (whole number)
              * @default 5
@@ -2422,6 +2458,12 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * Page Zoom Locked
+             * @description The booth screen itself cannot be zoomed
+             * @default false
+             */
+            page_zoom_locked: boolean;
             /**
              * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
              * @default per_photo
@@ -2506,6 +2548,17 @@ export interface components {
             /** Background Asset Id */
             background_asset_id?: string | null;
             /**
+             * Camera Zoom
+             * @description Used when fixed
+             * @default 1
+             */
+            camera_zoom: number;
+            /**
+             * @description Camera zoom: off, a fixed value, or the guest's choice
+             * @default off
+             */
+            camera_zoom_mode: components["schemas"]["CameraZoom"];
+            /**
              * Countdown Seconds
              * @description Seconds counted down before each photo (whole number)
              * @default 5
@@ -2561,6 +2614,12 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * Page Zoom Locked
+             * @description The booth screen itself cannot be zoomed
+             * @default false
+             */
+            page_zoom_locked: boolean;
             /**
              * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
              * @default per_photo
@@ -2638,6 +2697,17 @@ export interface components {
             /** Background Asset Id */
             background_asset_id?: string | null;
             /**
+             * Camera Zoom
+             * @description Used when fixed
+             * @default 1
+             */
+            camera_zoom: number;
+            /**
+             * @description Camera zoom: off, a fixed value, or the guest's choice
+             * @default off
+             */
+            camera_zoom_mode: components["schemas"]["CameraZoom"];
+            /**
              * Countdown Seconds
              * @description Seconds counted down before each photo (whole number)
              * @default 5
@@ -2696,6 +2766,12 @@ export interface components {
             mirror: boolean;
             /** Name */
             name: string;
+            /**
+             * Page Zoom Locked
+             * @description The booth screen itself cannot be zoomed
+             * @default false
+             */
+            page_zoom_locked: boolean;
             /**
              * @description per_photo: each photo may be taken again retakes_per_photo times; total: retakes_per_photo retakes for the whole visit, shared by its photos
              * @default per_photo

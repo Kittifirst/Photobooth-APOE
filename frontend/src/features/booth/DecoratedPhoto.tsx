@@ -240,6 +240,7 @@ export function DecoratedPhoto({
   return (
     <svg
       ref={svgRef}
+      data-own-gestures={interactive ? '' : undefined}
       className={styles.photo}
       viewBox={`0 0 ${W} ${H}`}
       role="img"

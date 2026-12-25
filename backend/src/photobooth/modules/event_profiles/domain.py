@@ -67,6 +67,14 @@ class FooterMode(StrEnum):
     NONE = "none"
 
 
+class CameraZoom(StrEnum):
+    """Who sets how close the photos are."""
+
+    OFF = "off"  # no camera zoom
+    FIXED = "fixed"  # the organizer's value, for every guest
+    GUEST = "guest"  # each guest chooses before the first photo
+
+
 class WaitStyle(StrEnum):
     """What the guest sees while the finished photos are made (and uploaded)."""
 
@@ -198,6 +206,10 @@ class ProfileSettings:
     enabled_layouts: tuple[str, ...] = field(default=())
     # Offer a "Surprise me" card (random choice among the offered frames; needs two or more).
     allow_surprise_me: bool = False
+    # The booth screen itself cannot be zoomed (the camera zoom is a separate choice).
+    page_zoom_locked: bool = False
+    camera_zoom_mode: CameraZoom = CameraZoom.OFF
+    camera_zoom: float = 1.0  # used when the mode is fixed
     countdown_seconds: int = COUNTDOWN_SECONDS
     mirror: bool = True
     inactivity_timeout_s: int = 120

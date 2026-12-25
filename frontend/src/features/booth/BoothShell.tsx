@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { QueryClientContext } from '@tanstack/react-query'
 
 import { themeStyle, type ThemeTokens } from '../../shared/eventTheme/theme'
@@ -12,6 +12,7 @@ import { BoothFooter, type FooterMark } from './BoothFooter'
 import { useActivityToolbarTheme } from './useActivityToolbarTheme'
 import { useBackToActivities } from './useBackToActivities'
 import { useKioskMode, useServerReachable } from './kiosk'
+import { useScreenZoom } from './screenZoom'
 import styles from './BoothShell.module.css'
 
 /**
@@ -22,7 +23,8 @@ import styles from './BoothShell.module.css'
  * browser grants fullscreen), keeps the page from scrolling, respects the device's safe areas,
  * and puts nothing of the surrounding app on screen. There is no second booth layout.
  *
- * It is also where the booth behaves as a kiosk: no zoom, long-press menus or dragging, the real
+ * It is also where the booth behaves as a kiosk: no browser zoom (the screen is zoomed by the
+ * booth itself, with a button back to normal size, unless the event stops it), long-press menus or dragging, the real
  * booth asks for fullscreen again on the next touch after it was left (an organizer's test does
  * not), and when the booth's own server stops answering the screen says so and waits, rather
  * than half-working underneath.
@@ -40,14 +42,20 @@ export function BoothShell({ children, tokens, startBackground, withMark = true 
   const { zoom, tall } = useBoothZoom()
   const api = useApiClient()
   const booth = useBoothServices()
+  // The event's own choices come with the menu every booth screen loads (read from the cache;
+  // the screen itself re-renders when it changes). Until it is here, zooming stays off.
+  const queries = useContext(QueryClientContext)
+  const menu = queries?.getQueryData<{ footer?: FooterMark; page_zoom_locked?: boolean }>([
+    ...booth.key,
+  ])
   useKioskMode(!booth.isTest)
+  const [screen, setScreen] = useState<HTMLDivElement | null>(null)
+  const screenZoom = useScreenZoom(screen, menu ? !menu.page_zoom_locked : false)
   // Any check that is not a healthy answer in time is a miss: no answer at all, a proxy in front
   // of a stopped server (it answers 502), or a server whose database does not answer (503).
   const online = useServerReachable(api.health, api.lastContact)
-  // The client's mark at the bottom comes with the event: the menu every booth screen has
-  // already loaded (read from the cache; the screen itself re-renders when it changes).
-  const queries = useContext(QueryClientContext)
-  const footer = queries?.getQueryData<{ footer?: FooterMark }>([...booth.key])?.footer
+  // The client's mark at the bottom comes with the event.
+  const footer = menu?.footer
 
   // While the cover is up, the screen under it stays mounted (the visit, the camera, a photo
   // waiting to be sent) but takes no input at all, not even a key on a focused button; focus
@@ -86,7 +94,9 @@ export function BoothShell({ children, tokens, startBackground, withMark = true 
     >
       {back && <div className={styles.backBar}><BackToActivities href={back} /></div>}
       <div
+        ref={setScreen}
         className={styles.screen}
+        style={screenZoom.style}
         inert={!online}
         data-testid="booth-screen"
         onFocus={(event) => {
@@ -96,6 +106,11 @@ export function BoothShell({ children, tokens, startBackground, withMark = true 
         {children}
       </div>
       {withMark && <BoothFooter footer={footer} />}
+      {screenZoom.zoomed && (
+        <button type="button" className={styles.normalSize} onClick={screenZoom.reset}>
+          Normal size
+        </button>
+      )}
       {!online && <Reconnecting ref={cover} />}
     </div>
   )

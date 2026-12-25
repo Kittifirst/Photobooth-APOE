@@ -20,6 +20,7 @@ from sqlalchemy import (
     CheckConstraint,
     CursorResult,
     Engine,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -58,6 +59,7 @@ from photobooth.modules.event_profiles.domain import (
     WaitFont,
     WaitFrame,
     WaitLook,
+    CameraZoom,
     WaitStyle,
 )
 from photobooth.modules.themes.domain import EventTheme, ThemeSource
@@ -177,6 +179,16 @@ class EventProfileRow(Base):
     )
     delivery_mode: Mapped[str] = mapped_column(String(16), nullable=False)
     allow_surprise_me: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Migration 0026: whether the booth screen can be zoomed, and who sets the camera zoom.
+    page_zoom_locked: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    camera_zoom_mode: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="off", server_default="off"
+    )
+    camera_zoom: Mapped[float] = mapped_column(
+        Float, nullable=False, default=1.0, server_default="1"
+    )
     # The retention policy its visits keep (migration 0012; checked by the application).
     retention_policy_id: Mapped[str] = mapped_column(
         String(36), nullable=False, default="", server_default=""
@@ -224,6 +236,9 @@ class EventProfileRow(Base):
         self.wait_look = json.dumps(asdict(settings.wait_look), ensure_ascii=False)
         self.delivery_mode = settings.delivery_mode.value
         self.allow_surprise_me = settings.allow_surprise_me
+        self.page_zoom_locked = settings.page_zoom_locked
+        self.camera_zoom_mode = settings.camera_zoom_mode.value
+        self.camera_zoom = settings.camera_zoom
         self.retention_policy_id = settings.retention_policy_id or ""
 
     def to_domain(self) -> EventProfile:
@@ -239,6 +254,9 @@ class EventProfileRow(Base):
                 theme=_theme_of(self.theme),
                 enabled_layouts=tuple(row.template_key for row in self.layouts),
                 allow_surprise_me=self.allow_surprise_me,
+                page_zoom_locked=self.page_zoom_locked,
+                camera_zoom_mode=CameraZoom(self.camera_zoom_mode),
+                camera_zoom=self.camera_zoom,
                 countdown_seconds=self.countdown_seconds,
                 mirror=self.mirror,
                 inactivity_timeout_s=self.inactivity_timeout_s,

@@ -66,6 +66,9 @@ describe('ProfileEditorPage', () => {
       // A new profile offers every photo size; participants choose the frame at the booth.
       enabled_layouts: ['strip_2x6', 'print_4x6'],
       allow_surprise_me: false,
+      page_zoom_locked: false,
+      camera_zoom_mode: 'off',
+      camera_zoom: 1,
       mirror: false,
       inactivity_timeout_s: 300,
       retake_mode: 'all',

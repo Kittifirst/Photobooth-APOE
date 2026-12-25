@@ -32,6 +32,23 @@
   touch-action: manipulation;
 }
 
+/* Shown only while the screen is zoomed; outside the zoomed screen, so it never moves away. */
+.normalSize {
+  position: absolute;
+  z-index: 60;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #111b2de6;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* Pictures can not be dragged out of the booth. */
 .shell img {
   -webkit-user-drag: none;
