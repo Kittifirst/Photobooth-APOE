@@ -217,6 +217,7 @@ class _BoothEvent:
             logo_asset_id=settings.logo_asset_id,
             background_asset_id=settings.background_asset_id,
             countdown_seconds=settings.countdown_seconds,
+            zoom_step=settings.zoom_step,
             hidden_frames=settings.hidden_frames,
             footer_mode=settings.footer_mode.value,
             footer_text=settings.footer_text,

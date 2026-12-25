@@ -1252,6 +1252,12 @@
             "description": "Words above the waiting animation (empty: none)",
             "title": "Wait Text",
             "type": "string"
+          },
+          "zoom_step": {
+            "default": true,
+            "description": "Show the zoom step before the photos",
+            "title": "Zoom Step",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2269,6 +2275,12 @@
             "maxLength": 80,
             "title": "Wait Text",
             "type": "string"
+          },
+          "zoom_step": {
+            "default": true,
+            "description": "Before the first photo the guest picks how close the photos are",
+            "title": "Zoom Step",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2511,6 +2523,12 @@
             "maxLength": 80,
             "title": "Wait Text",
             "type": "string"
+          },
+          "zoom_step": {
+            "default": true,
+            "description": "Before the first photo the guest picks how close the photos are",
+            "title": "Zoom Step",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2772,6 +2790,12 @@
             "maxLength": 80,
             "title": "Wait Text",
             "type": "string"
+          },
+          "zoom_step": {
+            "default": true,
+            "description": "Before the first photo the guest picks how close the photos are",
+            "title": "Zoom Step",
+            "type": "boolean"
           }
         },
         "required": [

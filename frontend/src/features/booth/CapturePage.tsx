@@ -340,8 +340,13 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
   }, [api, later, booth, next, seenSomebody, session, zoom])
 
   // ---- the zoom, before the first photo -----------------------------------------------------
+  // The event can switch the whole step off: the photos are then taken as the camera sees them.
   const choosing =
-    chooseZoom && !zoomChosen && session?.state === 'capturing' && (session?.taken ?? 0) === 0
+    chooseZoom &&
+    menu.data?.zoom_step !== false &&
+    !zoomChosen &&
+    session?.state === 'capturing' &&
+    (session?.taken ?? 0) === 0
 
   /**
    * Find the faces in the preview and suggest the zoom that makes them a third of the photo.

@@ -563,6 +563,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     allow_surprise_me: false,
     countdown_seconds: COUNTDOWN_LIMITS.default,
     mirror: true,
+    zoom_step: true,
     inactivity_timeout_s: 120,
     retake_mode: 'per_photo',
     retakes_per_photo: 2,

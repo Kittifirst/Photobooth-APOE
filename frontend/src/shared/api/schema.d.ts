@@ -1995,6 +1995,12 @@ export interface components {
              * @default
              */
             wait_text: string;
+            /**
+             * Zoom Step
+             * @description Show the zoom step before the photos
+             * @default true
+             */
+            zoom_step: boolean;
         };
         /** FramePlanResponse */
         FramePlanResponse: {
@@ -2491,6 +2497,12 @@ export interface components {
              * @default
              */
             wait_text: string;
+            /**
+             * Zoom Step
+             * @description Before the first photo the guest picks how close the photos are
+             * @default true
+             */
+            zoom_step: boolean;
         };
         /**
          * ProfileSettingsResponse
@@ -2626,6 +2638,12 @@ export interface components {
              * @default
              */
             wait_text: string;
+            /**
+             * Zoom Step
+             * @description Before the first photo the guest picks how close the photos are
+             * @default true
+             */
+            zoom_step: boolean;
         };
         /** ProfileUpdateBody */
         ProfileUpdateBody: {
@@ -2770,6 +2788,12 @@ export interface components {
              * @default
              */
             wait_text: string;
+            /**
+             * Zoom Step
+             * @description Before the first photo the guest picks how close the photos are
+             * @default true
+             */
+            zoom_step: boolean;
         };
         /** RectModel */
         RectModel: {

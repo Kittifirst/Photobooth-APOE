@@ -34,6 +34,7 @@ function menu(start: FrameMenu['start_screen']): FrameMenu {
     start_screen: start,
     countdown_seconds: 5,
     footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+    zoom_step: true,
     wait_text: '',
     wait_style: 'santa',
     wait_background_url: null,

@@ -32,6 +32,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `0020_retake_limit.py` - Whether an event's retake number is per photo or for the whole visit.
 - `0024_wait_look.py` - Adds the letters, years, greeting and wishes of the New Year waiting screens.
 - `0025_wait_layers.py` - Adds the middle and front picture layers (picture or GIF) of the waiting screen.
+- `0026_zoom_step.py` - Adds the event switch for the zoom step before the first photo.
 
 ## backend/src/photobooth/
 

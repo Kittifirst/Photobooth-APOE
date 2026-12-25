@@ -92,6 +92,7 @@ const MENU: FrameMenu = {
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+  zoom_step: true,
   wait_text: '',
   wait_style: 'santa',
   wait_background_url: null,

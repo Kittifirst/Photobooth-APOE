@@ -162,6 +162,7 @@ class FrameMenuResponse(BaseModel):
     start_screen: StartScreenResponse
     countdown_seconds: int = Field(description="Seconds counted down before each photo")
     footer: FooterResponse
+    zoom_step: bool = Field(default=True, description="Show the zoom step before the photos")
     wait_text: str = Field(
         default="", description="Words above the waiting animation (empty: none)"
     )
@@ -189,6 +190,7 @@ class FrameMenuResponse(BaseModel):
             start_screen=StartScreenResponse.of(menu.start_screen),
             countdown_seconds=menu.countdown_seconds,
             footer=FooterResponse.of(menu.footer),
+            zoom_step=menu.zoom_step,
             wait_text=menu.wait_text,
             wait_style=cast(Literal["santa", "snowman", "gift", "valentine"], menu.wait_style),
             wait_background_url=(

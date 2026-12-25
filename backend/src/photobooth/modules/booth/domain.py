@@ -138,6 +138,7 @@ class FrameMenu:
     start_screen: StartScreen
     countdown_seconds: int
     footer: Footer = Footer("none", "", None, 10)
+    zoom_step: bool = True
     wait_text: str = ""  # the words above the waiting animation (empty: none)
     wait_style: str = "santa"  # the waiting animation the event chose
     wait_background_version: str | None = None  # the picture behind it (None: its own sky)
@@ -165,6 +166,7 @@ class EventOffer:
     logo_asset_id: str | None = None
     background_asset_id: str | None = None
     countdown_seconds: int = 5
+    zoom_step: bool = True
     hidden_frames: Sequence[str] = ()  # frames of those sizes this event does not show
     footer_mode: str = "text"  # the bottom band: the client's words, its picture, or nothing
     footer_text: str = "a Place on earth ."

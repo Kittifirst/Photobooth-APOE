@@ -250,6 +250,7 @@ def test_start_screen_gives_only_presentation_data(
         "start_screen",
         "countdown_seconds",
         "footer",
+        "zoom_step",
         "wait_text",
         "wait_style",
         "wait_background_url",

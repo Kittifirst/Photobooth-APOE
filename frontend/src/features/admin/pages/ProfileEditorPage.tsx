@@ -632,6 +632,22 @@ function ProfileEditorForm({
             When on, the live camera preview works like a mirror.
           </p>
 
+          <label className={styles.checkboxLabel}>
+            <input
+              type="checkbox"
+              aria-describedby="help-zoom-step"
+              checked={settings.zoom_step ?? true}
+              onChange={(e) => setSettings((current) => ({ ...current, zoom_step: e.target.checked }))}
+              disabled={isDeleted}
+              className={styles.checkbox}
+            />
+            Zoom step before the photos
+          </label>
+          <p id="help-zoom-step" className={styles.helperText}>
+            When on, the booth asks &quot;How close?&quot; before the first photo and suggests a zoom
+            from the faces it sees. When off, the photos start straight away with no zoom.
+          </p>
+
           <div className={styles.field}>
             <label htmlFor="field-inactivity-timeout" className={styles.label}>
               Inactivity timeout (seconds)

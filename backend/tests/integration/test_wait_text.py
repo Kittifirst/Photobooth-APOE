@@ -123,6 +123,22 @@ def test_every_waiting_screen_carries_the_organizers_words_and_colours(
         assert refused.status_code == 422, wrong
 
 
+def test_the_zoom_step_is_on_until_the_event_switches_it_off(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    headers = login(kiosk_client, container)
+    profile = kiosk_client.post(PROFILES, json=body(), headers=headers).json()
+    assert profile["settings"]["zoom_step"] is True
+    assert activate(kiosk_client, headers, profile).status_code == 200
+    assert kiosk_client.get(MENU).json()["zoom_step"] is True
+
+    profile = kiosk_client.get(f"{PROFILES}/{profile['id']}", headers=headers).json()
+    saved = put(kiosk_client, headers, profile, zoom_step=False)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["settings"]["zoom_step"] is False
+    assert kiosk_client.get(MENU).json()["zoom_step"] is False
+
+
 def _gif() -> bytes:
     import io
 

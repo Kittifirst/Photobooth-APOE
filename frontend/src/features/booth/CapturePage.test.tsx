@@ -87,6 +87,7 @@ const MENU: FrameMenu = {
   start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
+  zoom_step: true,
   wait_text: '',
   wait_style: 'santa',
   wait_background_url: null,
@@ -316,6 +317,18 @@ describe('CapturePage (booth)', () => {
     expect(screen.queryByRole('slider', { name: 'Zoom' })).not.toBeInTheDocument()
     await oneShot()
     expect(sent).toHaveLength(1)
+  })
+
+  it('has no zoom step when the event switched it off', async () => {
+    const booth = server(visit({ expected_captures: 1 }))
+    const { sent } = renderCapture(async (path, init) => {
+      if (path === '/api/booth/frames') return json({ ...MENU, zoom_step: false })
+      return booth.handler(path, init)
+    }, { chooseZoom: true })
+    expect(await screen.findByRole('heading', { name: 'Look at the camera' })).toBeInTheDocument()
+    expect(screen.queryByRole('slider', { name: 'Zoom' })).not.toBeInTheDocument()
+    await oneShot()
+    expect(sent[0]?.bytes).toBe('photo-1')
   })
 
   it('goes straight on when the guest does not touch the zoom', async () => {

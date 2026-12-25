@@ -200,6 +200,7 @@ class ProfileSettings:
     allow_surprise_me: bool = False
     countdown_seconds: int = COUNTDOWN_SECONDS
     mirror: bool = True
+    zoom_step: bool = True  # the guest picks how close the photos are, before the first one
     inactivity_timeout_s: int = 120
     retake_mode: RetakeMode = RetakeMode.PER_PHOTO
     retakes_per_photo: int = RETAKES_PER_PHOTO

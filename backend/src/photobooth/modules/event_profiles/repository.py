@@ -171,6 +171,10 @@ class EventProfileRow(Base):
     wait_front_asset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     # Migration 0024: letters, years, greeting and wishes of the New Year screens (JSON).
     wait_look: Mapped[str] = mapped_column(Text, nullable=False, default="{}", server_default="{}")
+    # Migration 0026: the "How close?" step before the first photo.
+    zoom_step: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="1"
+    )
     # Migration 0021: the words above the waiting animation (empty: none).
     wait_text: Mapped[str] = mapped_column(
         String(80), nullable=False, default="", server_default=""
@@ -205,6 +209,7 @@ class EventProfileRow(Base):
         self.theme = _theme_json(settings.theme)
         self.countdown_seconds = settings.countdown_seconds
         self.mirror = settings.mirror
+        self.zoom_step = settings.zoom_step
         self.inactivity_timeout_s = settings.inactivity_timeout_s
         self.retake_mode = settings.retake_mode.value
         self.retakes_per_photo = settings.retakes_per_photo
@@ -241,6 +246,7 @@ class EventProfileRow(Base):
                 allow_surprise_me=self.allow_surprise_me,
                 countdown_seconds=self.countdown_seconds,
                 mirror=self.mirror,
+                zoom_step=self.zoom_step,
                 inactivity_timeout_s=self.inactivity_timeout_s,
                 retake_mode=RetakeMode(self.retake_mode),
                 retakes_per_photo=self.retakes_per_photo,

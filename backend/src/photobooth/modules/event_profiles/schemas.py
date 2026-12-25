@@ -233,6 +233,10 @@ class ProfileSettingsBody(BaseModel):
         description="Seconds counted down before each photo (whole number)",
     )
     mirror: bool = True
+    zoom_step: bool = Field(
+        default=True,
+        description="Before the first photo the guest picks how close the photos are",
+    )
     inactivity_timeout_s: int = Field(default=120, ge=INACTIVITY_MIN_S, le=INACTIVITY_MAX_S)
     retake_mode: RetakeMode = RetakeMode.PER_PHOTO
     retakes_per_photo: int = Field(
@@ -330,6 +334,7 @@ class ProfileSettingsBody(BaseModel):
             allow_surprise_me=self.allow_surprise_me,
             countdown_seconds=self.countdown_seconds,
             mirror=self.mirror,
+            zoom_step=self.zoom_step,
             inactivity_timeout_s=self.inactivity_timeout_s,
             retake_mode=self.retake_mode,
             retakes_per_photo=self.retakes_per_photo,
@@ -365,6 +370,7 @@ class ProfileSettingsBody(BaseModel):
             allow_surprise_me=settings.allow_surprise_me,
             countdown_seconds=settings.countdown_seconds,
             mirror=settings.mirror,
+            zoom_step=settings.zoom_step,
             inactivity_timeout_s=settings.inactivity_timeout_s,
             retake_mode=settings.retake_mode,
             retakes_per_photo=settings.retakes_per_photo,

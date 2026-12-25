@@ -130,6 +130,7 @@ class BoothService:
             theme_tokens=offer.theme_tokens,
             start_screen=self._start_screen(offer),
             countdown_seconds=offer.countdown_seconds,
+            zoom_step=offer.zoom_step,
             footer=self._footer(offer),
             wait_text=offer.wait_text.strip(),
             wait_style=offer.wait_style,
