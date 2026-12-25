@@ -33,6 +33,7 @@ from photobooth.modules.event_profiles.domain import (
     WAIT_WISH_MAX,
     WAIT_WISHES,
     WAIT_YEAR_MAX,
+    CameraZoom,
     DeliveryMode,
     EventProfile,
     FooterMode,
@@ -43,7 +44,6 @@ from photobooth.modules.event_profiles.domain import (
     WaitFont,
     WaitFrame,
     WaitLook,
-    CameraZoom,
     WaitStyle,
 )
 from photobooth.modules.themes.domain import (

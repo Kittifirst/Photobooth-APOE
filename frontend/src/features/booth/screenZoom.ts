@@ -66,7 +66,7 @@ export function useScreenZoom(screen: HTMLElement | null, enabled: boolean) {
 
     let pinch: { view: ScreenView; middle: { x: number; y: number }; apart: number } | null = null
     const two = (event: TouchEvent) => {
-      const [a, b] = [event.touches[0]!, event.touches[1]!]
+      const [a, b] = [event.touches[0] as Touch, event.touches[1] as Touch]
       return {
         middle: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 },
         apart: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),

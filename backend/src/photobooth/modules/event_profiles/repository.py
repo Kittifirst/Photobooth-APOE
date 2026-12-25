@@ -45,6 +45,7 @@ from photobooth.modules.event_profiles.domain import (
     FOOTER_TEXT,
     NO_SIZES_FOR_ACTIVE,
     RETAKES_PER_PHOTO,
+    CameraZoom,
     DeliveryMode,
     EventProfile,
     EventProfileRepository,
@@ -59,7 +60,6 @@ from photobooth.modules.event_profiles.domain import (
     WaitFont,
     WaitFrame,
     WaitLook,
-    CameraZoom,
     WaitStyle,
 )
 from photobooth.modules.themes.domain import EventTheme, ThemeSource
