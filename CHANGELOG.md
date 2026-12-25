@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 · Claude (who is playing?)
+
+- After Start, the booth can ask "Who is playing?": the guest taps their face among the people the camera sees at this booth's place, or skips. With no answer in time the closest face is used and marked as a guess.
+- The face app switches this on or off per place and sets the waiting time. The booth needs its place chosen in Admin, Face Gate. When the face app is off, slow or has no places, the booth starts as before.
+- The booth tells the face app when the visit starts and ends (codename ids only, no photos are stored by the booth).
+
 ## 2026-12-25 · Claude (file guard)
 
 - The full backend tests pass again: the file guard now accepts the waiting-screen videos and the face model that are already in the project. It lists each file by name, so any new large or binary file is still refused.

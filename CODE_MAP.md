@@ -467,9 +467,13 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `FrameSelectPage.test.tsx` - (no header line - add one)
 - `FrameSelectPage.tsx` - (no header line - add one)
 - `PhotoDialog.tsx` - (no header line - add one)
+- `PlayerPickerOverlay.module.css` - "Who is playing?" dialog styles.
+- `PlayerPickerOverlay.test.tsx` - Tests of the "Who is playing?" dialog and the start screen around it.
+- `PlayerPickerOverlay.tsx` - "Who is playing?": the guest taps their own face among the people the camera sees.
 - `PhotoWait.tsx` - The photo-waiting screen: plays the look the event chose (Santa, snowman, gift box or Valentine carousel) in a frame.
 - `boothMenu.ts` - (no header line - add one)
 - `boothServices.ts` - (no header line - add one)
+- `playReport.ts` - Tells the face app when a visit starts and ends, and who the guest said they are.
 - `boothZoom.test.ts` - (no header line - add one)
 - `boothZoom.ts` - (no header line - add one)
 - `colorMatrix.node.test.ts` - (no header line - add one)

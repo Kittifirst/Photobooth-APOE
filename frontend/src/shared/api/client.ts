@@ -26,6 +26,25 @@ export interface FaceGateStatus {
   enabled: boolean
 }
 
+export interface PlayerChoice {
+  id: string
+  codename: string
+  photo: string
+  closest: boolean
+}
+
+export interface PlayerList {
+  picker: { enabled: boolean; timeout_s: number }
+  people: PlayerChoice[]
+}
+
+export interface PlayReport {
+  play_id: string
+  event: 'start' | 'end'
+  players: string[]
+  guessed: boolean
+}
+
 export interface FaceGateCheck {
   allowed: boolean
   outcome: 'disabled' | 'matched' | 'denied' | 'bypass' | 'offline'
@@ -148,6 +167,10 @@ export function createApiClient(
     faceGateCheck: () => postJson<FaceGateCheck>('/api/booth/face-gate/check', { camera: '' }),
     faceGateBypass: (code: string) =>
       postJson<FaceGateCheck>('/api/booth/face-gate/bypass', { code }),
+    /** "Who is playing?": who the camera sees at this booth's place, if the face app asks. */
+    boothPlayers: () => getJson<PlayerList>('/api/booth/face-gate/players'),
+    reportPlay: (report: PlayReport) =>
+      postJson<{ ok: boolean }>('/api/booth/face-gate/plays', report),
     /** Frames the active event offers to participants, in display order (404: no active event). */
     frameMenu: () => getJson<FrameMenu>('/api/booth/frames'),
 
