@@ -137,6 +137,9 @@ class BoothService:
             wait_middle_version=self._version(offer, "wait_middle"),
             wait_front_version=self._version(offer, "wait_front"),
             wait_look=offer.wait_look,
+            page_zoom_locked=offer.page_zoom_locked,
+            camera_zoom_mode=offer.camera_zoom_mode,
+            camera_zoom=offer.camera_zoom,
         )
 
     def _offered(self, frame_id: str) -> BoothFrame:

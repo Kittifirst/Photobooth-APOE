@@ -632,6 +632,65 @@ function ProfileEditorForm({
             When on, the live camera preview works like a mirror.
           </p>
 
+          <Switch
+            checked={settings.page_zoom_locked}
+            disabled={isDeleted}
+            onChange={(locked) => setSettings((current) => ({ ...current, page_zoom_locked: locked }))}
+            describedBy="help-zoom-lock"
+          >
+            Stop the booth screen from zooming
+          </Switch>
+          <p id="help-zoom-lock" className={styles.helperText}>
+            When off, guests may zoom the booth screen (pinch, or Ctrl and scroll or +/−) and a
+            “Normal size” button puts it back. When on, the screen cannot be zoomed.
+          </p>
+
+          <fieldset className={styles.fieldset} disabled={isDeleted} aria-describedby="help-camera-zoom">
+            <legend className={styles.legend}>Camera zoom</legend>
+            {(
+              [
+                ['off', 'Off: photos are taken as the camera sees'],
+                ['fixed', 'Set here: the same zoom for every guest'],
+                ['guest', 'Guests choose before their first photo'],
+              ] as const
+            ).map(([mode, text]) => (
+              <label key={mode} className={styles.radioLabel}>
+                <input
+                  type="radio"
+                  name="camera_zoom_mode"
+                  value={mode}
+                  checked={settings.camera_zoom_mode === mode}
+                  onChange={() => setSettings((current) => ({ ...current, camera_zoom_mode: mode }))}
+                  className={styles.radio}
+                />
+                {text}
+              </label>
+            ))}
+            <p id="help-camera-zoom" className={styles.helperText}>
+              How close the photos are. This does not change the size of the booth screen.
+            </p>
+          </fieldset>
+          {settings.camera_zoom_mode === 'fixed' && (
+            <div className={styles.field}>
+              <label htmlFor="field-camera-zoom" className={styles.label}>
+                Zoom: {(settings.camera_zoom ?? 1).toFixed(1)}×
+              </label>
+              <input
+                id="field-camera-zoom"
+                type="range"
+                min={1}
+                max={3}
+                step={0.1}
+                value={settings.camera_zoom ?? 1}
+                onChange={(e) => {
+                  const zoom = Number(e.target.value)
+                  setSettings((current) => ({ ...current, camera_zoom: zoom }))
+                }}
+                disabled={isDeleted}
+              />
+            </div>
+          )}
+
           <div className={styles.field}>
             <label htmlFor="field-inactivity-timeout" className={styles.label}>
               Inactivity timeout (seconds)

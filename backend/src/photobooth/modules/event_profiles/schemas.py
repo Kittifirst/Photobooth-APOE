@@ -33,6 +33,7 @@ from photobooth.modules.event_profiles.domain import (
     WAIT_WISH_MAX,
     WAIT_WISHES,
     WAIT_YEAR_MAX,
+    CameraZoom,
     DeliveryMode,
     EventProfile,
     FooterMode,
@@ -225,6 +226,13 @@ class ProfileSettingsBody(BaseModel):
     allow_surprise_me: bool = Field(
         default=False, description="Offer a random 'Surprise me' choice (needs two frames)"
     )
+    page_zoom_locked: bool = Field(
+        default=True, description="The booth screen itself cannot be zoomed"
+    )
+    camera_zoom_mode: CameraZoom = Field(
+        default=CameraZoom.OFF, description="Camera zoom: off, a fixed value, or the guest's choice"
+    )
+    camera_zoom: float = Field(default=1.0, ge=1.0, le=3.0, description="Used when fixed")
     countdown_seconds: int = Field(
         default=COUNTDOWN_SECONDS,
         ge=COUNTDOWN_MIN_S,
@@ -328,6 +336,9 @@ class ProfileSettingsBody(BaseModel):
             theme=default_theme() if self.theme is None else self.theme.to_domain(),
             enabled_layouts=layouts,
             allow_surprise_me=self.allow_surprise_me,
+            page_zoom_locked=self.page_zoom_locked,
+            camera_zoom_mode=self.camera_zoom_mode,
+            camera_zoom=self.camera_zoom,
             countdown_seconds=self.countdown_seconds,
             mirror=self.mirror,
             inactivity_timeout_s=self.inactivity_timeout_s,
@@ -363,6 +374,9 @@ class ProfileSettingsBody(BaseModel):
             theme=EventThemeBody.of(settings.theme),
             enabled_layouts=list(settings.enabled_layouts),
             allow_surprise_me=settings.allow_surprise_me,
+            page_zoom_locked=settings.page_zoom_locked,
+            camera_zoom_mode=settings.camera_zoom_mode,
+            camera_zoom=settings.camera_zoom,
             countdown_seconds=settings.countdown_seconds,
             mirror=settings.mirror,
             inactivity_timeout_s=settings.inactivity_timeout_s,

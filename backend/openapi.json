@@ -430,6 +430,16 @@
         "title": "CameraSourceResponse",
         "type": "object"
       },
+      "CameraZoom": {
+        "description": "Who sets how close the photos are.",
+        "enum": [
+          "off",
+          "fixed",
+          "guest"
+        ],
+        "title": "CameraZoom",
+        "type": "string"
+      },
       "CaptureResponse": {
         "properties": {
           "attempt_no": {
@@ -1161,6 +1171,23 @@
             "title": "Allow Surprise Me",
             "type": "boolean"
           },
+          "camera_zoom": {
+            "default": 1.0,
+            "description": "The camera zoom when the mode is fixed",
+            "title": "Camera Zoom",
+            "type": "number"
+          },
+          "camera_zoom_mode": {
+            "default": "off",
+            "description": "Who sets how close the photos are",
+            "enum": [
+              "off",
+              "fixed",
+              "guest"
+            ],
+            "title": "Camera Zoom Mode",
+            "type": "string"
+          },
           "countdown_seconds": {
             "description": "Seconds counted down before each photo",
             "title": "Countdown Seconds",
@@ -1184,6 +1211,12 @@
             },
             "title": "Layouts",
             "type": "array"
+          },
+          "page_zoom_locked": {
+            "default": true,
+            "description": "Keep the booth page from zooming",
+            "title": "Page Zoom Locked",
+            "type": "boolean"
           },
           "start_screen": {
             "$ref": "#/components/schemas/StartScreenResponse"
@@ -2039,6 +2072,19 @@
             ],
             "title": "Background Asset Id"
           },
+          "camera_zoom": {
+            "default": 1.0,
+            "description": "Used when fixed",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Camera Zoom",
+            "type": "number"
+          },
+          "camera_zoom_mode": {
+            "$ref": "#/components/schemas/CameraZoom",
+            "default": "off",
+            "description": "Camera zoom: off, a fixed value, or the guest's choice"
+          },
           "countdown_seconds": {
             "default": 5,
             "description": "Seconds counted down before each photo (whole number)",
@@ -2147,6 +2193,12 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "page_zoom_locked": {
+            "default": true,
+            "description": "The booth screen itself cannot be zoomed",
+            "title": "Page Zoom Locked",
+            "type": "boolean"
           },
           "retake_limit": {
             "$ref": "#/components/schemas/RetakeLimit",
@@ -2300,6 +2352,19 @@
             ],
             "title": "Background Asset Id"
           },
+          "camera_zoom": {
+            "default": 1.0,
+            "description": "Used when fixed",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Camera Zoom",
+            "type": "number"
+          },
+          "camera_zoom_mode": {
+            "$ref": "#/components/schemas/CameraZoom",
+            "default": "off",
+            "description": "Camera zoom: off, a fixed value, or the guest's choice"
+          },
           "countdown_seconds": {
             "default": 5,
             "description": "Seconds counted down before each photo (whole number)",
@@ -2399,6 +2464,12 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "page_zoom_locked": {
+            "default": true,
+            "description": "The booth screen itself cannot be zoomed",
+            "title": "Page Zoom Locked",
+            "type": "boolean"
           },
           "retake_limit": {
             "$ref": "#/components/schemas/RetakeLimit",
@@ -2543,6 +2614,19 @@
             ],
             "title": "Background Asset Id"
           },
+          "camera_zoom": {
+            "default": 1.0,
+            "description": "Used when fixed",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Camera Zoom",
+            "type": "number"
+          },
+          "camera_zoom_mode": {
+            "$ref": "#/components/schemas/CameraZoom",
+            "default": "off",
+            "description": "Camera zoom: off, a fixed value, or the guest's choice"
+          },
           "countdown_seconds": {
             "default": 5,
             "description": "Seconds counted down before each photo (whole number)",
@@ -2644,6 +2728,12 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "page_zoom_locked": {
+            "default": true,
+            "description": "The booth screen itself cannot be zoomed",
+            "title": "Page Zoom Locked",
+            "type": "boolean"
           },
           "retake_limit": {
             "$ref": "#/components/schemas/RetakeLimit",

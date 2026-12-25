@@ -32,6 +32,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `0020_retake_limit.py` - Whether an event's retake number is per photo or for the whole visit.
 - `0024_wait_look.py` - Adds the letters, years, greeting and wishes of the New Year waiting screens.
 - `0025_wait_layers.py` - Adds the middle and front picture layers (picture or GIF) of the waiting screen.
+- `0026_zoom_settings.py` - Whether the booth screen can be zoomed, and who sets the camera zoom.
 
 ## backend/src/photobooth/
 
@@ -485,6 +486,8 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `kiosk.test.tsx` - (no header line - add one)
 - `kiosk.ts` - (no header line - add one)
 - `stickerGesture.test.ts` - (no header line - add one)
+- `screenZoom.test.tsx` - Tests that the booth screen zooms, goes back with one button, and can be locked.
+- `screenZoom.ts` - The booth's own zoom of its screen: pinch or Ctrl + wheel to look closer, one button to go back.
 - `stickerGesture.ts` - (no header line - add one)
 - `useActivityToolbarTheme.ts` - Shares the booth's colours and backdrop with the MICE activity toolbar when the Hub embeds this booth.
 - `useBackToActivities.ts` - (no header line - add one)

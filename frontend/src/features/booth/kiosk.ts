@@ -52,17 +52,47 @@ export function grantsActivation(event: Event): boolean {
   return false
 }
 
+/** The keys that, with Ctrl (or Cmd), change a browser's page zoom. */
+export const ZOOM_KEYS = new Set(['+', '=', '-', '_', '0'])
+
 /**
- * While the booth is on screen: no page zoom, no long-press menu, no dragging pictures out, and,
- * for the real booth (`fullscreen`), the next touch after fullscreen was left asks for it again.
- * Everything is put back when the booth is left (Admin keeps its normal behaviour).
+ * Stops the browser's own page zoom, and returns the undo: a web page can not put that zoom back,
+ * so the booth zooms its screen itself (screenZoom.ts). A desktop browser ignores the viewport's
+ * no-zoom request, so pinches (touch-action, which leaves panning and sliders alone), Ctrl + wheel
+ * (also a touchpad pinch) and the Ctrl +/- keys are each refused too.
+ */
+function lockPageZoom(): () => void {
+  const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+  const before = viewport?.getAttribute('content') ?? null
+  viewport?.setAttribute('content', NO_ZOOM)
+  const page = document.documentElement
+  const touchBefore = page.style.touchAction
+  page.style.touchAction = 'pan-x pan-y'
+
+  const wheel = (event: WheelEvent) => {
+    if (event.ctrlKey) event.preventDefault()
+  }
+  const key = (event: KeyboardEvent) => {
+    if ((event.ctrlKey || event.metaKey) && ZOOM_KEYS.has(event.key)) event.preventDefault()
+  }
+  document.addEventListener('wheel', wheel, { passive: false, capture: true })
+  document.addEventListener('keydown', key, { capture: true })
+  return () => {
+    if (viewport && before !== null) viewport.setAttribute('content', before)
+    page.style.touchAction = touchBefore
+    document.removeEventListener('wheel', wheel, { capture: true })
+    document.removeEventListener('keydown', key, { capture: true })
+  }
+}
+
+/**
+ * While the booth is on screen: no browser zoom, no long-press menu, no dragging pictures out,
+ * and, for the real booth (`fullscreen`), the next touch after fullscreen was left asks for it
+ * again. Everything is put back when the booth is left (Admin keeps its normal behaviour).
  */
 export function useKioskMode(fullscreen: boolean): void {
+  useEffect(() => lockPageZoom(), [])
   useEffect(() => {
-    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
-    const before = viewport?.getAttribute('content') ?? null
-    viewport?.setAttribute('content', NO_ZOOM)
-
     const refuse = (event: Event) => event.preventDefault()
     const touched = (event: Event) => {
       if (fullscreen && grantsActivation(event)) enterFullscreen()
@@ -72,7 +102,6 @@ export function useKioskMode(fullscreen: boolean): void {
     document.addEventListener('pointerdown', touched, { capture: true })
     document.addEventListener('pointerup', touched, { capture: true })
     return () => {
-      if (viewport && before !== null) viewport.setAttribute('content', before)
       document.removeEventListener('contextmenu', refuse)
       document.removeEventListener('dragstart', refuse)
       document.removeEventListener('pointerdown', touched, { capture: true })

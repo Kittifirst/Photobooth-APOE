@@ -256,6 +256,9 @@ def test_start_screen_gives_only_presentation_data(
         "wait_middle_url",
         "wait_front_url",
         "wait_look",
+        "page_zoom_locked",
+        "camera_zoom_mode",
+        "camera_zoom",
     }
     # No asset ids, storage, profile internals or admin-only texts reach participants.
     text = menu.text

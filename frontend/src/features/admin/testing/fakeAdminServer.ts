@@ -316,6 +316,9 @@ export class FakeAdminServer {
         background_url: null,
       },
       countdown_seconds: profile.settings.countdown_seconds,
+      page_zoom_locked: profile.settings.page_zoom_locked,
+      camera_zoom_mode: profile.settings.camera_zoom_mode,
+      camera_zoom: profile.settings.camera_zoom,
     }
   }
 
@@ -360,6 +363,9 @@ export class FakeAdminServer {
         theme: defaultTheme(),
         enabled_layouts: this.templates.map((t) => t.key),
         allow_surprise_me: false,
+        page_zoom_locked: true,
+        camera_zoom_mode: 'off',
+        camera_zoom: 1,
         countdown_seconds: 5,
         mirror: true,
         inactivity_timeout_s: 120,
