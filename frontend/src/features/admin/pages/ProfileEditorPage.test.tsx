@@ -47,8 +47,8 @@ describe('ProfileEditorPage', () => {
     const preview = screen.getByTestId('event-preview')
     expect(within(preview).getByRole('button', { name: 'Go' })).toBeInTheDocument()
     expect(within(preview).getByRole('img', { name: 'Event logo' })).toBeInTheDocument()
-    expect(within(preview).queryByText('Congratulations!')).toBeNull()
-    expect(within(preview).queryByText('Tap start when ready')).toBeNull()
+    expect(within(preview).getByText('Congratulations!')).toBeInTheDocument()
+    expect(within(preview).getByText('Tap start when ready')).toBeInTheDocument()
     expect(
       within(screen.getByTestId('preparation-preview')).getByText('Mirror: off'),
     ).toBeInTheDocument()
@@ -326,17 +326,19 @@ describe('ProfileEditorPage', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   }, FULL_FLOW)
 
-  it('shows only the background, one logo and the Start button on the start screen', async () => {
+  it('shows the background, logo, title, subtitle and Start button on the start screen', async () => {
     const server = signedInServer()
-    const wedding = server.seedProfile({ name: 'Wedding', title: 'Big day', subtitle: 'Smile' })
+    const wedding = server.seedProfile({ name: 'Wedding', title: 'Big day', subtitle: 'Smile\nHave fun' })
     renderAdmin(`/admin/profiles/${wedding.id}`, { server })
     const start = await screen.findByTestId('start-screen')
     // No logo configured: the client's logo, never a broken image.
     expect(within(start).getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
+    expect(within(start).getByRole('heading', { name: 'Big day' })).toBeInTheDocument()
+    expect(within(start).getByText(/Smile/)).toHaveTextContent('Smile Have fun')
     expect(within(start).getAllByRole('button')).toHaveLength(1)
     expect(within(start).getByRole('button')).toHaveTextContent(wedding.settings.start_button_text || 'Start')
     const preview = screen.getByTestId('event-preview')
-    for (const gone of ['Big day', 'Smile', 'Back', 'Print', 'Email for your photos', 'Your photos are ready.']) {
+    for (const gone of ['Back', 'Print', 'Email for your photos', 'Your photos are ready.']) {
       expect(within(preview).queryByText(gone)).toBeNull()
     }
     expect(within(preview).queryByRole('textbox')).toBeNull()

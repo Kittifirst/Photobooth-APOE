@@ -253,7 +253,8 @@ class ProfileSettings:
             stripped = value.strip()
             if not low <= len(stripped) <= high:
                 found.append(f"{label} must be {low}-{high} characters")
-            if any(ord(ch) < 32 for ch in value):
+            allowed_ws = ("\n", "\r", "\t") if label == "subtitle" else ()
+            if any(ord(ch) < 32 and ch not in allowed_ws for ch in value):
                 found.append(f"{label} must not contain control characters")
         found.extend(self.theme.problems())
         if len(set(self.enabled_layouts)) != len(self.enabled_layouts):

@@ -485,3 +485,30 @@ def test_start_notice_rejects_invalid_values(
 ) -> None:
     response = kiosk_client.post(BASE, json={**body(), "start_notice": bad_notice}, headers=admin)
     assert response.status_code == 422
+
+
+def test_subtitle_allows_newlines_and_reaches_booth_start_screen(
+    kiosk_client: TestClient, admin: dict[str, str]
+) -> None:
+    created = _create(
+        kiosk_client,
+        admin,
+        name="Multiline Event",
+        title="Welcome Guests",
+        subtitle="Line one\nLine two",
+    )
+    assert created["settings"]["subtitle"] == "Line one\nLine two"
+    assert kiosk_client.post(f"{BASE}/{created['id']}/activate", headers=admin).status_code == 200
+    menu = kiosk_client.get("/api/booth/frames")
+    assert menu.status_code == 200
+    start = menu.json()["start_screen"]
+    assert start["title"] == "Welcome Guests"
+    assert start["subtitle"] == "Line one\nLine two"
+
+    # Real non-printable control characters are still rejected.
+    bad = kiosk_client.post(
+        BASE,
+        json=body(name="Bad Ctrl", subtitle="Line one\x00bad"),
+        headers=admin,
+    )
+    assert bad.status_code == 422

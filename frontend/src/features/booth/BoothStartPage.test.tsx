@@ -46,6 +46,8 @@ function menu(start: FrameMenu['start_screen']): FrameMenu {
 
 const FULL = menu({
   start_button_text: "Let's go",
+  title: '',
+  subtitle: '',
   logo_url: '/api/booth/start/logo?v=abc',
   background_url: '/api/booth/start/background?v=def',
 })
@@ -96,7 +98,7 @@ describe('BoothStartPage (the real participant start screen)', () => {
   })
 
   it("uses the client's logo without an event logo and when the logo can not load", async () => {
-    renderBooth(() => json(menu({ start_button_text: 'Start', logo_url: null, background_url: null })))
+    renderBooth(() => json(menu({ start_button_text: 'Start', title: '', subtitle: '', logo_url: null, background_url: null })))
     const screenEl = await screen.findByRole('group', { name: 'Start screen' })
     expect(within(screenEl).getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
     expect(screenEl.style.backgroundImage).toBe('')

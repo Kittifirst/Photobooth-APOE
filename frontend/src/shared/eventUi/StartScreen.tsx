@@ -89,6 +89,8 @@ interface StartScreenProps {
   logoUrl?: string | null
   /** The profile's Start button text; "Start" when empty. */
   startText: string
+  title?: string | undefined
+  subtitle?: string | undefined
   notice?: NoticeLayout | undefined
   onMoveNotice?: MoveNotice | undefined
   inTestBooth?: boolean | undefined
@@ -113,6 +115,8 @@ export function StartScreen({
   backgroundImageUrl,
   logoUrl,
   startText,
+  title,
+  subtitle,
   notice,
   onMoveNotice,
   inTestBooth = false,
@@ -123,6 +127,8 @@ export function StartScreen({
 }: StartScreenProps) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null)
   const showLogo = Boolean(logoUrl) && failedLogo !== logoUrl
+  const heading = title?.trim() ?? ''
+  const body = subtitle?.trim() ?? ''
   return (
     <EventScreen
       tokens={tokens}
@@ -142,6 +148,12 @@ export function StartScreen({
           />
         ) : (
           <DefaultMark />
+        )}
+        {(heading || body) && (
+          <div className={styles.copy}>
+            {heading && <h2 className={styles.title}>{heading}</h2>}
+            {body && <p className={styles.subtitle}>{body}</p>}
+          </div>
         )}
         <EventButton
           variant="primary"

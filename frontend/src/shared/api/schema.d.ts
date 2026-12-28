@@ -3182,6 +3182,16 @@ export interface components {
             notice?: components["schemas"]["StartNotice"];
             /** Start Button Text */
             start_button_text: string;
+            /**
+             * Subtitle
+             * @default
+             */
+            subtitle: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
         };
         /** StartSessionBody */
         StartSessionBody: {

@@ -92,7 +92,7 @@ const MENU: FrameMenu = {
   camera_zoom_mode: 'off' as const,
   camera_zoom: 1,
   theme: { background: '#101418', heading: '#FFFFFF', primary_bg: '#AA3311', primary_text: '#FFFFFF' },
-  start_screen: { start_button_text: 'Start', logo_url: null, background_url: null },
+  start_screen: { start_button_text: 'Start', title: '', subtitle: '', logo_url: null, background_url: null },
   countdown_seconds: 3,
   footer: { mode: 'none', text: '', image_url: null, height_pct: 10 },
   wait_text: '',
