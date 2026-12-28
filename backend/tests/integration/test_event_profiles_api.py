@@ -433,6 +433,7 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
             "border_color": "#112233",
             "width_pct": 85,
             "min_height_px": 40,
+            "scroll": True,
         },
         "displays": {
             "2160x3840": {
@@ -446,6 +447,7 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
                 "border_color": None,
                 "width_pct": 0,
                 "min_height_px": 0,
+                "scroll": False,
             }
         },
         "image_asset_id": None,
@@ -481,7 +483,7 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
 @pytest.mark.parametrize(
     "bad_notice",
     [
-        {"default": {"text": "x" * 241}},
+        {"default": {"text": "x" * 2001}},
         {"default": {"color": "red"}},
         {"default": {"size": 5}},
         {"default": {"size": 65}},

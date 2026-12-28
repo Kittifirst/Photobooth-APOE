@@ -2293,6 +2293,11 @@ export interface components {
              */
             min_height_px: number;
             /**
+             * Scroll
+             * @default false
+             */
+            scroll: boolean;
+            /**
              * Size
              * @default 16
              */

@@ -67,20 +67,24 @@ function Notice({
           ? '#000000'
           : '#ffffff'
   const imageOnlyUnboxed = hasImage && !hasText && notice.bg_mode === 'transparent' && !notice.border_color
+  const scrollText = notice.text.replace(/\s*\n+\s*/g, '  •  ')
+  const scrollSeconds = Math.max(8, Math.round(scrollText.length * 0.18))
   return (
     <div className={styles.noticeArea} data-test-booth={inTestBooth ? '' : undefined}>
       <div
         className={styles.notice}
         data-testid="start-notice"
         data-editing={onMove ? '' : undefined}
+        data-scroll={notice.scroll ? '' : undefined}
         style={{
           '--notice-x': notice.x + '%',
           '--notice-y': notice.y + '%',
+          '--notice-scroll-duration': `${scrollSeconds}s`,
           color,
           backgroundColor,
           border: notice.border_color ? `2px solid ${notice.border_color}` : undefined,
           fontSize: notice.size,
-          width: notice.width_pct > 0 ? notice.width_pct + '%' : undefined,
+          width: notice.width_pct > 0 ? notice.width_pct + '%' : notice.scroll ? '100%' : undefined,
           minHeight: notice.min_height_px > 0 ? notice.min_height_px : undefined,
           padding: imageOnlyUnboxed ? 0 : undefined,
         } as CSSProperties}
@@ -95,7 +99,19 @@ function Notice({
         }
       >
         {imageUrl && <img className={styles.noticeImage} src={imageUrl} alt="" draggable={false} />}
-        {hasText && <p className={styles.noticeText}>{notice.text}</p>}
+        {hasText &&
+          (notice.scroll ? (
+            <div className={styles.noticeMarquee}>
+              <div className={styles.noticeMarqueeTrack}>
+                <span className={styles.noticeMarqueeItem}>{scrollText}</span>
+                <span className={styles.noticeMarqueeItem} aria-hidden="true">
+                  {scrollText}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className={styles.noticeText}>{notice.text}</p>
+          ))}
       </div>
     </div>
   )

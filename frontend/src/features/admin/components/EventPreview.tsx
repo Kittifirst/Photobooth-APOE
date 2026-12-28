@@ -401,11 +401,12 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
             {!override && overrideLimit && ' Remove a custom size to add another.'}
           </p>
           <label>
-            Notice text
+            Notice text ({notice.text.length}/2000)
             <textarea
+              aria-label="Notice text"
               value={notice.text}
-              maxLength={240}
-              rows={2}
+              maxLength={2000}
+              rows={3}
               placeholder="Leave blank to hide text"
               onChange={(event) => updateNotice({ text: event.target.value })}
             />
@@ -460,6 +461,14 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
                 />
               </label>
             )}
+            <label className={styles.noticeOverride}>
+              <input
+                type="checkbox"
+                checked={notice.scroll}
+                onChange={(event) => updateNotice({ scroll: event.target.checked })}
+              />
+              Scroll text
+            </label>
             <label className={styles.noticeOverride}>
               <input
                 type="checkbox"

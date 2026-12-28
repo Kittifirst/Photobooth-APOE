@@ -165,6 +165,43 @@
   white-space: pre-line;
 }
 
+.noticeMarquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+.noticeMarqueeTrack {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  animation: noticeScroll var(--notice-scroll-duration, 16s) linear infinite;
+}
+
+.noticeMarqueeItem {
+  padding-right: 3em;
+}
+
+@keyframes noticeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noticeMarqueeTrack {
+    animation: none;
+    white-space: pre-line;
+    width: auto;
+  }
+  .noticeMarqueeItem[aria-hidden='true'] {
+    display: none;
+  }
+}
+
 .noticeImage {
   display: block;
   width: 100%;

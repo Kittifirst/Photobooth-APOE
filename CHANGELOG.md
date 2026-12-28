@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 · Gemini (Longer Start screen notice & scrolling ticker option)
+
+- Increased Start screen notice text limit from 240 to 2,000 characters.
+- Added an optional **Scroll text** toggle on the Start screen notice (GPU `transform` seamless marquee, respecting `prefers-reduced-motion`).
+
 ## 2026-12-28 · Gemini (Start screen notice styling, image & expanded preview)
 
 - Added an **Expand** preview dialog in Event Profile editor so organizers can inspect the screen large and drag the Start screen notice accurately.
