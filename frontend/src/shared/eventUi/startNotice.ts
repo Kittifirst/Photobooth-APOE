@@ -13,9 +13,14 @@ export const DEFAULT_NOTICE: NoticeLayout = {
   bg_mode: 'auto',
   bg_color: '#ffffff',
   border_color: null,
+  text_outline: null,
   width_pct: 0,
   min_height_px: 0,
   scroll: false,
+}
+
+export function headerTextFor(notice?: StartNotice | null): string {
+  return (notice?.header_text ?? 'Photobooth').trim()
 }
 
 export function noticeForDisplay(

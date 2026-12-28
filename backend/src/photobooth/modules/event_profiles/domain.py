@@ -246,7 +246,7 @@ class ProfileSettings:
         found: list[str] = []
         for label, value, low, high in (
             ("name", self.name, 1, NAME_MAX_LENGTH),
-            ("title", self.title, 1, 120),
+            ("title", self.title, 0, 120),
             ("subtitle", self.subtitle, 0, 240),
             ("start_button_text", self.start_button_text, 1, 40),
         ):

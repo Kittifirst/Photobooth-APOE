@@ -105,12 +105,11 @@ describe('ProfileEditorPage', () => {
     const items = within(dialog).getAllByRole('listitem').map((li) => li.textContent)
     expect(items).toEqual([
       'Profile name is required.',
-      'Title is required.',
       'Inactivity timeout must be between 30 and 900 seconds.',
     ])
     expect(server.requests.some((r) => r.method === 'POST' && r.path === '/api/admin/profiles')).toBe(false)
     // Every problem field is highlighted inline as well.
-    for (const label of ['Profile name', 'Title', 'Inactivity timeout (seconds)']) {
+    for (const label of ['Profile name', 'Inactivity timeout (seconds)']) {
       expect(screen.getByLabelText(label)).toHaveAttribute('aria-invalid', 'true')
     }
     expect(screen.getByLabelText('Profile name')).toHaveAccessibleDescription(
@@ -124,13 +123,13 @@ describe('ProfileEditorPage', () => {
     // Fixing a field removes its highlight at once.
     await userEvent.type(screen.getByLabelText('Profile name'), 'Fixed')
     expect(screen.getByLabelText('Profile name')).not.toHaveAttribute('aria-invalid')
-    expect(screen.getByLabelText('Title')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Inactivity timeout (seconds)')).toHaveAttribute('aria-invalid', 'true')
 
     // Closing the pop-up (Escape) also lands on the first remaining problem.
     await userEvent.click(screen.getByRole('button', { name: 'Save profile' }))
     await screen.findByRole('alertdialog', { name: 'Some information is missing or invalid' })
     await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(screen.getByLabelText('Title')).toHaveFocus())
+    await waitFor(() => expect(screen.getByLabelText('Inactivity timeout (seconds)')).toHaveFocus())
   }, FULL_FLOW)
 
   it('refuses unsupported or oversized images before uploading', async () => {

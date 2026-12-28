@@ -79,7 +79,6 @@ describe('placeholder and helper text', () => {
     const text =
       (await screen.findByRole('alertdialog', { name: 'Some information is missing or invalid' })).textContent ?? ''
     expect(text).toContain('Profile name is required.')
-    expect(text).toContain('Title is required.')
     expect(text).toContain('Inactivity timeout must be between 30 and 900 seconds.')
     expect(server.profiles.size).toBe(0)
   })
