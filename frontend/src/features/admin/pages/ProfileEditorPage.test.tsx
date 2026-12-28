@@ -342,4 +342,31 @@ describe('ProfileEditorPage', () => {
     expect(within(preview).queryByRole('textbox')).toBeNull()
     expect(within(preview).queryByText(/frames? to choose from/)).toBeNull()
   }, FULL_FLOW)
+
+  it('edits notice text, size, position and per-display overrides while matching 4K kiosk zoom', async () => {
+    const server = signedInServer()
+    const event = server.seedProfile({ name: 'Research Fair', title: 'Welcome' })
+    renderAdmin(`/admin/profiles/${event.id}`, { server })
+    await screen.findByTestId('start-notice')
+
+    const text = screen.getByLabelText('Notice text')
+    await userEvent.clear(text)
+    await userEvent.type(text, 'Default event notice')
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Common screen sizes' }), 'TV portrait 4K')
+    expect(screen.getByTestId('preview-viewport')).toHaveAttribute('data-booth-zoom', '3.6')
+    await userEvent.click(screen.getByRole('checkbox', { name: /Customize for 2160 × 3840/ }))
+    await userEvent.clear(text)
+    await userEvent.type(text, '4K portrait notice')
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Common screen sizes' }), 'Kiosk landscape')
+    expect(screen.getByTestId('preview-viewport')).toHaveAttribute('data-booth-zoom', '1')
+    expect(screen.getByTestId('start-notice')).toHaveTextContent('Default event notice')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save profile' }))
+    expect(await screen.findByRole('alertdialog', { name: 'Saved' })).toBeInTheDocument()
+    const saved = server.profiles.get(event.id)
+    expect(saved?.settings.start_notice?.default?.text).toBe('Default event notice')
+    expect(saved?.settings.start_notice?.displays?.['2160x3840']?.text).toBe('4K portrait notice')
+  }, FULL_FLOW)
 })

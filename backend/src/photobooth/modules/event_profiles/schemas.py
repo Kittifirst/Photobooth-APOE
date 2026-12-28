@@ -7,6 +7,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from photobooth.core.start_notice import StartNotice
 from photobooth.modules.event_profiles.domain import (
     COUNTDOWN_MAX_S,
     COUNTDOWN_MIN_S,
@@ -210,6 +211,13 @@ class ProfileSettingsBody(BaseModel):
     title: str = Field(min_length=1, max_length=120, description="Preparation screen title")
     subtitle: str = Field(default="", max_length=240, description="Preparation screen text")
     start_button_text: str = Field(default="Start", min_length=1, max_length=40)
+    start_notice: StartNotice | None = Field(
+        default=None,
+        description=(
+            "Optional Start-screen notice and per-display overrides. "
+            "Omit on update to keep existing."
+        ),
+    )
     logo_asset_id: AssetId | None = None
     background_asset_id: AssetId | None = None
     theme: EventThemeBody | None = Field(
@@ -324,13 +332,20 @@ class ProfileSettingsBody(BaseModel):
         ),
     )
 
-    def to_domain(self, default_layouts: tuple[str, ...] = ()) -> ProfileSettings:
+    def to_domain(
+        self, default_layouts: tuple[str, ...] = (), fallback_notice: StartNotice | None = None
+    ) -> ProfileSettings:
         layouts = default_layouts if self.enabled_layouts is None else tuple(self.enabled_layouts)
         return ProfileSettings(
             name=self.name,
             title=self.title,
             subtitle=self.subtitle,
             start_button_text=self.start_button_text,
+            start_notice=(
+                self.start_notice
+                if self.start_notice is not None
+                else (fallback_notice if fallback_notice is not None else StartNotice())
+            ),
             logo_asset_id=self.logo_asset_id,
             background_asset_id=self.background_asset_id,
             theme=default_theme() if self.theme is None else self.theme.to_domain(),
@@ -369,6 +384,7 @@ class ProfileSettingsBody(BaseModel):
             title=settings.title,
             subtitle=settings.subtitle,
             start_button_text=settings.start_button_text,
+            start_notice=settings.start_notice,
             logo_asset_id=settings.logo_asset_id,
             background_asset_id=settings.background_asset_id,
             theme=EventThemeBody.of(settings.theme),
@@ -406,6 +422,7 @@ class ProfileSettingsResponse(ProfileSettingsBody):
 
     theme: EventThemeBody  # narrowed: never omitted in responses
     enabled_layouts: list[LayoutKey]  # narrowed: always the stored list
+    start_notice: StartNotice  # narrowed: always present in responses
     retention_policy_id: str | None = None  # the stored policy (never omitted once 0012 ran)
 
 

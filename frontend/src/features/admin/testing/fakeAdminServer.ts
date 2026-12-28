@@ -18,6 +18,7 @@ import type {
 import { ADMIN_CSRF_HEADER, presetTheme } from '../../../shared/api/adminClient'
 import type { Fetcher } from '../../../shared/api/client'
 import { DEVICE_KEY_HEADER } from '../../../shared/api/deviceKey'
+import { DEFAULT_NOTICE } from '../../../shared/eventUi/startNotice'
 import { DEFAULT_WAIT_LOOK } from '../../../shared/waitScreen'
 import { THEME_CATALOG } from './themeCatalog.fixture'
 
@@ -358,6 +359,7 @@ export class FakeAdminServer {
         title: 'Welcome',
         subtitle: '',
         start_button_text: 'Start',
+        start_notice: { default: { ...DEFAULT_NOTICE }, displays: {} },
         logo_asset_id: null,
         background_asset_id: null,
         theme: defaultTheme(),

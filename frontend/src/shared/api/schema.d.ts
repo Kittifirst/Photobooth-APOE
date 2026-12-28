@@ -2267,6 +2267,35 @@ export interface components {
             /** Width */
             width: number;
         };
+        /** NoticeLayout */
+        NoticeLayout: {
+            /**
+             * Color
+             * @default #a81728
+             */
+            color: string;
+            /**
+             * Size
+             * @default 16
+             */
+            size: number;
+            /**
+             * Text
+             * @default Research Data Notice
+             *     We collect data for research when you use this photo booth.
+             */
+            text: string;
+            /**
+             * X
+             * @default 100
+             */
+            x: number;
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
+        };
         /**
          * OutputResponse
          * @description One finished photo (a print, or one strip of a 2x6).
@@ -2492,6 +2521,8 @@ export interface components {
              * @default Start
              */
             start_button_text: string;
+            /** @description Optional Start-screen notice and per-display overrides. Omit on update to keep existing. */
+            start_notice?: components["schemas"]["StartNotice"] | null;
             /**
              * Subtitle
              * @description Preparation screen text
@@ -2645,6 +2676,7 @@ export interface components {
              * @default Start
              */
             start_button_text: string;
+            start_notice: components["schemas"]["StartNotice"];
             /**
              * Subtitle
              * @description Preparation screen text
@@ -2805,6 +2837,8 @@ export interface components {
              * @default Start
              */
             start_button_text: string;
+            /** @description Optional Start-screen notice and per-display overrides. Omit on update to keep existing. */
+            start_notice?: components["schemas"]["StartNotice"] | null;
             /**
              * Subtitle
              * @description Preparation screen text
@@ -3122,6 +3156,14 @@ export interface components {
             /** Y */
             y: number;
         };
+        /** StartNotice */
+        StartNotice: {
+            default?: components["schemas"]["NoticeLayout"];
+            /** Displays */
+            displays?: {
+                [key: string]: components["schemas"]["NoticeLayout"];
+            };
+        };
         /**
          * StartScreenResponse
          * @description Presentation data of the participant start screen, nothing else.
@@ -3137,6 +3179,7 @@ export interface components {
              * @description The event logo, or null for the neutral mark
              */
             logo_url: string | null;
+            notice?: components["schemas"]["StartNotice"];
             /** Start Button Text */
             start_button_text: string;
         };

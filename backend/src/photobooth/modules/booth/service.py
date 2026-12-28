@@ -92,6 +92,7 @@ class BoothService:
 
         return StartScreen(
             start_text=offer.start_button_text.strip() or DEFAULT_START_TEXT,
+            notice=offer.start_notice,
             logo_version=version("logo"),
             background_version=version("background"),
         )

@@ -39,4 +39,61 @@ describe('StartScreen', () => {
     expect(screen.queryByRole('img', { name: 'Event logo' })).toBeNull()
     expect(screen.getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
   })
+
+  it('renders a notice with high-contrast backing, hides blank text, and shifts clear in test booth', () => {
+    const { rerender } = render(
+      <StartScreen
+        tokens={TOKENS}
+        startText="Start"
+        notice={{ text: 'Research Notice\nLine 2', color: '#a81728', size: 18, x: 100, y: 0 }}
+        inTestBooth
+      />,
+    )
+    const notice = screen.getByTestId('start-notice')
+    expect(notice).toHaveTextContent('Research Notice')
+    expect(notice).toHaveStyle({ color: '#a81728', backgroundColor: '#ffffff', fontSize: '18px' })
+    expect(notice.parentElement).toHaveAttribute('data-test-booth')
+
+    rerender(
+      <StartScreen
+        tokens={TOKENS}
+        startText="Start"
+        notice={{ text: 'Light text', color: '#f8fafc', size: 16, x: 0, y: 100 }}
+      />,
+    )
+    expect(screen.getByTestId('start-notice')).toHaveStyle({ backgroundColor: '#000000' })
+    expect(screen.getByTestId('start-notice').parentElement).not.toHaveAttribute('data-test-booth')
+
+    rerender(
+      <StartScreen
+        tokens={TOKENS}
+        startText="Start"
+        notice={{ text: '   ', color: '#a81728', size: 16, x: 100, y: 0 }}
+      />,
+    )
+    expect(screen.queryByTestId('start-notice')).toBeNull()
+  })
+
+  it('drags the notice within its bounds and reports clamped percentages', () => {
+    const onMove = vi.fn()
+    render(
+      <StartScreen
+        tokens={TOKENS}
+        startText="Start"
+        notice={{ text: 'Drag me', color: '#a81728', size: 16, x: 0, y: 0 }}
+        onMoveNotice={onMove}
+      />,
+    )
+    const notice = screen.getByTestId('start-notice')
+    const area = notice.parentElement
+    if (!area) throw new Error('missing notice area')
+    vi.spyOn(area, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 500, 500))
+    vi.spyOn(notice, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100))
+    notice.setPointerCapture = vi.fn()
+    notice.hasPointerCapture = vi.fn(() => true)
+
+    fireEvent.pointerDown(notice, { button: 0, isPrimary: true, pointerId: 1, clientX: 20, clientY: 20 })
+    fireEvent.pointerMove(notice, { pointerId: 1, clientX: 220, clientY: 320 })
+    expect(onMove).toHaveBeenCalledWith({ x: 50, y: 75 })
+  })
 })

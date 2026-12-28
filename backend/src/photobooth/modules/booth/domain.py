@@ -7,8 +7,10 @@ storage or whether a frame is built-in or uploaded reaches participants.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, Protocol
+
+from photobooth.core.start_notice import StartNotice
 
 
 class BoothError(Exception):
@@ -88,7 +90,7 @@ class BoothFrame:
 
 @dataclass(frozen=True)
 class StartScreen:
-    """The participant start screen: background, logo and the Start button text only.
+    """The participant start screen: background, logo, Start button and notice.
 
     Image versions change with the image content (cache keys); None means "not set" or
     "no longer available", and the screen falls back (theme colour, neutral mark).
@@ -97,6 +99,7 @@ class StartScreen:
     start_text: str
     logo_version: str | None
     background_version: str | None
+    notice: StartNotice = field(default_factory=StartNotice)
 
 
 @dataclass(frozen=True)
@@ -147,6 +150,7 @@ class FrameMenu:
     page_zoom_locked: bool = True
     camera_zoom_mode: str = "off"  # "off" | "fixed" | "guest"
     camera_zoom: float = 1.0
+    start_notice: StartNotice = field(default_factory=StartNotice)
 
     @property
     def layouts(self) -> list[str]:
@@ -182,6 +186,7 @@ class EventOffer:
     page_zoom_locked: bool = True
     camera_zoom_mode: str = "off"  # "off" | "fixed" | "guest"
     camera_zoom: float = 1.0
+    start_notice: StartNotice = field(default_factory=StartNotice)
 
 
 @dataclass(frozen=True)

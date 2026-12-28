@@ -214,6 +214,7 @@ class _BoothEvent:
             allow_surprise_me=settings.allow_surprise_me,
             theme_tokens=settings.theme.participant_tokens(),
             start_button_text=settings.start_button_text,
+            start_notice=settings.start_notice,
             logo_asset_id=settings.logo_asset_id,
             background_asset_id=settings.background_asset_id,
             countdown_seconds=settings.countdown_seconds,

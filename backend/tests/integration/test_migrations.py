@@ -52,6 +52,7 @@ def test_single_linear_head_is_baseline() -> None:
         "0024_wait_look",
         "0025_wait_layers",
         "0026_zoom_settings",
+        "0027_start_notice",
     ]
     migrator = Migrator(Path("unused.sqlite"))
     assert migrator.head_revision() == _all_revisions()[-1]

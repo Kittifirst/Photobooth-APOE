@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -148,5 +148,37 @@ describe('BoothStartPage (the real participant start screen)', () => {
   it('explains when no event is active', async () => {
     renderBooth(() => json({ detail: 'no event is active on this booth yet' }, 404))
     expect(await screen.findByRole('alert')).toHaveTextContent('This booth has no active event yet.')
+  })
+
+  it('uses a matching display override and falls back to the event default on other screens', async () => {
+    const withNotice = {
+      ...FULL,
+      start_screen: {
+        ...FULL.start_screen,
+        notice: {
+          default: { text: 'Default notice', color: '#a81728', size: 16, x: 100, y: 0 },
+          displays: {
+            '2160x3840': { text: '4K kiosk notice', color: '#112233', size: 24, x: 50, y: 10 },
+          },
+        },
+      },
+    }
+    const origW = window.innerWidth
+    const origH = window.innerHeight
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 2160 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 3840 })
+      renderBooth(() => json(withNotice))
+      expect(await screen.findByTestId('start-notice')).toHaveTextContent('4K kiosk notice')
+      cleanup()
+
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 720 })
+      renderBooth(() => json(withNotice))
+      expect(await screen.findByTestId('start-notice')).toHaveTextContent('Default notice')
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: origW })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: origH })
+    }
   })
 })

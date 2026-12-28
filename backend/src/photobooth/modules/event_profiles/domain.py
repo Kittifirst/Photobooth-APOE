@@ -9,6 +9,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
+from photobooth.core.start_notice import StartNotice
 from photobooth.modules.themes.domain import EventTheme, default_theme
 
 COUNTDOWN_SECONDS = 5  # default for new profiles
@@ -196,6 +197,7 @@ class ProfileSettings:
     title: str
     subtitle: str = ""
     start_button_text: str = "Start"
+    start_notice: StartNotice = field(default_factory=StartNotice)
     logo_asset_id: str | None = None
     background_asset_id: str | None = None
     # Complete semantic colour set for every event-facing element (see themes.domain).
