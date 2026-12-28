@@ -92,3 +92,49 @@
     font-size: clamp(26px, min(7cqw, 11vh), 112px);
   }
 }
+
+.start {
+  position: relative;
+}
+
+.noticeArea {
+  position: absolute;
+  inset: clamp(8px, 1.5cqw, 24px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Keep the default upper-right notice clear of Admin Test booth's fixed TEST + Exit test bar. */
+.noticeArea[data-test-booth] {
+  top: calc(clamp(8px, 1.5cqw, 24px) + 64px / var(--pb-booth-zoom, 1));
+}
+
+.notice {
+  position: absolute;
+  left: var(--notice-x);
+  top: var(--notice-y);
+  transform: translate(calc(-1 * var(--notice-x)), calc(-1 * var(--notice-y)));
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100%, 28em);
+  max-height: 100%;
+  margin: 0;
+  padding: .45em .65em;
+  border-radius: .4em;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.notice[data-editing] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.notice[data-editing]:active {
+  cursor: grabbing;
+}

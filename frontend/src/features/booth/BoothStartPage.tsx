@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { StartScreen } from '../../shared/eventUi/StartScreen'
+import { noticeForDisplay } from '../../shared/eventUi/startNotice'
 import { BoothLoadState } from './BoothLoadState'
 import { BoothShell } from './BoothShell'
 import { useApiClient } from '../../shared/api/ApiClientContext'
@@ -21,11 +22,28 @@ const PLAYERS_WAIT_MS = 2500
  * Admin, a brief 1-second verification overlay runs first. When the face app asks "who is
  * playing?" at this booth's place, the guest then taps their face.
  */
+function displayKeys(): [string, string] {
+  return [
+    `${window.innerWidth}x${window.innerHeight}`,
+    `${window.screen.width}x${window.screen.height}`,
+  ]
+}
+
 export function BoothStartPage() {
   const menu = useBoothMenu()
   const booth = useBoothServices()
   const api = useApiClient()
   const [gateOpen, setGateOpen] = useState(false)
+  const [display, setDisplay] = useState(displayKeys)
+  useEffect(() => {
+    const refresh = () => setDisplay(displayKeys())
+    window.addEventListener('resize', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.removeEventListener('resize', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
 
   const [picker, setPicker] = useState<PlayerList | null>(null)
   const asking = useRef(false)
@@ -104,6 +122,8 @@ export function BoothStartPage() {
         tokens={menu.data.theme}
         logoUrl={screen.logo_url}
         startText={screen.start_button_text}
+        notice={noticeForDisplay(screen.notice, display)}
+        inTestBooth={booth.isTest}
         // START SCREEN ONLY: remove this prop to hide the activity name.
         activityName="Photobooth"
         onStart={() => void handleStart()}

@@ -95,8 +95,17 @@ def update_profile(
     profile_id: ProfileId, body: ProfileUpdateBody, service: Service, request: Request
 ) -> EventProfileResponse:
     def change() -> EventProfile:
-        before = service.get(profile_id).settings.retention_policy_id
-        return _chose(request, service.update(profile_id, body.to_domain(), body.revision), before)
+        existing = service.get(profile_id)
+        before = existing.settings.retention_policy_id
+        return _chose(
+            request,
+            service.update(
+                profile_id,
+                body.to_domain(fallback_notice=existing.settings.start_notice),
+                body.revision,
+            ),
+            before,
+        )
 
     return _run(service, change)
 

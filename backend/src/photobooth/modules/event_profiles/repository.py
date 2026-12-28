@@ -15,6 +15,7 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Any, cast
 
+from pydantic import TypeAdapter
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -39,6 +40,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, sessionmaker
 
 from photobooth.core.db import Base, UtcDateTime
+from photobooth.core.start_notice import StartNotice
 from photobooth.modules.event_profiles.domain import (
     DECORATE_SECONDS,
     FOOTER_HEIGHT_PCT,
@@ -86,6 +88,9 @@ class EventProfileLayoutRow(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+_NOTICE_ADAPTER = TypeAdapter(StartNotice)
+
+
 class EventProfileRow(Base):
     __tablename__ = "event_profiles"
     __table_args__ = (
@@ -120,6 +125,9 @@ class EventProfileRow(Base):
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     subtitle: Mapped[str] = mapped_column(String(240), nullable=False)
     start_button_text: Mapped[str] = mapped_column(String(40), nullable=False)
+    start_notice: Mapped[str] = mapped_column(
+        Text, nullable=False, default="{}", server_default="{}"
+    )
     logo_asset_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("media_assets.id", ondelete="RESTRICT"), nullable=True
     )
@@ -212,6 +220,7 @@ class EventProfileRow(Base):
         self.title = settings.title
         self.subtitle = settings.subtitle
         self.start_button_text = settings.start_button_text
+        self.start_notice = json.dumps(asdict(settings.start_notice), ensure_ascii=False)
         self.logo_asset_id = settings.logo_asset_id
         self.background_asset_id = settings.background_asset_id
         self.theme = _theme_json(settings.theme)
@@ -249,6 +258,7 @@ class EventProfileRow(Base):
                 title=self.title,
                 subtitle=self.subtitle,
                 start_button_text=self.start_button_text,
+                start_notice=_NOTICE_ADAPTER.validate_json(self.start_notice),
                 logo_asset_id=self.logo_asset_id,
                 background_asset_id=self.background_asset_id,
                 theme=_theme_of(self.theme),

@@ -408,3 +408,80 @@ def test_database_refuses_a_countdown_outside_1_to_10(
                 text("UPDATE event_profiles SET countdown_seconds = :s WHERE id = :id"),
                 {"s": bad, "id": created["id"]},
             )
+
+
+def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_omission(
+    kiosk_client: TestClient, admin: dict[str, str]
+) -> None:
+    first = _create(kiosk_client, admin, name="Event A")
+    second = _create(kiosk_client, admin, name="Event B")
+    default_notice = first["settings"]["start_notice"]
+    assert default_notice["default"]["text"].startswith("Research Data Notice\n")
+    assert default_notice["default"]["color"] == "#a81728"
+    assert default_notice["default"]["x"] == 100 and default_notice["default"]["y"] == 0
+    assert default_notice["displays"] == {}
+
+    custom = {
+        "default": {
+            "text": "Study Notice\nPhotos are stored for research.",
+            "color": "#112233",
+            "size": 22,
+            "x": 80,
+            "y": 15,
+        },
+        "displays": {
+            "2160x3840": {
+                "text": "4K Study Notice",
+                "color": "#ffffff",
+                "size": 28,
+                "x": 50,
+                "y": 10,
+            }
+        },
+    }
+    url = f"{BASE}/{first['id']}"
+    saved = kiosk_client.put(
+        url,
+        json={**body(name="Event A"), "start_notice": custom, "revision": 1},
+        headers=admin,
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["settings"]["start_notice"] == custom
+
+    # Older clients that omit start_notice on PUT must preserve the saved notice and overrides.
+    omitted = {
+        k: v for k, v in body(name="Event A", title="Updated").items() if k != "start_notice"
+    }
+    kept = kiosk_client.put(url, json={**omitted, "revision": 2}, headers=admin)
+    assert kept.status_code == 200, kept.text
+    assert kept.json()["settings"]["start_notice"] == custom
+
+    # Another event profile stays isolated with its own default notice.
+    other = kiosk_client.get(f"{BASE}/{second['id']}").json()
+    assert other["settings"]["start_notice"] == default_notice
+
+    # Active profile notice reaches the participant booth menu.
+    assert kiosk_client.post(f"{url}/activate", headers=admin).status_code == 200
+    menu = kiosk_client.get("/api/booth/frames")
+    assert menu.status_code == 200
+    assert menu.json()["start_screen"]["notice"] == custom
+
+
+@pytest.mark.parametrize(
+    "bad_notice",
+    [
+        {"default": {"text": "x" * 241}},
+        {"default": {"color": "red"}},
+        {"default": {"size": 11}},
+        {"default": {"size": 49}},
+        {"default": {"x": 101}},
+        {"default": {"y": -1}},
+        {"displays": {"100x100": {"text": "too small"}}},
+        {"displays": {"badkey": {"text": "bad"}}},
+    ],
+)
+def test_start_notice_rejects_invalid_values(
+    kiosk_client: TestClient, admin: dict[str, str], bad_notice: dict[str, object]
+) -> None:
+    response = kiosk_client.post(BASE, json={**body(), "start_notice": bad_notice}, headers=admin)
+    assert response.status_code == 422

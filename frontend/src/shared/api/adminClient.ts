@@ -2,6 +2,7 @@ import type { Fetcher } from './client'
 import type { BoothSessionState, FrameMenu } from './client'
 import { boothHeaders, DEVICE_KEY_HEADER, type DeviceKeyStore } from './deviceKey'
 import type { components } from './schema'
+import { DEFAULT_NOTICE } from '../eventUi/startNotice'
 import { DEFAULT_WAIT_LOOK } from '../waitScreen'
 
 type Schemas = components['schemas']
@@ -556,6 +557,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     title: '',
     subtitle: '',
     start_button_text: 'Start',
+    start_notice: { default: { ...DEFAULT_NOTICE }, displays: {} },
     logo_asset_id: null,
     background_asset_id: null,
     theme,

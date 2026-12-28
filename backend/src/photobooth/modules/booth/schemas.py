@@ -6,6 +6,7 @@ from typing import Annotated, Literal, cast
 
 from pydantic import BaseModel, Field
 
+from photobooth.core.start_notice import StartNotice
 from photobooth.modules.booth.domain import (
     BoothFrame,
     Footer,
@@ -78,6 +79,7 @@ class StartScreenResponse(BaseModel):
     """Presentation data of the participant start screen, nothing else."""
 
     start_button_text: str
+    notice: StartNotice = Field(default_factory=StartNotice)
     logo_url: str | None = Field(description="The event logo, or null for the neutral mark")
     background_url: str | None = Field(description="The event background, or null for none")
 
@@ -88,6 +90,7 @@ class StartScreenResponse(BaseModel):
 
         return cls(
             start_button_text=screen.start_text,
+            notice=screen.notice,
             logo_url=url("logo", screen.logo_version),
             background_url=url("background", screen.background_version),
         )

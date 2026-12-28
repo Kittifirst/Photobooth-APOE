@@ -975,7 +975,20 @@ function ProfileEditorForm({
       </form>
 
       <div className={styles.previewColumn} data-testid="preview-column">
-        <EventPreview settings={settings} templates={templates} frames={frames} />
+        <EventPreview
+          settings={settings}
+          templates={templates}
+          frames={frames}
+          onNoticeChange={
+            isDeleted
+              ? undefined
+              : (update) =>
+                  setSettings((current) => ({
+                    ...current,
+                    start_notice: update(current.start_notice),
+                  }))
+          }
+        />
       </div>
 
       {showProblems && problems.length > 0 && (

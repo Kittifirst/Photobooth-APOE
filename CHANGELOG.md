@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 · Gemini & Codex (Start screen notice)
+
+- Added an editable Start screen notice per event profile (defaulting to a small red "Research Data Notice" in the upper right, preserving line breaks, with high-contrast backing).
+- Admin can edit the text, change text color, resize the font, drag the notice directly on the live preview or use keyboard-accessible position sliders, and save optional per-display-size overrides.
+- Admin preview now shares the live booth's tall-kiosk zoom calculation so 4K portrait notices match the real booth, older PUT clients preserve saved notices when omitted, and Admin Test booth offsets the notice clear of the TEST / Exit test bar.
+
 ## 2026-12-25 · Claude (who is playing?)
 
 - After Start, the booth can ask "Who is playing?": the guest taps their face among the people the camera sees at this booth's place, or skips. With no answer in time the closest face is used and marked as a guess.

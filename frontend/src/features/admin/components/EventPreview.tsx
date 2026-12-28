@@ -5,6 +5,8 @@ import { useAdminApi } from '../../../shared/api/AdminApiContext'
 import { EventMessage, EventScreen } from '../../../shared/eventUi/EventUi'
 import { FrameCarousel } from '../../../shared/eventUi/FrameCarousel'
 import { StartScreen } from '../../../shared/eventUi/StartScreen'
+import { noticeForDisplay, type NoticeLayout, type StartNotice } from '../../../shared/eventUi/startNotice'
+import { boothZoom } from '../../booth/boothZoom'
 import { galleryFrames, groupedLayoutNames, offeredLayouts } from '../frameCatalog'
 import { IconButton, PillGroup } from './ui/Controls'
 import styles from './EventPreview.module.css'
@@ -15,6 +17,7 @@ interface EventPreviewProps {
   settings: ProfileSettings
   templates: TemplateSummary[]
   frames: Frame[] | undefined
+  onNoticeChange?: ((update: (notice?: StartNotice) => StartNotice) => void) | undefined
 }
 
 interface ScreenSize {
@@ -91,6 +94,7 @@ function ScaledScreen({ size, children }: { size: ScreenSize; children: ReactNod
     return () => observer.disconnect()
   }, [])
 
+  const zoom = boothZoom(size.width, size.height)
   const scale = room ? Math.min(1, room.width / size.width, room.height / size.height) : 1
   const stageStyle = { '--preview-ratio': `${size.width} / ${size.height}` } as CSSProperties
   return (
@@ -107,8 +111,23 @@ function ScaledScreen({ size, children }: { size: ScreenSize; children: ReactNod
           data-testid="preview-viewport"
           data-width={size.width}
           data-height={size.height}
+          data-booth-zoom={zoom}
         >
-          {children}
+          <div
+            className={styles.boothViewport}
+            style={
+              zoom === 1
+                ? undefined
+                : {
+                    width: size.width / zoom,
+                    height: size.height / zoom,
+                    transform: `scale(${zoom})`,
+                  }
+            }
+            data-testid="preview-booth-viewport"
+          >
+            {children}
+          </div>
         </div>
       </div>
     </div>
@@ -116,7 +135,13 @@ function ScaledScreen({ size, children }: { size: ScreenSize; children: ReactNod
 }
 
 /** The participant screens exactly as the booth draws them, from the draft settings. */
-function PreviewScreen({ settings, templates, frames, mode }: EventPreviewProps & { mode: Mode }) {
+function PreviewScreen({
+  settings, templates, frames, mode, notice, onMoveNotice,
+}: EventPreviewProps & {
+  mode: Mode
+  notice: NoticeLayout
+  onMoveNotice?: ((position: Pick<NoticeLayout, 'x' | 'y'>) => void) | undefined
+}) {
   const api = useAdminApi()
   const backgroundUrl = settings.background_asset_id
     ? api.assetContentUrl(settings.background_asset_id)
@@ -132,6 +157,8 @@ function PreviewScreen({ settings, templates, frames, mode }: EventPreviewProps 
         backgroundImageUrl={backgroundUrl}
         logoUrl={logoUrl}
         startText={settings.start_button_text}
+        notice={notice}
+        onMoveNotice={onMoveNotice}
         label="Start screen preview"
         inert
       />
@@ -165,7 +192,7 @@ function PreviewScreen({ settings, templates, frames, mode }: EventPreviewProps 
   )
 }
 
-export function EventPreview({ settings, templates, frames }: EventPreviewProps) {
+export function EventPreview({ settings, templates, frames, onNoticeChange }: EventPreviewProps) {
   const [mode, setMode] = useState<Mode>('start')
   const [size, setSizeState] = useState<ScreenSize>(rememberedSize)
   const [draft, setDraft] = useState(() => ({
@@ -178,6 +205,22 @@ export function EventPreview({ settings, templates, frames }: EventPreviewProps)
       rememberSize(value)
       return value
     })
+  const key = size.width + 'x' + size.height
+  const override = Boolean(settings.start_notice?.displays?.[key])
+  const notice = noticeForDisplay(settings.start_notice, key)
+  const updateNotice = (changes: Partial<NoticeLayout>) => onNoticeChange?.((current) => {
+    const layout = { ...noticeForDisplay(current, key), ...changes }
+    return current?.displays?.[key]
+      ? { ...current, displays: { ...current.displays, [key]: layout } }
+      : { ...current, default: layout }
+  })
+  const toggleOverride = (enabled: boolean) => onNoticeChange?.((current) => {
+    const displays = enabled
+      ? { ...current?.displays, [key]: noticeForDisplay(current) }
+      : Object.fromEntries(Object.entries(current?.displays ?? {}).filter(([entry]) => entry !== key))
+    return { ...current, displays }
+  })
+  const overrideLimit = Object.keys(settings.start_notice?.displays ?? {}).length >= 32
   const widthOk = parseSide(draft.width) !== null
   const heightOk = parseSide(draft.height) !== null
   const orientation = size.height >= size.width ? 'portrait' : 'landscape'
@@ -289,9 +332,72 @@ export function EventPreview({ settings, templates, frames }: EventPreviewProps)
 
       <div data-testid="event-preview" className={styles.screenBox}>
         <ScaledScreen size={size}>
-          <PreviewScreen settings={settings} templates={templates} frames={frames} mode={mode} />
+          <PreviewScreen
+            settings={settings}
+            templates={templates}
+            frames={frames}
+            mode={mode}
+            notice={notice}
+            onMoveNotice={onNoticeChange ? updateNotice : undefined}
+          />
         </ScaledScreen>
       </div>
+      {mode === 'start' && onNoticeChange && (
+        <fieldset className={styles.noticeControls}>
+          <legend>Start screen notice</legend>
+          <label className={styles.noticeOverride}>
+            <input
+              type="checkbox"
+              checked={override}
+              disabled={!override && overrideLimit}
+              onChange={(event) => toggleOverride(event.target.checked)}
+            />
+            Customize for {size.width} × {size.height}
+          </label>
+          <p className={styles.caption}>
+            {override ? 'Editing this screen size.' : 'Editing the default for this event.'}
+            {' '}Drag the notice in the preview to move it.
+            {!override && overrideLimit && ' Remove a custom size to add another.'}
+          </p>
+          <label>
+            Notice text
+            <textarea
+              value={notice.text}
+              maxLength={240}
+              rows={3}
+              placeholder="Leave blank to hide the notice"
+              onChange={(event) => updateNotice({ text: event.target.value })}
+            />
+          </label>
+          <div className={styles.noticeSliders}>
+            <label>
+              Text color
+              <input type="color" value={notice.color} onChange={(event) => updateNotice({ color: event.target.value })} />
+            </label>
+            <label>
+              Text size ({notice.size} px)
+              <input
+                type="range" aria-label="Notice text size" min={12} max={48} value={notice.size}
+                onChange={(event) => updateNotice({ size: event.target.valueAsNumber })}
+              />
+            </label>
+            <label>
+              Horizontal position
+              <input
+                type="range" min={0} max={100} value={notice.x}
+                onChange={(event) => updateNotice({ x: event.target.valueAsNumber })}
+              />
+            </label>
+            <label>
+              Vertical position
+              <input
+                type="range" min={0} max={100} value={notice.y}
+                onChange={(event) => updateNotice({ y: event.target.valueAsNumber })}
+              />
+            </label>
+          </div>
+        </fieldset>
+      )}
       <p className={styles.caption}>
         <span>{settings.mirror ? 'Mirror: on' : 'Mirror: off'}</span>,{' '}
         <span>Timeout: {settings.inactivity_timeout_s} s</span>, <span>{retakeText}</span>
