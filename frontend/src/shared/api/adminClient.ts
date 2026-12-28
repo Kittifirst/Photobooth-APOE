@@ -557,7 +557,7 @@ export function newProfileSettings(theme: EventTheme, layouts: string[]): Profil
     title: '',
     subtitle: '',
     start_button_text: 'Start',
-    start_notice: { default: { ...DEFAULT_NOTICE }, displays: {} },
+    start_notice: { default: { ...DEFAULT_NOTICE }, displays: {}, header_text: 'Photobooth' },
     logo_asset_id: null,
     background_asset_id: null,
     theme,

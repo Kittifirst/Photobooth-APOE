@@ -50,9 +50,6 @@ function validateSettings(settings: ProfileSettings): FieldProblem[] {
   if (!settings.name.trim()) {
     problems.push({ fieldId: 'field-profile-name', message: 'Profile name is required.' })
   }
-  if (!settings.title.trim()) {
-    problems.push({ fieldId: 'field-title', message: 'Title is required.' })
-  }
   if (
     isNaN(settings.inactivity_timeout_s) ||
     settings.inactivity_timeout_s < INACTIVITY_LIMITS.min ||
@@ -475,8 +472,29 @@ function ProfileEditorForm({
         <section className={styles.formSection}>
           <h2 className={styles.sectionHeading}>Start screen</h2>
           <p className={styles.helperText}>
-            Set the title, subtitle, Start button text and optional notice shown on the Start screen.
+            Set the header above the logo, title, subtitle, Start button text and optional notice
+            shown on the Start screen.
           </p>
+          <div className={styles.field}>
+            <label htmlFor="field-header-text" className={styles.label}>
+              Header above logo
+            </label>
+            <input
+              id="field-header-text"
+              type="text"
+              maxLength={80}
+              placeholder="e.g. Photobooth (leave blank to hide)"
+              value={settings.start_notice?.header_text ?? 'Photobooth'}
+              onChange={(e) =>
+                setSettings((current) => ({
+                  ...current,
+                  start_notice: { ...current.start_notice, header_text: e.target.value },
+                }))
+              }
+              className={styles.input}
+              disabled={isDeleted}
+            />
+          </div>
           <div className={styles.field}>
             <label htmlFor="field-title" className={styles.label}>
               Title

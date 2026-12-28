@@ -5,7 +5,7 @@ import { useAdminApi } from '../../../shared/api/AdminApiContext'
 import { EventMessage, EventScreen } from '../../../shared/eventUi/EventUi'
 import { FrameCarousel } from '../../../shared/eventUi/FrameCarousel'
 import { StartScreen } from '../../../shared/eventUi/StartScreen'
-import { noticeForDisplay, type NoticeLayout, type StartNotice } from '../../../shared/eventUi/startNotice'
+import { headerTextFor, noticeForDisplay, type NoticeLayout, type StartNotice } from '../../../shared/eventUi/startNotice'
 import { boothZoom } from '../../booth/boothZoom'
 import { galleryFrames, groupedLayoutNames, offeredLayouts } from '../frameCatalog'
 import { IconButton, PillGroup } from './ui/Controls'
@@ -164,6 +164,7 @@ function PreviewScreen({
         subtitle={settings.subtitle}
         notice={notice}
         noticeImageUrl={noticeImageUrl}
+        activityName={headerTextFor(settings.start_notice)}
         onMoveNotice={onMoveNotice}
         label="Start screen preview"
         inert
@@ -228,15 +229,16 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
   const notice = noticeForDisplay(settings.start_notice, key)
   const updateNotice = (changes: Partial<NoticeLayout>) => onNoticeChange?.((current) => {
     const layout = { ...noticeForDisplay(current, key), ...changes }
+    const header_text = current?.header_text ?? 'Photobooth'
     return current?.displays?.[key]
-      ? { ...current, displays: { ...current.displays, [key]: layout } }
-      : { ...current, default: layout }
+      ? { ...current, header_text, displays: { ...current.displays, [key]: layout } }
+      : { ...current, header_text, default: layout }
   })
   const toggleOverride = (enabled: boolean) => onNoticeChange?.((current) => {
     const displays = enabled
       ? { ...current?.displays, [key]: noticeForDisplay(current) }
       : Object.fromEntries(Object.entries(current?.displays ?? {}).filter(([entry]) => entry !== key))
-    return { ...current, displays }
+    return { ...current, header_text: current?.header_text ?? 'Photobooth', displays }
   })
   async function handleNoticeImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -246,14 +248,23 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
     setUploadingImage(true)
     try {
       const asset = await api.uploadAsset('logo', file)
-      onNoticeChange((current) => ({ ...current, image_asset_id: asset.id }))
+      onNoticeChange((current) => ({
+        ...current,
+        header_text: current?.header_text ?? 'Photobooth',
+        image_asset_id: asset.id,
+      }))
     } catch (err) {
       setImageError(err instanceof Error ? err.message : 'Could not upload image.')
     } finally {
       setUploadingImage(false)
     }
   }
-  const clearNoticeImage = () => onNoticeChange?.((current) => ({ ...current, image_asset_id: null }))
+  const clearNoticeImage = () =>
+    onNoticeChange?.((current) => ({
+      ...current,
+      header_text: current?.header_text ?? 'Photobooth',
+      image_asset_id: null,
+    }))
   const overrideLimit = Object.keys(settings.start_notice?.displays ?? {}).length >= 32
   const widthOk = parseSide(draft.width) !== null
   const heightOk = parseSide(draft.height) !== null
@@ -486,6 +497,26 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
                   type="color"
                   value={notice.border_color}
                   onChange={(event) => updateNotice({ border_color: event.target.value })}
+                />
+              </label>
+            )}
+            <label className={styles.noticeOverride}>
+              <input
+                type="checkbox"
+                checked={Boolean(notice.text_outline)}
+                onChange={(event) =>
+                  updateNotice({ text_outline: event.target.checked ? '#ffffff' : null })
+                }
+              />
+              Text outline
+            </label>
+            {notice.text_outline && (
+              <label>
+                Outline color
+                <input
+                  type="color"
+                  value={notice.text_outline}
+                  onChange={(event) => updateNotice({ text_outline: event.target.value })}
                 />
               </label>
             )}

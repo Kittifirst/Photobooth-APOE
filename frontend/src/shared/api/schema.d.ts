@@ -2308,6 +2308,8 @@ export interface components {
              *     We collect data for research when you use this photo booth.
              */
             text: string;
+            /** Text Outline */
+            text_outline?: string | null;
             /**
              * Width Pct
              * @default 0
@@ -2562,6 +2564,7 @@ export interface components {
             /**
              * Title
              * @description Preparation screen title
+             * @default
              */
             title: string;
             /**
@@ -2715,6 +2718,7 @@ export interface components {
             /**
              * Title
              * @description Preparation screen title
+             * @default
              */
             title: string;
             /**
@@ -2878,6 +2882,7 @@ export interface components {
             /**
              * Title
              * @description Preparation screen title
+             * @default
              */
             title: string;
             /**
@@ -3191,6 +3196,11 @@ export interface components {
             displays?: {
                 [key: string]: components["schemas"]["NoticeLayout"];
             };
+            /**
+             * Header Text
+             * @default Photobooth
+             */
+            header_text: string;
             /** Image Asset Id */
             image_asset_id?: string | null;
         };

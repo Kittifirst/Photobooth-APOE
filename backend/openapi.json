@@ -1901,6 +1901,17 @@
             "title": "Text",
             "type": "string"
           },
+          "text_outline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Outline"
+          },
           "width_pct": {
             "default": 0,
             "title": "Width Pct",
@@ -2344,9 +2355,9 @@
             "description": "Omit to use the default preset theme"
           },
           "title": {
+            "default": "",
             "description": "Preparation screen title",
             "maxLength": 120,
-            "minLength": 1,
             "title": "Title",
             "type": "string"
           },
@@ -2407,8 +2418,7 @@
           }
         },
         "required": [
-          "name",
-          "title"
+          "name"
         ],
         "title": "ProfileSettingsBody",
         "type": "object"
@@ -2608,9 +2618,9 @@
             "$ref": "#/components/schemas/EventThemeBody"
           },
           "title": {
+            "default": "",
             "description": "Preparation screen title",
             "maxLength": 120,
-            "minLength": 1,
             "title": "Title",
             "type": "string"
           },
@@ -2672,7 +2682,6 @@
         },
         "required": [
           "name",
-          "title",
           "start_notice",
           "theme",
           "enabled_layouts"
@@ -2900,9 +2909,9 @@
             "description": "Omit to use the default preset theme"
           },
           "title": {
+            "default": "",
             "description": "Preparation screen title",
             "maxLength": 120,
-            "minLength": 1,
             "title": "Title",
             "type": "string"
           },
@@ -2964,7 +2973,6 @@
         },
         "required": [
           "name",
-          "title",
           "enabled_layouts",
           "revision"
         ],
@@ -3628,6 +3636,11 @@
             },
             "title": "Displays",
             "type": "object"
+          },
+          "header_text": {
+            "default": "Photobooth",
+            "title": "Header Text",
+            "type": "string"
           },
           "image_asset_id": {
             "anyOf": [

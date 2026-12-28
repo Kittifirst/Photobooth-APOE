@@ -208,7 +208,7 @@ class ProfileSettingsBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=80)
-    title: str = Field(min_length=1, max_length=120, description="Preparation screen title")
+    title: str = Field(default="", max_length=120, description="Preparation screen title")
     subtitle: str = Field(default="", max_length=240, description="Preparation screen text")
     start_button_text: str = Field(default="Start", min_length=1, max_length=40)
     start_notice: StartNotice | None = Field(

@@ -83,6 +83,8 @@ function Notice({
           color,
           backgroundColor,
           border: notice.border_color ? `2px solid ${notice.border_color}` : undefined,
+          WebkitTextStroke: notice.text_outline ? `0.08em ${notice.text_outline}` : undefined,
+          paintOrder: notice.text_outline ? 'stroke fill' : undefined,
           fontSize: notice.size,
           width: notice.width_pct > 0 ? notice.width_pct + '%' : notice.scroll ? '100%' : undefined,
           minHeight: notice.min_height_px > 0 ? notice.min_height_px : undefined,

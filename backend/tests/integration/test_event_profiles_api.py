@@ -431,6 +431,7 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
             "bg_mode": "transparent",
             "bg_color": "#ffffff",
             "border_color": "#112233",
+            "text_outline": "#ffffff",
             "width_pct": 85,
             "min_height_px": 40,
             "scroll": True,
@@ -445,12 +446,14 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
                 "bg_mode": "color",
                 "bg_color": "#000000",
                 "border_color": None,
+                "text_outline": None,
                 "width_pct": 0,
                 "min_height_px": 0,
                 "scroll": False,
             }
         },
         "image_asset_id": None,
+        "header_text": "Research Booth",
     }
     url = f"{BASE}/{first['id']}"
     saved = kiosk_client.put(
@@ -491,6 +494,8 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
         {"default": {"y": -1}},
         {"default": {"bg_mode": "neon"}},
         {"default": {"border_color": "blue"}},
+        {"default": {"text_outline": "green"}},
+        {"header_text": "x" * 81},
         {"default": {"width_pct": 5}},
         {"default": {"min_height_px": 10}},
         {"displays": {"100x100": {"text": "too small"}}},

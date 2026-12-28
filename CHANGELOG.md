@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
+
+- Added editable **Header above logo** field per event profile (defaults to `Photobooth`, shown on both Admin preview and live `/booth` Start screen; both header above logo and Title are now optional so a profile can be created with just its name).
+- Added optional **Text outline** color stroke for Start screen notice text (in addition to box border).
+
 ## 2026-12-28 · Gemini (Longer Start screen notice & scrolling ticker option)
 
 - Increased Start screen notice text limit from 240 to 2,000 characters.

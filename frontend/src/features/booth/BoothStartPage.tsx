@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { StartScreen } from '../../shared/eventUi/StartScreen'
-import { noticeForDisplay } from '../../shared/eventUi/startNotice'
+import { headerTextFor, noticeForDisplay } from '../../shared/eventUi/startNotice'
 import { BoothLoadState } from './BoothLoadState'
 import { BoothShell } from './BoothShell'
 import { useApiClient } from '../../shared/api/ApiClientContext'
@@ -127,8 +127,7 @@ export function BoothStartPage() {
         notice={noticeForDisplay(screen.notice, display)}
         noticeImageUrl={screen.notice_image_url}
         inTestBooth={booth.isTest}
-        // START SCREEN ONLY: remove this prop to hide the activity name.
-        activityName="Photobooth"
+        activityName={headerTextFor(screen.notice)}
         onStart={() => void handleStart()}
       />
       <FaceGateOverlay
