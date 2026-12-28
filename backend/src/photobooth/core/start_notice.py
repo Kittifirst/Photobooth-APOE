@@ -25,10 +25,11 @@ class NoticeLayout:
     border_color: str | None = None
     width_pct: int = 0
     min_height_px: int = 0
+    scroll: bool = False
 
     def __post_init__(self) -> None:
-        if len(self.text) > 240:
-            raise ValueError("Notice text must be at most 240 characters")
+        if len(self.text) > 2000:
+            raise ValueError("Notice text must be at most 2000 characters")
         if not _HEX_COLOR.fullmatch(self.color):
             raise ValueError("Notice color must be a six-digit hex color")
         if not 6 <= self.size <= 64:

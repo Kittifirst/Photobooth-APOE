@@ -1886,6 +1886,11 @@
             "title": "Min Height Px",
             "type": "integer"
           },
+          "scroll": {
+            "default": false,
+            "title": "Scroll",
+            "type": "boolean"
+          },
           "size": {
             "default": 16,
             "title": "Size",

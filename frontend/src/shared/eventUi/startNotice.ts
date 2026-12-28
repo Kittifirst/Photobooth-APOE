@@ -15,6 +15,7 @@ export const DEFAULT_NOTICE: NoticeLayout = {
   border_color: null,
   width_pct: 0,
   min_height_px: 0,
+  scroll: false,
 }
 
 export function noticeForDisplay(
