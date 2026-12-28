@@ -17,23 +17,25 @@ type MoveNotice = (position: Pick<NoticeLayout, 'x' | 'y'>) => void
 
 function Notice({
   notice,
+  imageUrl,
   onMove,
   inTestBooth,
 }: {
   notice: NoticeLayout
+  imageUrl?: string | null | undefined
   onMove?: MoveNotice | undefined
   inTestBooth?: boolean | undefined
 }) {
   const dragRef = useRef<{ x: number; y: number } | null>(null)
 
-  function startDrag(event: PointerEvent<HTMLParagraphElement>) {
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (!onMove || event.button !== 0 || !event.isPrimary) return
     const box = event.currentTarget.getBoundingClientRect()
     dragRef.current = { x: event.clientX - box.left, y: event.clientY - box.top }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  function move(event: PointerEvent<HTMLParagraphElement>) {
+  function move(event: PointerEvent<HTMLDivElement>) {
     const element = event.currentTarget
     const drag = dragRef.current
     if (!drag || !element.hasPointerCapture(event.pointerId) || !element.parentElement) return
@@ -47,16 +49,27 @@ function Notice({
     })
   }
 
-  if (!notice.text.trim()) return null
+  const hasText = Boolean(notice.text.trim())
+  const hasImage = Boolean(imageUrl)
+  if (!hasText && !hasImage) return null
   const color = notice.color
   const rgb = [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16) / 255)
   const [red = 0, green = 0, blue = 0] = rgb.map((value) =>
     value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
   )
   const light = red * 0.2126 + green * 0.7152 + blue * 0.0722 > 0.179
+  const backgroundColor =
+    notice.bg_mode === 'transparent'
+      ? 'transparent'
+      : notice.bg_mode === 'color'
+        ? notice.bg_color
+        : light
+          ? '#000000'
+          : '#ffffff'
+  const imageOnlyUnboxed = hasImage && !hasText && notice.bg_mode === 'transparent' && !notice.border_color
   return (
     <div className={styles.noticeArea} data-test-booth={inTestBooth ? '' : undefined}>
-      <p
+      <div
         className={styles.notice}
         data-testid="start-notice"
         data-editing={onMove ? '' : undefined}
@@ -64,8 +77,12 @@ function Notice({
           '--notice-x': notice.x + '%',
           '--notice-y': notice.y + '%',
           color,
-          backgroundColor: light ? '#000000' : '#ffffff',
+          backgroundColor,
+          border: notice.border_color ? `2px solid ${notice.border_color}` : undefined,
           fontSize: notice.size,
+          width: notice.width_pct > 0 ? notice.width_pct + '%' : undefined,
+          minHeight: notice.min_height_px > 0 ? notice.min_height_px : undefined,
+          padding: imageOnlyUnboxed ? 0 : undefined,
         } as CSSProperties}
         onPointerDown={onMove ? startDrag : undefined}
         onPointerMove={onMove ? move : undefined}
@@ -77,8 +94,9 @@ function Notice({
             : undefined
         }
       >
-        {notice.text}
-      </p>
+        {imageUrl && <img className={styles.noticeImage} src={imageUrl} alt="" draggable={false} />}
+        {hasText && <p className={styles.noticeText}>{notice.text}</p>}
+      </div>
     </div>
   )
 }
@@ -92,6 +110,7 @@ interface StartScreenProps {
   title?: string | undefined
   subtitle?: string | undefined
   notice?: NoticeLayout | undefined
+  noticeImageUrl?: string | null | undefined
   onMoveNotice?: MoveNotice | undefined
   inTestBooth?: boolean | undefined
   activityName?: string
@@ -118,6 +137,7 @@ export function StartScreen({
   title,
   subtitle,
   notice,
+  noticeImageUrl,
   onMoveNotice,
   inTestBooth = false,
   activityName,
@@ -136,7 +156,14 @@ export function StartScreen({
       className={styles.start}
       label={label}
     >
-      {notice && <Notice notice={notice} onMove={onMoveNotice} inTestBooth={inTestBooth} />}
+      {notice && (
+        <Notice
+          notice={notice}
+          imageUrl={noticeImageUrl}
+          onMove={onMoveNotice}
+          inTestBooth={inTestBooth}
+        />
+      )}
       <div className={styles.center} data-testid="start-screen">
         {activityName && <h1 className={styles.activityName} style={activityTitleStyle}>{activityName}</h1>}
         {showLogo && logoUrl ? (

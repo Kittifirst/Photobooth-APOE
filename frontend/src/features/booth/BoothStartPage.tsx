@@ -125,6 +125,7 @@ export function BoothStartPage() {
         title={screen.title}
         subtitle={screen.subtitle}
         notice={noticeForDisplay(screen.notice, display)}
+        noticeImageUrl={screen.notice_image_url}
         inTestBooth={booth.isTest}
         // START SCREEN ONLY: remove this prop to hide the activity name.
         activityName="Photobooth"

@@ -425,9 +425,14 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
         "default": {
             "text": "Study Notice\nPhotos are stored for research.",
             "color": "#112233",
-            "size": 22,
+            "size": 8,
             "x": 80,
             "y": 15,
+            "bg_mode": "transparent",
+            "bg_color": "#ffffff",
+            "border_color": "#112233",
+            "width_pct": 85,
+            "min_height_px": 40,
         },
         "displays": {
             "2160x3840": {
@@ -436,8 +441,14 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
                 "size": 28,
                 "x": 50,
                 "y": 10,
+                "bg_mode": "color",
+                "bg_color": "#000000",
+                "border_color": None,
+                "width_pct": 0,
+                "min_height_px": 0,
             }
         },
+        "image_asset_id": None,
     }
     url = f"{BASE}/{first['id']}"
     saved = kiosk_client.put(
@@ -472,10 +483,14 @@ def test_start_notice_defaults_persists_per_display_isolates_and_preserves_on_om
     [
         {"default": {"text": "x" * 241}},
         {"default": {"color": "red"}},
-        {"default": {"size": 11}},
-        {"default": {"size": 49}},
+        {"default": {"size": 5}},
+        {"default": {"size": 65}},
         {"default": {"x": 101}},
         {"default": {"y": -1}},
+        {"default": {"bg_mode": "neon"}},
+        {"default": {"border_color": "blue"}},
+        {"default": {"width_pct": 5}},
+        {"default": {"min_height_px": 10}},
         {"displays": {"100x100": {"text": "too small"}}},
         {"displays": {"badkey": {"text": "bad"}}},
     ],

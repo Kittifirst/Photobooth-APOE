@@ -2270,10 +2270,28 @@ export interface components {
         /** NoticeLayout */
         NoticeLayout: {
             /**
+             * Bg Color
+             * @default #ffffff
+             */
+            bg_color: string;
+            /**
+             * Bg Mode
+             * @default auto
+             * @enum {string}
+             */
+            bg_mode: "auto" | "color" | "transparent";
+            /** Border Color */
+            border_color?: string | null;
+            /**
              * Color
              * @default #a81728
              */
             color: string;
+            /**
+             * Min Height Px
+             * @default 0
+             */
+            min_height_px: number;
             /**
              * Size
              * @default 16
@@ -2285,6 +2303,11 @@ export interface components {
              *     We collect data for research when you use this photo booth.
              */
             text: string;
+            /**
+             * Width Pct
+             * @default 0
+             */
+            width_pct: number;
             /**
              * X
              * @default 100
@@ -3163,6 +3186,8 @@ export interface components {
             displays?: {
                 [key: string]: components["schemas"]["NoticeLayout"];
             };
+            /** Image Asset Id */
+            image_asset_id?: string | null;
         };
         /**
          * StartScreenResponse
@@ -3180,6 +3205,11 @@ export interface components {
              */
             logo_url: string | null;
             notice?: components["schemas"]["StartNotice"];
+            /**
+             * Notice Image Url
+             * @description Optional uploaded Start-screen notice image, or null
+             */
+            notice_image_url?: string | null;
             /** Start Button Text */
             start_button_text: string;
             /**
@@ -6174,7 +6204,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "logo" | "background" | "footer" | "wait" | "wait_middle" | "wait_front";
+                kind: "logo" | "background" | "footer" | "wait" | "wait_middle" | "wait_front" | "notice";
             };
             cookie?: never;
         };

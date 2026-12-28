@@ -84,6 +84,9 @@ class StartScreenResponse(BaseModel):
     notice: StartNotice = Field(default_factory=StartNotice)
     logo_url: str | None = Field(description="The event logo, or null for the neutral mark")
     background_url: str | None = Field(description="The event background, or null for none")
+    notice_image_url: str | None = Field(
+        default=None, description="Optional uploaded Start-screen notice image, or null"
+    )
 
     @classmethod
     def of(cls, screen: StartScreen) -> StartScreenResponse:
@@ -97,6 +100,7 @@ class StartScreenResponse(BaseModel):
             notice=screen.notice,
             logo_url=url("logo", screen.logo_version),
             background_url=url("background", screen.background_version),
+            notice_image_url=url("notice", screen.notice_image_version),
         )
 
 

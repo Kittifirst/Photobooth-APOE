@@ -1850,10 +1850,41 @@
       },
       "NoticeLayout": {
         "properties": {
+          "bg_color": {
+            "default": "#ffffff",
+            "title": "Bg Color",
+            "type": "string"
+          },
+          "bg_mode": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "color",
+              "transparent"
+            ],
+            "title": "Bg Mode",
+            "type": "string"
+          },
+          "border_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Border Color"
+          },
           "color": {
             "default": "#a81728",
             "title": "Color",
             "type": "string"
+          },
+          "min_height_px": {
+            "default": 0,
+            "title": "Min Height Px",
+            "type": "integer"
           },
           "size": {
             "default": 16,
@@ -1864,6 +1895,11 @@
             "default": "Research Data Notice\nWe collect data for research when you use this photo booth.",
             "title": "Text",
             "type": "string"
+          },
+          "width_pct": {
+            "default": 0,
+            "title": "Width Pct",
+            "type": "integer"
           },
           "x": {
             "default": 100,
@@ -3587,6 +3623,17 @@
             },
             "title": "Displays",
             "type": "object"
+          },
+          "image_asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Asset Id"
           }
         },
         "title": "StartNotice",
@@ -3621,6 +3668,18 @@
           },
           "notice": {
             "$ref": "#/components/schemas/StartNotice"
+          },
+          "notice_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional uploaded Start-screen notice image, or null",
+            "title": "Notice Image Url"
           },
           "start_button_text": {
             "title": "Start Button Text",
@@ -8412,7 +8471,8 @@
                 "footer",
                 "wait",
                 "wait_middle",
-                "wait_front"
+                "wait_front",
+                "notice"
               ],
               "title": "Kind",
               "type": "string"

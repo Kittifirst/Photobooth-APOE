@@ -10,6 +10,11 @@ export const DEFAULT_NOTICE: NoticeLayout = {
   size: 16,
   x: 100,
   y: 0,
+  bg_mode: 'auto',
+  bg_color: '#ffffff',
+  border_color: null,
+  width_pct: 0,
+  min_height_px: 0,
 }
 
 export function noticeForDisplay(

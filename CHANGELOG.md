@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 · Gemini (Start screen notice styling, image & expanded preview)
+
+- Added an **Expand** preview dialog in Event Profile editor so organizers can inspect the screen large and drag the Start screen notice accurately.
+- Expanded Start screen notice customization: smaller/larger text (`6–64 px`), single-line-friendly auto width (removed `28em` cap) plus explicit box width (`10–100%`) and minimum height (`20–600 px`), background mode (`Auto contrast`, `Custom color`, `Transparent`), optional border color, and optional uploaded notice image (`/api/booth/start/notice`).
+
 ## 2026-12-28 · Gemini (Start screen title & multiline subtitle)
 
 - Show the event profile's `Title` and `Subtitle` on both the Admin preview and the live `/booth` Start screen, preserving line breaks in `Subtitle`.
