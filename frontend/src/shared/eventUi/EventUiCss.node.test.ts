@@ -107,8 +107,8 @@ describe('event UI stylesheet', () => {
     expect(read('../../features/admin/components/EventPreview.tsx')).toContain(`import { StartScreen } ${shared}`)
     const booth = read('../../features/booth/BoothStartPage.tsx')
     expect(booth).toContain("import { StartScreen } from '../../shared/eventUi/StartScreen'")
-    // No second copy of the start screen anywhere else.
-    expect(booth).not.toMatch(/Email|subtitle|title/)
+    // No second copy of the start screen or email input anywhere else.
+    expect(booth).not.toMatch(/Email/)
   })
 
   it('the admin preview and the real booth draw the same frame carousel', () => {

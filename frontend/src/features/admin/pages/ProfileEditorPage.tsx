@@ -475,8 +475,7 @@ function ProfileEditorForm({
         <section className={styles.formSection}>
           <h2 className={styles.sectionHeading}>Start screen</h2>
           <p className={styles.helperText}>
-            The start screen shows only the background, the logo and the Start button. The title and
-            subtitle are kept with the profile for the later booth screens.
+            Set the title, subtitle, Start button text and optional notice shown on the Start screen.
           </p>
           <div className={styles.field}>
             <label htmlFor="field-title" className={styles.label}>

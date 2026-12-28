@@ -157,6 +157,8 @@ function PreviewScreen({
         backgroundImageUrl={backgroundUrl}
         logoUrl={logoUrl}
         startText={settings.start_button_text}
+        title={settings.title}
+        subtitle={settings.subtitle}
         notice={notice}
         onMoveNotice={onMoveNotice}
         label="Start screen preview"

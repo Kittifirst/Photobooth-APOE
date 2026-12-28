@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 · Gemini (Start screen title & multiline subtitle)
+
+- Show the event profile's `Title` and `Subtitle` on both the Admin preview and the live `/booth` Start screen, preserving line breaks in `Subtitle`.
+- Allow newlines (`\n`, `\r`) and tabs (`\t`) in `Subtitle` while still rejecting non-printable control characters.
+
 ## 2026-12-28 · Gemini & Codex (Start screen notice)
 
 - Added an editable Start screen notice per event profile (defaulting to a small red "Research Data Notice" in the upper right, preserving line breaks, with high-contrast backing).

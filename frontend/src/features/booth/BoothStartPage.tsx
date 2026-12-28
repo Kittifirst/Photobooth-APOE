@@ -122,6 +122,8 @@ export function BoothStartPage() {
         tokens={menu.data.theme}
         logoUrl={screen.logo_url}
         startText={screen.start_button_text}
+        title={screen.title}
+        subtitle={screen.subtitle}
         notice={noticeForDisplay(screen.notice, display)}
         inTestBooth={booth.isTest}
         // START SCREEN ONLY: remove this prop to hide the activity name.

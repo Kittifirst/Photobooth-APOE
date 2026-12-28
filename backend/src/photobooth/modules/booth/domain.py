@@ -100,6 +100,8 @@ class StartScreen:
     logo_version: str | None
     background_version: str | None
     notice: StartNotice = field(default_factory=StartNotice)
+    title: str = ""
+    subtitle: str = ""
 
 
 @dataclass(frozen=True)
@@ -187,6 +189,8 @@ class EventOffer:
     camera_zoom_mode: str = "off"  # "off" | "fixed" | "guest"
     camera_zoom: float = 1.0
     start_notice: StartNotice = field(default_factory=StartNotice)
+    title: str = ""
+    subtitle: str = ""
 
 
 @dataclass(frozen=True)
