@@ -35,7 +35,9 @@ class ImageNotSetError(BoothError):
         super().__init__(f"the active event has no {kind} image")
 
 
-StartImageKind = Literal["logo", "background", "footer", "wait", "wait_middle", "wait_front"]
+StartImageKind = Literal[
+    "logo", "background", "footer", "wait", "wait_middle", "wait_front", "notice"
+]
 # The stored picture's own kind: the bottom mark is an uploaded logo too.
 AssetKind = Literal["logo", "background", "wait"]
 DEFAULT_START_TEXT = "Start"
@@ -102,6 +104,7 @@ class StartScreen:
     notice: StartNotice = field(default_factory=StartNotice)
     title: str = ""
     subtitle: str = ""
+    notice_image_version: str | None = None
 
 
 @dataclass(frozen=True)

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { THEME_CATALOG } from '../../features/admin/testing/themeCatalog.fixture'
 import { StartScreen } from './StartScreen'
+import { DEFAULT_NOTICE } from './startNotice'
 
 const TOKENS = THEME_CATALOG.presets[0]?.tokens ?? {}
 
@@ -40,35 +41,52 @@ describe('StartScreen', () => {
     expect(screen.getByRole('img', { name: 'a Place on earth .' })).toBeInTheDocument()
   })
 
-  it('renders a notice with high-contrast backing, hides blank text, and shifts clear in test booth', () => {
+  it('renders a notice with high-contrast backing, custom styles, image, hides blank, and shifts clear in test booth', () => {
     const { rerender } = render(
       <StartScreen
         tokens={TOKENS}
         startText="Start"
-        notice={{ text: 'Research Notice\nLine 2', color: '#a81728', size: 18, x: 100, y: 0 }}
+        notice={{ ...DEFAULT_NOTICE, text: 'Research Notice\nLine 2', color: '#a81728', size: 8, x: 100, y: 0 }}
         inTestBooth
       />,
     )
     const notice = screen.getByTestId('start-notice')
     expect(notice).toHaveTextContent('Research Notice')
-    expect(notice).toHaveStyle({ color: '#a81728', backgroundColor: '#ffffff', fontSize: '18px' })
+    expect(notice).toHaveStyle({ color: '#a81728', backgroundColor: '#ffffff', fontSize: '8px' })
     expect(notice.parentElement).toHaveAttribute('data-test-booth')
 
     rerender(
       <StartScreen
         tokens={TOKENS}
         startText="Start"
-        notice={{ text: 'Light text', color: '#f8fafc', size: 16, x: 0, y: 100 }}
+        notice={{
+          ...DEFAULT_NOTICE,
+          text: 'Transparent boxed',
+          color: '#f8fafc',
+          bg_mode: 'transparent',
+          border_color: '#ffcc00',
+          width_pct: 80,
+          min_height_px: 40,
+          x: 0,
+          y: 100,
+        }}
+        noticeImageUrl="/api/booth/start/notice?v=1"
       />,
     )
-    expect(screen.getByTestId('start-notice')).toHaveStyle({ backgroundColor: '#000000' })
-    expect(screen.getByTestId('start-notice').parentElement).not.toHaveAttribute('data-test-booth')
+    const styled = screen.getByTestId('start-notice')
+    expect(styled).toHaveStyle({
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      width: '80%',
+      minHeight: '40px',
+    })
+    expect(styled.querySelector('img')).toHaveAttribute('src', '/api/booth/start/notice?v=1')
+    expect(styled.parentElement).not.toHaveAttribute('data-test-booth')
 
     rerender(
       <StartScreen
         tokens={TOKENS}
         startText="Start"
-        notice={{ text: '   ', color: '#a81728', size: 16, x: 100, y: 0 }}
+        notice={{ ...DEFAULT_NOTICE, text: '   ' }}
       />,
     )
     expect(screen.queryByTestId('start-notice')).toBeNull()
@@ -80,7 +98,7 @@ describe('StartScreen', () => {
       <StartScreen
         tokens={TOKENS}
         startText="Start"
-        notice={{ text: 'Drag me', color: '#a81728', size: 16, x: 0, y: 0 }}
+        notice={{ ...DEFAULT_NOTICE, text: 'Drag me', x: 0, y: 0 }}
         onMoveNotice={onMove}
       />,
     )

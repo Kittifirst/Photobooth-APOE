@@ -64,6 +64,8 @@ class BoothService:
             return offer.footer_logo_asset_id, "logo"
         if kind == "logo":
             return offer.logo_asset_id, "logo"
+        if kind == "notice":
+            return offer.start_notice.image_asset_id, "logo"
         if kind == "wait":
             return offer.wait_background_asset_id, "wait"
         if kind == "wait_middle":
@@ -97,6 +99,7 @@ class BoothService:
             subtitle=offer.subtitle.strip(),
             logo_version=version("logo"),
             background_version=version("background"),
+            notice_image_version=version("notice"),
         )
 
     def start_image(self, kind: StartImageKind) -> EventImage:

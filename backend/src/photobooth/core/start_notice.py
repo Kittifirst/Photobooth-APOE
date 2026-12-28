@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Literal
 
 DEFAULT_NOTICE = "Research Data Notice\nWe collect data for research when you use this photo booth."
+_HEX_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
+_UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+NoticeBackgroundMode = Literal["auto", "color", "transparent"]
 
 
 @dataclass(frozen=True)
@@ -15,26 +20,44 @@ class NoticeLayout:
     size: int = 16
     x: int = 100
     y: int = 0
+    bg_mode: NoticeBackgroundMode = "auto"
+    bg_color: str = "#ffffff"
+    border_color: str | None = None
+    width_pct: int = 0
+    min_height_px: int = 0
 
     def __post_init__(self) -> None:
         if len(self.text) > 240:
             raise ValueError("Notice text must be at most 240 characters")
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", self.color):
+        if not _HEX_COLOR.fullmatch(self.color):
             raise ValueError("Notice color must be a six-digit hex color")
-        if not 12 <= self.size <= 48:
-            raise ValueError("Notice size must be between 12 and 48")
+        if not 6 <= self.size <= 64:
+            raise ValueError("Notice size must be between 6 and 64")
         if not (0 <= self.x <= 100 and 0 <= self.y <= 100):
             raise ValueError("Notice position must be between 0 and 100")
+        if self.bg_mode not in ("auto", "color", "transparent"):
+            raise ValueError("Notice background mode must be auto, color, or transparent")
+        if not _HEX_COLOR.fullmatch(self.bg_color):
+            raise ValueError("Notice background color must be a six-digit hex color")
+        if self.border_color is not None and not _HEX_COLOR.fullmatch(self.border_color):
+            raise ValueError("Notice border color must be a six-digit hex color")
+        if self.width_pct != 0 and not 10 <= self.width_pct <= 100:
+            raise ValueError("Notice width must be 0 (auto) or between 10 and 100 percent")
+        if self.min_height_px != 0 and not 20 <= self.min_height_px <= 600:
+            raise ValueError("Notice minimum height must be 0 (auto) or between 20 and 600 px")
 
 
 @dataclass(frozen=True)
 class StartNotice:
     default: NoticeLayout = field(default_factory=NoticeLayout)
     displays: dict[str, NoticeLayout] = field(default_factory=dict)
+    image_asset_id: str | None = None
 
     def __post_init__(self) -> None:
         if len(self.displays) > 32 or any(not _display_size(key) for key in self.displays):
             raise ValueError("Use up to 32 notice display sizes from 320 to 3840 pixels per side")
+        if self.image_asset_id is not None and not _UUID_RE.fullmatch(self.image_asset_id):
+            raise ValueError("Notice image_asset_id must be a valid asset UUID")
 
 
 def _display_size(key: str) -> bool:

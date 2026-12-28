@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react'
 
 import type { Frame, ProfileSettings, RetakeMode, TemplateSummary } from '../../../shared/api/adminClient'
 import { useAdminApi } from '../../../shared/api/AdminApiContext'
@@ -147,6 +147,9 @@ function PreviewScreen({
     ? api.assetContentUrl(settings.background_asset_id)
     : null
   const logoUrl = settings.logo_asset_id ? api.assetContentUrl(settings.logo_asset_id) : null
+  const noticeImageUrl = settings.start_notice?.image_asset_id
+    ? api.assetContentUrl(settings.start_notice.image_asset_id)
+    : null
 
   const tokens = { ...settings.theme.tokens }
   if (settings.theme.text_outline) tokens.text_outline = settings.theme.text_outline
@@ -160,6 +163,7 @@ function PreviewScreen({
         title={settings.title}
         subtitle={settings.subtitle}
         notice={notice}
+        noticeImageUrl={noticeImageUrl}
         onMoveNotice={onMoveNotice}
         label="Start screen preview"
         inert
@@ -195,8 +199,20 @@ function PreviewScreen({
 }
 
 export function EventPreview({ settings, templates, frames, onNoticeChange }: EventPreviewProps) {
+  const api = useAdminApi()
   const [mode, setMode] = useState<Mode>('start')
+  const [expanded, setExpanded] = useState(false)
+  const [uploadingImage, setUploadingImage] = useState(false)
+  const [imageError, setImageError] = useState<string | null>(null)
   const [size, setSizeState] = useState<ScreenSize>(rememberedSize)
+  useEffect(() => {
+    if (!expanded) return undefined
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [expanded])
   const [draft, setDraft] = useState(() => ({
     width: String(size.width),
     height: String(size.height),
@@ -222,6 +238,22 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
       : Object.fromEntries(Object.entries(current?.displays ?? {}).filter(([entry]) => entry !== key))
     return { ...current, displays }
   })
+  async function handleNoticeImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !onNoticeChange) return
+    setImageError(null)
+    setUploadingImage(true)
+    try {
+      const asset = await api.uploadAsset('logo', file)
+      onNoticeChange((current) => ({ ...current, image_asset_id: asset.id }))
+    } catch (err) {
+      setImageError(err instanceof Error ? err.message : 'Could not upload image.')
+    } finally {
+      setUploadingImage(false)
+    }
+  }
+  const clearNoticeImage = () => onNoticeChange?.((current) => ({ ...current, image_asset_id: null }))
   const overrideLimit = Object.keys(settings.start_notice?.displays ?? {}).length >= 32
   const widthOk = parseSide(draft.width) !== null
   const heightOk = parseSide(draft.height) !== null
@@ -278,6 +310,13 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          className={styles.expandButton}
+          onClick={() => setExpanded(true)}
+        >
+          Expand
+        </button>
       </div>
 
       <div className={styles.sizeControls} role="group" aria-label="Preview screen size">
@@ -366,21 +405,118 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
             <textarea
               value={notice.text}
               maxLength={240}
-              rows={3}
-              placeholder="Leave blank to hide the notice"
+              rows={2}
+              placeholder="Leave blank to hide text"
               onChange={(event) => updateNotice({ text: event.target.value })}
             />
           </label>
+          <div className={styles.noticeImageRow}>
+            <label className={styles.noticeImageUpload}>
+              <span>{uploadingImage ? 'Uploading image…' : 'Notice image (optional)'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                disabled={uploadingImage}
+                onChange={(event) => void handleNoticeImage(event)}
+              />
+            </label>
+            {settings.start_notice?.image_asset_id && (
+              <button type="button" className={styles.noticeSmallBtn} onClick={clearNoticeImage}>
+                Remove image
+              </button>
+            )}
+          </div>
+          {imageError && (
+            <p role="alert" className={styles.sizeError}>
+              {imageError}
+            </p>
+          )}
           <div className={styles.noticeSliders}>
             <label>
               Text color
               <input type="color" value={notice.color} onChange={(event) => updateNotice({ color: event.target.value })} />
             </label>
             <label>
+              Background
+              <select
+                aria-label="Notice background"
+                value={notice.bg_mode}
+                onChange={(event) =>
+                  updateNotice({ bg_mode: event.target.value as NoticeLayout['bg_mode'] })
+                }
+              >
+                <option value="auto">Auto contrast</option>
+                <option value="color">Custom color</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </label>
+            {notice.bg_mode === 'color' && (
+              <label>
+                Background color
+                <input
+                  type="color"
+                  value={notice.bg_color}
+                  onChange={(event) => updateNotice({ bg_color: event.target.value })}
+                />
+              </label>
+            )}
+            <label className={styles.noticeOverride}>
+              <input
+                type="checkbox"
+                checked={Boolean(notice.border_color)}
+                onChange={(event) =>
+                  updateNotice({ border_color: event.target.checked ? notice.color : null })
+                }
+              />
+              Border
+            </label>
+            {notice.border_color && (
+              <label>
+                Border color
+                <input
+                  type="color"
+                  value={notice.border_color}
+                  onChange={(event) => updateNotice({ border_color: event.target.value })}
+                />
+              </label>
+            )}
+          </div>
+          <div className={styles.noticeSliders}>
+            <label>
               Text size ({notice.size} px)
               <input
-                type="range" aria-label="Notice text size" min={12} max={48} value={notice.size}
+                type="range" aria-label="Notice text size" min={6} max={64} value={notice.size}
                 onChange={(event) => updateNotice({ size: event.target.valueAsNumber })}
+              />
+            </label>
+            <label>
+              Box width ({notice.width_pct === 0 ? 'Auto' : `${notice.width_pct}%`})
+              <input
+                type="range"
+                aria-label="Notice box width"
+                min={0}
+                max={100}
+                step={5}
+                value={notice.width_pct}
+                onChange={(event) => {
+                  const v = event.target.valueAsNumber
+                  updateNotice({ width_pct: v < 10 ? 0 : v })
+                }}
+              />
+            </label>
+            <label>
+              Min height ({notice.min_height_px === 0 ? 'Auto' : `${notice.min_height_px} px`})
+              <input
+                type="range"
+                aria-label="Notice minimum height"
+                min={0}
+                max={600}
+                step={10}
+                value={notice.min_height_px}
+                onChange={(event) => {
+                  const v = event.target.valueAsNumber
+                  updateNotice({ min_height_px: v < 20 ? 0 : v })
+                }}
               />
             </label>
             <label>
@@ -399,6 +535,45 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
             </label>
           </div>
         </fieldset>
+      )}
+      {expanded && (
+        <div
+          className={styles.expandBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded preview"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setExpanded(false)
+          }}
+        >
+          <div className={styles.expandDialog}>
+            <div className={styles.expandBar}>
+              <span>
+                Preview ({size.width} × {size.height} px)
+                {mode === 'start' && onNoticeChange ? ' — Drag the notice to move it' : ''}
+              </span>
+              <button
+                type="button"
+                className={styles.expandButton}
+                onClick={() => setExpanded(false)}
+              >
+                Close
+              </button>
+            </div>
+            <div className={styles.expandStage}>
+              <ScaledScreen size={size}>
+                <PreviewScreen
+                  settings={settings}
+                  templates={templates}
+                  frames={frames}
+                  mode={mode}
+                  notice={notice}
+                  onMoveNotice={onNoticeChange ? updateNotice : undefined}
+                />
+              </ScaledScreen>
+            </div>
+          </div>
+        </div>
       )}
       <p className={styles.caption}>
         <span>{settings.mirror ? 'Mirror: on' : 'Mirror: off'}</span>,{' '}
