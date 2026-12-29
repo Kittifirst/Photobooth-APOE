@@ -271,6 +271,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/drive/wifi-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Drive Wifi Note */
+        put: operations["drive_wifi_note_api_admin_drive_wifi_note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/frames": {
         parameters: {
             query?: never;
@@ -1718,8 +1735,20 @@ export interface components {
          * @description The take-home link. Shown on the booth screen only; it is the guest's key to the photos.
          */
         DeliveryLinkResponse: {
+            /**
+             * Drive Failed
+             * @description Google Drive did not work: this is the Wi-Fi link instead.
+             * @default false
+             */
+            drive_failed: boolean;
             /** Expires At */
             expires_at: string | null;
+            /**
+             * Note
+             * @description Words beside a Wi-Fi link; empty for the usual ones.
+             * @default
+             */
+            note: string;
             /**
              * Qr Svg
              * @description The link as a QR code (SVG, dark on light).
@@ -1772,6 +1801,10 @@ export interface components {
             login_url: string | null;
             /** State */
             state: string;
+            /** Wifi Note */
+            wifi_note: string;
+            /** Wifi Note Default */
+            wifi_note_default: string;
         };
         /** DuplicateBody */
         DuplicateBody: {
@@ -3751,6 +3784,14 @@ export interface components {
          * @enum {string}
          */
         WaitStyle: "santa" | "snowman" | "gift" | "valentine";
+        /** WifiNoteBody */
+        WifiNoteBody: {
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /** CountResponse */
         photobooth__modules__activity__schemas__CountResponse: {
             /** Count */
@@ -4182,6 +4223,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DriveEventFolderBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriveStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drive_wifi_note_api_admin_drive_wifi_note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WifiNoteBody"];
             };
         };
         responses: {

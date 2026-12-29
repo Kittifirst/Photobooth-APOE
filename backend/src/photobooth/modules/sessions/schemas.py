@@ -163,10 +163,22 @@ class DeliveryLinkResponse(BaseModel):
     url: str
     expires_at: datetime | None
     qr_svg: str = Field(description="The link as a QR code (SVG, dark on light).")
+    drive_failed: bool = Field(
+        default=False, description="Google Drive did not work: this is the Wi-Fi link instead."
+    )
+    note: str = Field(
+        default="", description="Words beside a Wi-Fi link; empty for the usual ones."
+    )
 
     @classmethod
     def of(cls, link: DeliveryLink) -> DeliveryLinkResponse:
-        return cls(url=link.url, expires_at=link.expires_at, qr_svg=link.qr_svg)
+        return cls(
+            url=link.url,
+            expires_at=link.expires_at,
+            qr_svg=link.qr_svg,
+            drive_failed=link.drive_failed,
+            note=link.note,
+        )
 
 
 class UploadProgressResponse(BaseModel):

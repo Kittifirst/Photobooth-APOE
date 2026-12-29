@@ -511,6 +511,9 @@ export function createAdminApiClient(
         json: { client_json: clientJson, folder_url: folderUrl },
       }),
     disconnectDrive: () => send<DriveStatus>('POST', '/api/admin/drive/disconnect'),
+    /** What guests read when only the Wi-Fi QR works; empty text goes back to the default. */
+    setWifiNote: (text: string) =>
+      send<DriveStatus>('PUT', '/api/admin/drive/wifi-note', { json: { text } }),
     setDriveEventFolder: (eventId: string, folderUrl: string) =>
       send<DriveStatus>('PUT', `/api/admin/drive/events/${encodeURIComponent(eventId)}`, {
         json: { folder_url: folderUrl },

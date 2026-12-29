@@ -15,9 +15,12 @@ from pathlib import Path
 from typing import Any
 
 from photobooth.modules.delivery.drive import (
+    DEFAULT_WIFI_NOTE,
     DRIVE_CONFIG_NAME,
     EVENT_FOLDERS_NAME,
     PAST_FOLDERS_NAME,
+    WIFI_NOTE_LINES,
+    WIFI_NOTE_NAME,
     DriveError,
     GoogleDrive,
     drive_id,
@@ -25,6 +28,7 @@ from photobooth.modules.delivery.drive import (
     past_folders,
     read_json,
     save_json,
+    wifi_note,
 )
 from photobooth.modules.delivery.drive_oauth import client_credentials, connect_drive, folder_target
 from photobooth.modules.delivery.drive_setup_domain import (
@@ -54,6 +58,7 @@ class LocalDriveSetup(DriveSetup):
         self._config = config_dir / DRIVE_CONFIG_NAME
         self._events = config_dir / EVENT_FOLDERS_NAME
         self._past = config_dir / PAST_FOLDERS_NAME
+        self._note = config_dir / WIFI_NOTE_NAME
         self._same_account = same_account
         self._connect = connect
         self._lock = threading.Lock()
@@ -79,6 +84,10 @@ class LocalDriveSetup(DriveSetup):
             events = {key: _FOLDER_URL + root for key, root in event_folders(self._events).items()}
         except DriveError:
             events = {}
+        try:
+            note = wifi_note(self._note)
+        except DriveError:
+            note = ""
         if self._waiting:
             state = "waiting"
         elif self._error:
@@ -93,6 +102,8 @@ class LocalDriveSetup(DriveSetup):
             folder_url=folder_url,
             error=self._error,
             event_folders=events,
+            wifi_note=note,
+            wifi_note_default=DEFAULT_WIFI_NOTE,
         )
 
     def connect(self, client_json: str, folder_url: str) -> DriveSetupStatus:
@@ -159,6 +170,13 @@ class LocalDriveSetup(DriveSetup):
                 aside.unlink(missing_ok=True)
 
         return self._start(prepare, sign_in)
+
+    def set_wifi_note(self, text: str) -> DriveSetupStatus:
+        text = text.replace("\r\n", "\n").strip()
+        if text.count("\n") >= WIFI_NOTE_LINES:
+            raise DriveSetupRefusedError(f"Use at most {WIFI_NOTE_LINES} lines.")
+        save_json(self._note, {"text": text})
+        return self.status()
 
     def _save_event(self, event_id: str, root: str | None) -> None:
         folders = event_folders(self._events)

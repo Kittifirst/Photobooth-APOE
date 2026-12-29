@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 · Claude (Wi-Fi QR when Google Drive fails)
+
+- When an upload to Google Drive fails, the guest now gets the booth's Wi-Fi QR code with a message, and can try Drive again. Before, there was only an error and no code.
+- Admin, System, Google Drive: the message can be changed (160 characters, 6 lines), with a preview of the booth's own card. Empty goes back to the original.
+- With words set, a booth without Google Drive shows them beside its Wi-Fi QR too.
+
 ## 2026-12-29 · Claude (Google Drive keeps its main folder)
 
 - Connecting Google Drive again uses the same main folder. Disconnect used to forget the folder, so every new sign-in made another "APOE Photobooth" folder.

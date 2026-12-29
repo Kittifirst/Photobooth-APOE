@@ -2,6 +2,7 @@
 
 - GET  /api/admin/drive           is Drive connected, or is a sign-in waiting
 - POST /api/admin/drive/connect   keep the Desktop OAuth key file and open Google's sign-in
+- PUT  /api/admin/drive/wifi-note what guests read when only the Wi-Fi QR works
 
 No key, token or file path is ever sent back.
 """
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from photobooth.core.admin_gate import require_admin
 from photobooth.core.web import provide, require_device
+from photobooth.modules.delivery.drive import WIFI_NOTE_MAX
 from photobooth.modules.delivery.drive_setup_domain import (
     DriveSetup,
     DriveSetupBusyError,
@@ -47,6 +49,12 @@ class DriveStatusResponse(BaseModel):
     folder_url: str | None
     error: str | None
     event_folders: dict[str, str]
+    wifi_note: str
+    wifi_note_default: str
+
+
+class WifiNoteBody(BaseModel):
+    text: str = Field(default="", max_length=WIFI_NOTE_MAX)
 
 
 class DriveEventFolderBody(BaseModel):
@@ -80,6 +88,11 @@ def drive_connect(body: DriveConnectBody, setup: Setup, response: Response) -> D
 @router.post("/disconnect", response_model=DriveStatusResponse)
 def drive_disconnect(setup: Setup, response: Response) -> DriveStatusResponse:
     return _change(setup.disconnect, response)
+
+
+@router.put("/wifi-note", response_model=DriveStatusResponse)
+def drive_wifi_note(body: WifiNoteBody, setup: Setup, response: Response) -> DriveStatusResponse:
+    return _change(lambda: setup.set_wifi_note(body.text), response)
 
 
 @router.put("/events/{event_id}", response_model=DriveStatusResponse)

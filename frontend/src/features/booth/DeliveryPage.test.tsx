@@ -58,6 +58,8 @@ const LINK: DeliveryLink = {
   url: URL,
   expires_at: '2026-10-07T07:00:00Z',
   qr_svg: '<svg xmlns="http://www.w3.org/2000/svg" class="qr"><title>QR code</title></svg>',
+  drive_failed: false,
+  note: '',
 }
 
 const MENU: FrameMenu = {
@@ -231,6 +233,25 @@ describe('DeliveryPage (the finished photos)', () => {
     expect(await screen.findByTestId('delivery-url')).toHaveAttribute('href', driveUrl)
     expect(screen.getByRole('link', { name: 'บันทึก QR' })).toHaveAttribute('download', 'photobooth-qr.svg')
     expect(attempts).toBe(2)
+  })
+
+  it('gives the Wi-Fi code with the organizer words when Drive fails, and can try Drive again', async () => {
+    const { fetcher } = server(visit())
+    const driveUrl = 'https://drive.google.com/drive/folders/this-visit'
+    let attempts = 0
+    renderDone((path) => {
+      if (!path.endsWith('/delivery')) return fetcher(path)
+      attempts += 1
+      return Promise.resolve(json(attempts === 1
+        ? { ...LINK, drive_failed: true, note: 'Wi-Fi: SHOP\nPass: 1234' }
+        : { ...LINK, url: driveUrl, expires_at: null }))
+    })
+    expect((await screen.findByTestId('wifi-note')).textContent).toBe('Wi-Fi: SHOP\nPass: 1234')
+    expect(screen.getByTestId('delivery-qr')).toBeInTheDocument()
+    expect(screen.getByTestId('delivery-url')).toHaveTextContent(URL)
+    await userEvent.click(screen.getByRole('button', { name: /Drive อีกครั้ง/ }))
+    expect(await screen.findByRole('link', { name: 'เปิด Google Drive' })).toHaveAttribute('href', driveUrl)
+    expect(screen.queryByTestId('wifi-note')).not.toBeInTheDocument()
   })
 
   it('says so when the photos can not be shown, and starts over', async () => {

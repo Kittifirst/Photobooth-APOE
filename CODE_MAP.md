@@ -453,6 +453,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `CameraScreenPage.tsx` - (no header line - add one)
 - `Drive.test.tsx` - (no header line - add one)
 - `DrivePanel.tsx` - (no header line - add one)
+- `WifiNotePanel.tsx` - The words guests read when only the Wi-Fi QR works, with a preview.  [WifiNotePanel]
 - `EventTheme.test.tsx` - (no header line - add one)
 - `FaceGatePanel.tsx` - (no header line - add one)
 - `FrameManagerPage.test.tsx` - (no header line - add one)
@@ -501,6 +502,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `DecoratedPhoto.tsx` - (no header line - add one)
 - `DeliveryPage.test.tsx` - (no header line - add one)
 - `DeliveryPage.tsx` - (no header line - add one)
+- `TakeHome.tsx` - The take-home card: QR code to Google Drive, or to the booth over Wi-Fi.  [TakeHome]
 - `FaceGateOverlay.test.tsx` - (no header line - add one)
 - `FaceGateOverlay.tsx` - (no header line - add one)
 - `FilterSwatch.tsx` - (no header line - add one)

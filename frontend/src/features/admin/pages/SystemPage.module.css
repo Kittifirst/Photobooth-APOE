@@ -108,6 +108,35 @@
   max-width: 100%;
 }
 
+.wifiNote {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wifiNote h3 {
+  margin: 8px 0 0;
+}
+
+.wifiNoteBody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.wifiPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wifiPreviewScreen {
+  padding: 16px;
+  border-radius: var(--pb-radius);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

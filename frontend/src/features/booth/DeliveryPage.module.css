@@ -125,6 +125,17 @@
   font-size: clamp(18px, 2.8vh, 30px);
 }
 
+/* The organizer's own words, with their line breaks (a Wi-Fi name and password, say). */
+.note {
+  margin: 0;
+  max-width: 100%;
+  color: var(--ev-body);
+  font-size: clamp(15px, 2.1vh, 22px);
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* The QR image brings its own light square and quiet zone, so any phone reads it. */
 .qr {
   display: block;
@@ -139,6 +150,34 @@
 [data-tall-kiosk] .qr {
   width: min(100%, calc(18vh / var(--pb-booth-zoom, 1)));
   width: min(100%, calc(18dvh / var(--pb-booth-zoom, 1)));
+}
+
+/* With the organizer's words, a tall kiosk puts them beside the code: the finished photos keep
+   their room above, however long the words are. */
+[data-tall-kiosk] .withNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  column-gap: 20px;
+}
+
+[data-tall-kiosk] .withNote .note {
+  font-size: 18px;
+}
+
+[data-tall-kiosk] .withNote .takeTitle {
+  grid-column: 1 / -1;
+}
+
+[data-tall-kiosk] .withNote .qr {
+  grid-column: 1;
+  grid-row: 2 / span 4;
+  width: calc(18vh / var(--pb-booth-zoom, 1));
+}
+
+[data-tall-kiosk] .withNote > :not(.takeTitle, .qr) {
+  grid-column: 2;
 }
 
 .url {

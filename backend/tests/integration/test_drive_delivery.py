@@ -138,13 +138,18 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
 
     monkeypatch.setattr(drive, "_json_request", google)
     failed = kiosk_client.post(f"{endpoint}/delivery", headers=device)
-    assert failed.status_code == 503
+    # Drive did not work: the guest gets the Wi-Fi link instead, with the words for it.
+    assert failed.status_code == 200, failed.text
+    local = failed.json()
+    assert local["drive_failed"] is True and local["expires_at"]
+    assert "drive.google.com" not in local["url"] and "Wi-Fi" in local["note"]
     assert not shared and len(files) == 2
     retried = kiosk_client.post(f"{endpoint}/delivery", headers=device)
     assert retried.status_code == 200, retried.text
     expected_link = "https://drive.google.com/drive/folders/visit-folder?resourcekey=visit-key"
     result = retried.json()
     assert result["url"] == expected_link and result["expires_at"] is None
+    assert (result["drive_failed"], result["note"]) == (False, "")
     assert result["qr_svg"] == SegnoQrEncoder().svg(expected_link)
     assert kiosk_client.post(f"{endpoint}/delivery", headers=device).json() == result
     assert shared and allocations == 1
@@ -154,6 +159,13 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     assert first[0] == second[0] == drive.SETUP_SHARE
     assert second == sorted(second) and len(set(second)) == len(second)
     assert kiosk_client.get(progress, headers=device).json() == {"share": 1.0}
+    # With Drive disconnected the organizer's own words stand beside the ordinary Wi-Fi link.
+    (container.settings.config_dir / drive.DRIVE_CONFIG_NAME).unlink()
+    drive.save_json(container.settings.config_dir / drive.WIFI_NOTE_NAME, {"text": "Wi-Fi: SHOP"})
+    answer = kiosk_client.post(f"{endpoint}/delivery", headers=device)
+    assert answer.status_code == 200, answer.text
+    wifi = answer.json()
+    assert (wifi["drive_failed"], wifi["note"]) == (False, "Wi-Fi: SHOP") and wifi["expires_at"]
     # Another booth can not see how this visit's upload goes.
     _admin, other = booth(kiosk_client, container)
     assert kiosk_client.get(progress, headers=other).status_code == 404

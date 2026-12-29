@@ -14,6 +14,8 @@ class DriveSetupStatus:
     folder_url: str | None = None
     error: str | None = None
     event_folders: dict[str, str] = field(default_factory=dict)
+    wifi_note: str = ""  # the organizer's words beside the Wi-Fi QR; empty uses the default
+    wifi_note_default: str = ""
 
 
 class DriveSetupRefusedError(Exception):
@@ -39,4 +41,8 @@ class DriveSetup:
 
     def set_event_folder(self, event_id: str, folder_url: str) -> DriveSetupStatus:
         """An empty link goes back to the booth's main folder."""
+        raise NotImplementedError
+
+    def set_wifi_note(self, text: str) -> DriveSetupStatus:
+        """What guests read when only the Wi-Fi QR works. Empty text goes back to the default."""
         raise NotImplementedError

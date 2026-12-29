@@ -632,6 +632,12 @@
       "DeliveryLinkResponse": {
         "description": "The take-home link. Shown on the booth screen only; it is the guest's key to the photos.",
         "properties": {
+          "drive_failed": {
+            "default": false,
+            "description": "Google Drive did not work: this is the Wi-Fi link instead.",
+            "title": "Drive Failed",
+            "type": "boolean"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -643,6 +649,12 @@
               }
             ],
             "title": "Expires At"
+          },
+          "note": {
+            "default": "",
+            "description": "Words beside a Wi-Fi link; empty for the usual ones.",
+            "title": "Note",
+            "type": "string"
           },
           "qr_svg": {
             "description": "The link as a QR code (SVG, dark on light).",
@@ -752,6 +764,14 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "wifi_note": {
+            "title": "Wifi Note",
+            "type": "string"
+          },
+          "wifi_note_default": {
+            "title": "Wifi Note Default",
+            "type": "string"
           }
         },
         "required": [
@@ -761,7 +781,9 @@
           "login_url",
           "folder_url",
           "error",
-          "event_folders"
+          "event_folders",
+          "wifi_note",
+          "wifi_note_default"
         ],
         "title": "DriveStatusResponse",
         "type": "object"
@@ -4918,6 +4940,18 @@
         "title": "WaitStyle",
         "type": "string"
       },
+      "WifiNoteBody": {
+        "properties": {
+          "text": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "WifiNoteBody",
+        "type": "object"
+      },
       "photobooth__modules__activity__schemas__CountResponse": {
         "properties": {
           "count": {
@@ -5606,6 +5640,47 @@
           }
         },
         "summary": "Drive Event Folder",
+        "tags": [
+          "admin-drive"
+        ]
+      }
+    },
+    "/api/admin/drive/wifi-note": {
+      "put": {
+        "operationId": "drive_wifi_note_api_admin_drive_wifi_note_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WifiNoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriveStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drive Wifi Note",
         "tags": [
           "admin-drive"
         ]

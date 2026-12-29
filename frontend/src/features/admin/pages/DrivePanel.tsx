@@ -5,6 +5,7 @@ import { useDriveChange, useDriveStatus, useProfiles } from '../api/hooks'
 import { PillButton } from '../components/ui/Controls'
 import { Modal } from '../components/ui/Modal'
 import styles from './SystemPage.module.css'
+import { WifiNotePanel } from './WifiNotePanel'
 
 /**
  * Google Drive: connect, change the account, and pick the folder each event saves to. It does
@@ -272,6 +273,7 @@ export function DrivePanel() {
         </p>
       )}
       {status.connected && <EventFolders status={status} />}
+      <WifiNotePanel status={status} />
       {dialog && (
         <ConnectDialog
           saved={status.client_saved}

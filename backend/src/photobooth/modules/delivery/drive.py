@@ -249,6 +249,21 @@ def event_folders(path: Path) -> dict[str, str]:
     return {str(key): drive_id(value) for key, value in read_json(path).items()}
 
 
+WIFI_NOTE_NAME = "wifi-download-note.json"
+# More than this would push the finished photos off a tall kiosk's screen.
+WIFI_NOTE_MAX = 160
+WIFI_NOTE_LINES = 6
+DEFAULT_WIFI_NOTE = "ตอนนี้ไม่สามารถเชื่อม Google Drive ได้\nกรุณาเชื่อม Wi-Fi ร้าน แล้วเข้าไปโหลดได้จาก QR นี้"
+
+
+def wifi_note(path: Path) -> str:
+    """The organizer's own words beside the Wi-Fi QR; empty when none were set."""
+    if not path.is_file():
+        return ""
+    text = read_json(path).get("text")
+    return text if isinstance(text, str) else ""
+
+
 PAST_FOLDERS_NAME = "google-drive-past-folders.json"
 
 

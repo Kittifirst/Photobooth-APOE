@@ -513,6 +513,10 @@ class DeliveryLink:
     # Made just now (not shown before), and whether it replaced an earlier link.
     new: bool = False
     renewed: bool = False
+    # The upload to Google Drive failed, so this is the Wi-Fi link instead; it can be tried again.
+    drive_failed: bool = False
+    # Words to show beside a Wi-Fi link; empty leaves them to the screen.
+    note: str = ""
 
 
 @dataclass(frozen=True)

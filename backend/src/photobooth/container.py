@@ -14,6 +14,7 @@ import time
 from collections.abc import Mapping, Sequence
 from contextlib import AbstractContextManager
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from photobooth import API_VERSION, __version__
 from photobooth.core.admin_gate import AdminAuthenticator, AdminCookieSettings
@@ -74,10 +75,13 @@ from photobooth.modules.delivery.domain import (
     DeliveryUnavailableError,
 )
 from photobooth.modules.delivery.drive import (
+    DEFAULT_WIFI_NOTE,
     DRIVE_CONFIG_NAME,
+    WIFI_NOTE_NAME,
     DriveDelivery,
     DriveError,
     ExportFile,
+    wifi_note,
 )
 from photobooth.modules.delivery.drive_setup import LocalDriveSetup
 from photobooth.modules.delivery.drive_setup_domain import DriveSetup
@@ -809,23 +813,37 @@ class _SessionLinks:
         downloads: _VisitDownloads,
         qr: SegnoQrEncoder,
         progress: UploadProgress | None = None,
+        note_path: Path | None = None,
     ) -> None:
+        self._note_path = note_path
         self._delivery = delivery
         self._drive = drive
         self._progress = progress
         self._downloads = downloads
         self._qr = qr
 
+    def _note(self) -> str:
+        try:
+            return wifi_note(self._note_path) if self._note_path else ""
+        except DriveError:
+            return ""
+
     def ensure(self, session_id: str, *, is_test: bool = False) -> DeliveryLink:
+        drive_failed = False
         try:
             if not is_test and self._drive.config.is_file():
-                url, published_now = self._drive.export(session_id)
-                return DeliveryLink(
-                    url=url, expires_at=None, qr_svg=self._qr.svg(url), new=published_now
-                )
+                try:
+                    url, published_now = self._drive.export(session_id)
+                    return DeliveryLink(
+                        url=url, expires_at=None, qr_svg=self._qr.svg(url), new=published_now
+                    )
+                except (DriveError, DeliveryNotFoundError, OSError) as exc:
+                    # The guest still gets the photos, over the booth's own Wi-Fi.
+                    logging.getLogger(__name__).warning("Drive delivery failed: %s", exc)
+                    drive_failed = True
             issued = self._delivery.ensure(session_id)
-        except (DriveError, DeliveryNotFoundError, OSError) as exc:
-            logging.getLogger(__name__).warning("Drive delivery failed: %s", exc)
+        except (DeliveryNotFoundError, OSError) as exc:
+            logging.getLogger(__name__).warning("Wi-Fi delivery failed: %s", exc)
             raise DeliveryTemporarilyUnavailableError() from exc
         except DeliveryUnavailableError as exc:
             raise TransitionRefusedError("the finished photos are not ready yet") from exc
@@ -835,6 +853,8 @@ class _SessionLinks:
             qr_svg=issued.qr_svg,
             new=issued.new,
             renewed=issued.renewed,
+            drive_failed=drive_failed,
+            note=self._note() or (DEFAULT_WIFI_NOTE if drive_failed else ""),
         )
 
     def animation(self, session_id: str) -> bytes:
@@ -1256,6 +1276,7 @@ class Container:
                 visit_downloads,
                 qr,
                 upload_progress,
+                settings.config_dir / WIFI_NOTE_NAME,
             ),
             decorations=_DecorationRules(self.decoration_service),
             activity=_SessionActivity(self.activity_service),

@@ -115,3 +115,20 @@ def test_a_folder_picked_with_another_account_is_not_kept(tmp_path: Path) -> Non
     assert settle(other) == "failed"
     assert "same Google account" in (other.status().error or "")
     assert other.status().event_folders == {}
+
+
+def test_the_wifi_words_are_kept_and_can_go_back(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    path = "/api/admin/drive/wifi-note"
+    admin, device = booth(kiosk_client, container)
+    start = kiosk_client.get("/api/admin/drive", headers=device).json()
+    assert start["wifi_note"] == "" and "Wi-Fi" in start["wifi_note_default"]
+    saved = kiosk_client.put(path, json={"text": " Wi-Fi: SHOP\r\nPass: 1234 "}, headers=admin)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["wifi_note"] == "Wi-Fi: SHOP\nPass: 1234"
+    LocalDriveSetup(container.settings.config_dir).disconnect()
+    assert kiosk_client.get("/api/admin/drive", headers=device).json()["wifi_note"]
+    assert kiosk_client.put(path, json={"text": "x" * 161}, headers=admin).status_code == 422
+    assert kiosk_client.put(path, json={"text": "a\n" * 6 + "b"}, headers=admin).status_code == 422
+    assert kiosk_client.put(path, json={"text": ""}, headers=admin).json()["wifi_note"] == ""

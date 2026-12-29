@@ -7,7 +7,6 @@ import {
   EventHeading,
   EventMessage,
   EventScreen,
-  EventText,
 } from '../../shared/eventUi/EventUi'
 import { BoothShell } from './BoothShell'
 import { useBoothMenu } from './boothMenu'
@@ -16,6 +15,7 @@ import { LEAVE_DEADLINE_MS, settleWithin } from './kiosk'
 import styles from './DeliveryPage.module.css'
 import { FinishDialog } from './FinishDialog'
 import { PhotoWait } from './PhotoWait'
+import { TakeHome } from './TakeHome'
 import { useUploadProgress } from './useUploadProgress'
 
 /**
@@ -27,17 +27,6 @@ import { useUploadProgress } from './useUploadProgress'
 
 /** How often the booth checks whether anybody is still there. */
 const IDLE_CHECK_MS = 1000
-
-function until(iso: string): string {
-  const moment = new Date(iso)
-  // The booth speaks English everywhere, whatever language the machine is set to.
-  return moment.toLocaleString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
 
 /** `ending`: the link is here and the waiting animation plays its last moments. */
 type Stage = 'loading' | 'ending' | 'ready' | 'failed'
@@ -123,6 +112,11 @@ export function DeliveryPage() {
     }
   }, [api, booth, retry])
 
+  const tryAgain = () => {
+    setStage('loading')
+    setRetry((attempt) => attempt + 1)
+  }
+
   // ---- leaving --------------------------------------------------------------------------
   const leave = useCallback(
     async (replace: boolean) => {
@@ -159,8 +153,6 @@ export function DeliveryPage() {
   const tokens = menu.isSuccess ? menu.data.theme : {}
   const outputs = session?.outputs ?? []
   const shots = session?.shots ?? []
-  const drive = link?.expires_at === null
-  const qrImage = link ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qr_svg)}` : ''
 
   return (
     <BoothShell tokens={tokens}>
@@ -196,10 +188,7 @@ export function DeliveryPage() {
         {stage === 'failed' && (
           <div className={styles.making} role="alert">
             <EventMessage kind="error">{problem}</EventMessage>
-            {driveFailed && <EventButton onClick={() => {
-              setStage('loading')
-              setRetry((attempt) => attempt + 1)
-            }}>ลองอัปโหลดอีกครั้ง</EventButton>}
+            {driveFailed && <EventButton onClick={tryAgain}>ลองอัปโหลดอีกครั้ง</EventButton>}
             {!driveFailed && <EventButton onClick={() => void leave(false)}>Start over</EventButton>}
           </div>
         )}
@@ -233,31 +222,7 @@ export function DeliveryPage() {
                 ))}
               </ul>
 
-              {link && <section className={styles.take} aria-labelledby="take-home">
-                <h2 id="take-home" className={styles.takeTitle}>
-                  {drive ? 'สแกน QR เพื่อรับรูปใน Google Drive' : 'Scan to take them home'}
-                </h2>
-                <img
-                  className={styles.qr}
-                  src={qrImage}
-                  alt="QR code that opens your photos"
-                  data-testid="delivery-qr"
-                />
-                {drive ? <>
-                  <div className={styles.driveActions}>
-                    <a href={link.url} target="_blank" rel="noreferrer" data-testid="delivery-url">
-                      เปิด Google Drive
-                    </a>
-                    <a href={qrImage} download="photobooth-qr.svg">บันทึก QR</a>
-                  </div>
-                </> : <>
-                  <EventText>
-                    Point your phone camera at the code. Your phone must be on the same Wi-Fi as the booth.
-                  </EventText>
-                  <p className={styles.url} data-testid="delivery-url">{link.url}</p>
-                  {link.expires_at && <EventText muted>The link works until {until(link.expires_at)}.</EventText>}
-                </>}
-              </section>}
+              {link && <TakeHome link={link} onRetry={tryAgain} />}
             </div>
             <nav className={styles.downloads} aria-label="ดาวน์โหลดรูป">
               {shots.map((shot) => shot.capture_id && (

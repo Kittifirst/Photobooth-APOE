@@ -204,6 +204,8 @@ export class FakeAdminServer {
     folder_url: null as string | null,
     error: null as string | null,
     event_folders: {} as Record<string, string>,
+    wifi_note: '',
+    wifi_note_default: 'Drive is away. Join our Wi-Fi.',
   }
   brand = { name: 'APOE', tagline: 'PHOTOBOOTH' }
   systemDetails: SystemDetails = {
@@ -559,6 +561,11 @@ export class FakeAdminServer {
     }
     if (path === '/api/admin/drive' && method === 'GET') {
       return this.signedIn ? json(this.driveStatus) : json({ detail: 'admin login required' }, 401)
+    }
+    if (path === '/api/admin/drive/wifi-note' && method === 'PUT') {
+      const { text } = JSON.parse(String(init?.body)) as { text: string }
+      this.driveStatus = { ...this.driveStatus, wifi_note: text.trim() }
+      return json(this.driveStatus)
     }
     if (path === '/api/admin/drive/connect' && method === 'POST') {
       this.driveConnects.push(JSON.parse(String(init?.body)))
