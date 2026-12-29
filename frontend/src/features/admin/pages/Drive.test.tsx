@@ -31,4 +31,35 @@ describe('Google Drive panel', () => {
     expect(within(panel).getByRole('button', { name: /Change account/ })).toBeEnabled()
     expect(within(panel).getByRole('button', { name: /Disconnect/ })).toBeEnabled()
   })
+
+  it('signs in again without disconnecting, so the folder stays', async () => {
+    const server = new FakeAdminServer()
+    server.signedIn = true
+    server.driveStatus = { ...server.driveStatus, state: 'connected', connected: true }
+    renderAdmin('/admin/system', { server })
+    const panel = await screen.findByRole('region', { name: 'Google Drive' })
+    await userEvent.click(within(panel).getByRole('button', { name: /Reconnect/ }))
+    expect(await within(panel).findByText(/Waiting for Google/)).toBeVisible()
+    expect(server.driveConnects).toEqual([{ client_json: '', folder_url: '' }])
+    for (const name of [/Reconnect/, /Change account/, /Disconnect/])
+      expect(within(panel).getByRole('button', { name })).toBeDisabled()
+  })
+
+  it('shows the folder that will be used again after disconnecting', async () => {
+    const server = new FakeAdminServer()
+    server.signedIn = true
+    server.driveStatus = {
+      ...server.driveStatus,
+      client_saved: true,
+      folder_url: 'https://drive.google.com/drive/folders/main1',
+    }
+    renderAdmin('/admin/system', { server })
+    const panel = await screen.findByRole('region', { name: 'Google Drive' })
+    expect(within(panel).getByRole('link', { name: /previous folder/ })).toHaveAttribute(
+      'href',
+      server.driveStatus.folder_url,
+    )
+    await userEvent.click(within(panel).getByRole('button', { name: /Connect Google Drive/ }))
+    expect(screen.getByRole('dialog')).toHaveTextContent(/Leave empty to keep using/)
+  })
 })

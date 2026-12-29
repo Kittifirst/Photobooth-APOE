@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 · Claude (Google Drive keeps its main folder)
+
+- Connecting Google Drive again uses the same main folder. Disconnect used to forget the folder, so every new sign-in made another "APOE Photobooth" folder.
+- Admin, System has a **Reconnect** button: it signs in again without disconnecting.
+- A shared or trashed folder, or no network, now stops the sign-in with the reason and never makes a new folder. Another Google account still gets its own folder. The rule that the main folder must be private is unchanged.
+
 ## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
 
 - Added editable **Header above logo** field per event profile (defaults to `Photobooth`, shown on both Admin preview and live `/booth` Start screen; both header above logo and Title are now optional so a profile can be created with just its name).

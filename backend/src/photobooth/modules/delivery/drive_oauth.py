@@ -16,10 +16,12 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from photobooth.modules.delivery.drive import (
     DRIVE_SCOPE,
+    PAST_FOLDERS_NAME,
     DriveError,
     GoogleDrive,
     drive_id,
     exchange_token,
+    past_folders,
     read_json,
     save_json,
 )
@@ -49,6 +51,18 @@ def client_credentials(client: dict[str, Any]) -> dict[str, str]:
             raise DriveError("The Desktop OAuth client JSON is incomplete")
         credentials[key] = value
     return credentials
+
+
+def _found(drive: GoogleDrive, root: str) -> bool:
+    """Whether this account has the folder. A shared or trashed folder, or no network, raises:
+    only a folder Google does not know may be replaced by a new one."""
+    try:
+        drive.check_root(root)
+    except DriveError as exc:
+        if exc.status == 404:
+            return False
+        raise
+    return True
 
 
 def connect_drive(
@@ -173,9 +187,16 @@ def connect_drive(
         drive.check_root(root)
     elif config_file.exists():
         root = drive_id(read_json(config_file).get("root_id"))
-        drive.check_root(root)
+        if not _found(drive, root):
+            raise DriveError(
+                "The main folder is not in this account. Choose the Google account used before, "
+                "or disconnect first to use another account"
+            )
     else:
-        (root,) = drive.allocate(1)
-        drive.folder(root, "APOE Photobooth")
+        past = past_folders(config_file.with_name(PAST_FOLDERS_NAME))
+        root = next((old for old in past if _found(drive, old)), "")
+        if not root:
+            (root,) = drive.allocate(1)
+            drive.folder(root, "APOE Photobooth")
     save_json(config_file, {**credentials, "root_id": root})
     return f"https://drive.google.com/drive/folders/{root}"

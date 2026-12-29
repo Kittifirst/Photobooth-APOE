@@ -195,6 +195,7 @@ export class FakeAdminServer {
   /** Visits each deleted event still has; removal requests are kept for the tests. */
   eventVisits = new Map<string, number>()
   eventRemovals: { id: string; body: unknown }[] = []
+  driveConnects: unknown[] = []
   driveStatus = {
     state: 'off',
     connected: false,
@@ -558,6 +559,11 @@ export class FakeAdminServer {
     }
     if (path === '/api/admin/drive' && method === 'GET') {
       return this.signedIn ? json(this.driveStatus) : json({ detail: 'admin login required' }, 401)
+    }
+    if (path === '/api/admin/drive/connect' && method === 'POST') {
+      this.driveConnects.push(JSON.parse(String(init?.body)))
+      this.driveStatus = { ...this.driveStatus, state: 'waiting' }
+      return json(this.driveStatus)
     }
     if (path === '/api/admin/brand' && method === 'PUT') {
       if (!this.signedIn) return json({ detail: 'admin login required' }, 401)

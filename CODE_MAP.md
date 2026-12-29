@@ -282,6 +282,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `test_cli_foreign_db.py` - A database stamped for another instance is never migrated, in either direction.
 - `test_decorations.py` - Phase 9: the guest decorates the finished photos with a filter and stickers.
 - `test_drive_delivery.py` - A three-shot visit can download locally and retry a partly uploaded Drive folder.
+- `test_drive_main_folder.py` - Connecting Google Drive again keeps the booth's main folder instead of making a new one.
 - `test_drive_setup_api.py` - Connecting Google Drive from the admin page: signed-in organizers only, nothing secret back.
 - `test_env_authority.py` - Explicit env file is authoritative: inherited PHOTOBOOTH_* variables never redirect work.
 - `test_event_profiles_api.py` - Event Profiles: CRUD, duplicate, atomic activation, soft delete/restore, persistence.

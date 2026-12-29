@@ -253,6 +253,19 @@ def event_folders(path: Path) -> dict[str, str]:
     return {str(key): drive_id(value) for key, value in read_json(path).items()}
 
 
+PAST_FOLDERS_NAME = "google-drive-past-folders.json"
+
+
+def past_folders(path: Path) -> list[str]:
+    """Main folders of earlier connections, newest first; connecting again uses them."""
+    if not path.is_file():
+        return []
+    roots = read_json(path).get("roots")
+    if not isinstance(roots, list):
+        raise DriveError(f"Invalid folder list in {path.name}")
+    return [drive_id(value) for value in roots]
+
+
 class DriveDelivery:
     def __init__(
         self,

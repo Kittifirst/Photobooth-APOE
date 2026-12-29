@@ -17,10 +17,12 @@ from typing import Any
 from photobooth.modules.delivery.drive import (
     DRIVE_CONFIG_NAME,
     EVENT_FOLDERS_NAME,
+    PAST_FOLDERS_NAME,
     DriveError,
     GoogleDrive,
     drive_id,
     event_folders,
+    past_folders,
     read_json,
     save_json,
 )
@@ -51,6 +53,7 @@ class LocalDriveSetup(DriveSetup):
         self._client = config_dir / CLIENT_FILE_NAME
         self._config = config_dir / DRIVE_CONFIG_NAME
         self._events = config_dir / EVENT_FOLDERS_NAME
+        self._past = config_dir / PAST_FOLDERS_NAME
         self._same_account = same_account
         self._connect = connect
         self._lock = threading.Lock()
@@ -67,6 +70,11 @@ class LocalDriveSetup(DriveSetup):
                 folder_url = _FOLDER_URL + root
             except DriveError:
                 connected = False
+        else:
+            try:
+                folder_url = next((_FOLDER_URL + root for root in past_folders(self._past)), None)
+            except DriveError:
+                folder_url = None
         try:
             events = {key: _FOLDER_URL + root for key, root in event_folders(self._events).items()}
         except DriveError:
@@ -99,14 +107,24 @@ class LocalDriveSetup(DriveSetup):
         return self._start(prepare, sign_in)
 
     def disconnect(self) -> DriveSetupStatus:
-        """Forget the account and the event folders; the key file stays for the next sign-in."""
+        """Forget the account and the event folders. The key file and the main folder's ID stay,
+        so the next sign-in uses the same folder."""
         with self._lock:
             if self._waiting:
                 raise DriveSetupBusyError()
+            self._remember_folder()
             self._config.unlink(missing_ok=True)
             self._events.unlink(missing_ok=True)
             self._error = None
         return self.status()
+
+    def _remember_folder(self) -> None:
+        try:
+            root = drive_id(read_json(self._config).get("root_id"))
+        except DriveError:
+            return  # not connected, or a broken file: there is no folder to keep
+        past = [old for old in past_folders(self._past) if old != root]
+        save_json(self._past, {"roots": [root, *past]})
 
     def set_event_folder(self, event_id: str, folder_url: str) -> DriveSetupStatus:
         folder = folder_url.strip()

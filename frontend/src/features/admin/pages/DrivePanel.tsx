@@ -63,7 +63,15 @@ function Guide() {
   )
 }
 
-function ConnectDialog({ saved, onClose }: { saved: boolean; onClose: () => void }) {
+function ConnectDialog({
+  saved,
+  previous,
+  onClose,
+}: {
+  saved: boolean
+  previous: boolean
+  onClose: () => void
+}) {
   const [key, setKey] = useState('')
   const [folder, setFolder] = useState('')
   const connect = useDriveChange<null>((api) => api.connectDrive(key, folder))
@@ -108,6 +116,12 @@ function ConnectDialog({ saved, onClose }: { saved: boolean; onClose: () => void
             onChange={(e) => setFolder(e.target.value)}
           />
         </label>
+        {previous && (
+          <p className={styles.note}>
+            เว้นว่างไว้เพื่อใช้โฟลเดอร์เดิมของบัญชีเดิม · Leave empty to keep using the previous
+            folder, with the same Google account.
+          </p>
+        )}
         <Guide />
         {connect.isError && (
           <p role="alert" className={styles.error}>
@@ -188,10 +202,20 @@ export function DrivePanel() {
   const drive = useDriveStatus()
   const [dialog, setDialog] = useState(false)
   const disconnect = useDriveChange<null>((api) => api.disconnectDrive())
+  // The saved key and no folder link: the same main folder, only a fresh sign-in.
+  const reconnect = useDriveChange<null>((api) => api.connectDrive('', ''))
   const status = drive.data
   if (!status) return null
+  const waiting = status.state === 'waiting'
+  const busy = waiting || reconnect.isPending || disconnect.isPending
+  const failure = reconnect.error ?? disconnect.error
   const remove = (then?: () => void) => {
-    if (window.confirm('ตัดการเชื่อมต่อบัญชีนี้? · Disconnect this Google account?'))
+    if (
+      window.confirm(
+        'ตัดการเชื่อมต่อบัญชีนี้? โฟลเดอร์หลักจะถูกจำไว้ใช้ต่อ แต่โฟลเดอร์แยกตามงานต้องเลือกใหม่ · ' +
+          'Disconnect this Google account? The main folder is remembered; event folders must be picked again.',
+      )
+    )
       disconnect.mutate(null, then ? { onSuccess: then } : {})
   }
   return (
@@ -204,31 +228,54 @@ export function DrivePanel() {
       </p>
       {status.folder_url && (
         <a href={status.folder_url} target="_blank" rel="noreferrer">
-          เปิดโฟลเดอร์หลัก · Open the main folder
+          {status.connected
+            ? 'เปิดโฟลเดอร์หลัก · Open the main folder'
+            : 'โฟลเดอร์เดิมที่จะใช้ต่อ · Open the previous folder, used again when you connect'}
         </a>
       )}
-      {status.state === 'waiting' && <Waiting status={status} />}
+      <div className={styles.actions}>
+        {status.connected ? (
+          <>
+            <PillButton tone="primary" onClick={() => reconnect.mutate(null)} disabled={busy}>
+              เชื่อมใหม่ · Reconnect
+            </PillButton>
+            <PillButton onClick={() => remove(() => setDialog(true))} disabled={busy}>
+              เปลี่ยนบัญชี · Change account
+            </PillButton>
+            <PillButton onClick={() => remove()} disabled={busy}>
+              ตัดการเชื่อมต่อ · Disconnect
+            </PillButton>
+          </>
+        ) : (
+          <PillButton onClick={() => setDialog(true)} disabled={waiting}>
+            เชื่อม Google Drive · Connect Google Drive
+          </PillButton>
+        )}
+      </div>
+      {status.connected && (
+        <p className={styles.note}>
+          เชื่อมใหม่กี่ครั้งก็ใช้โฟลเดอร์เดิม · Reconnect signs in again and keeps the same folder.
+        </p>
+      )}
+      {waiting && <Waiting status={status} />}
       {status.error && (
         <p role="alert" className={styles.error}>
           {status.error}
         </p>
       )}
-      <div className={styles.actions}>
-        {status.connected ? (
-          <>
-            <PillButton onClick={() => remove(() => setDialog(true))}>
-              เปลี่ยนบัญชี · Change account
-            </PillButton>
-            <PillButton onClick={() => remove()}>ตัดการเชื่อมต่อ · Disconnect</PillButton>
-          </>
-        ) : (
-          <PillButton onClick={() => setDialog(true)} disabled={status.state === 'waiting'}>
-            เชื่อม Google Drive · Connect Google Drive
-          </PillButton>
-        )}
-      </div>
+      {failure && (
+        <p role="alert" className={styles.error}>
+          {problem(failure)}
+        </p>
+      )}
       {status.connected && <EventFolders status={status} />}
-      {dialog && <ConnectDialog saved={status.client_saved} onClose={() => setDialog(false)} />}
+      {dialog && (
+        <ConnectDialog
+          saved={status.client_saved}
+          previous={status.folder_url !== null}
+          onClose={() => setDialog(false)}
+        />
+      )}
     </section>
   )
 }

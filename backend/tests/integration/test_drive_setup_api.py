@@ -18,8 +18,8 @@ from tests.integration.test_booth_sessions import booth
 KEY = json.dumps({"installed": {"client_id": "id-1", "client_secret": "SYNTHETIC-TEST-VALUE"}})
 
 
-def settle(setup: LocalDriveSetup) -> str:
-    for _ in range(200):
+def settle(setup: LocalDriveSetup, tries: int = 200) -> str:
+    for _ in range(tries):
         state = setup.status().state
         if state != "waiting":
             return state
