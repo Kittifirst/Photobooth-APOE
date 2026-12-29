@@ -4,7 +4,8 @@
 
 - Connecting Google Drive again uses the same main folder. Disconnect used to forget the folder, so every new sign-in made another "APOE Photobooth" folder.
 - Admin, System has a **Reconnect** button: it signs in again without disconnecting.
-- A shared or trashed folder, or no network, now stops the sign-in with the reason and never makes a new folder. Another Google account still gets its own folder. The rule that the main folder must be private is unchanged.
+- The main folder may be shared: uploads used to stop with "Make the main APOE Photobooth folder private". Everyone with access to it sees every visit's photos.
+- A trashed folder, or no network, now stops the sign-in with the reason and never makes a new folder. Another Google account still gets its own folder.
 
 ## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
 

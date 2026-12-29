@@ -255,6 +255,9 @@ export function DrivePanel() {
       {status.connected && (
         <p className={styles.note}>
           เชื่อมใหม่กี่ครั้งก็ใช้โฟลเดอร์เดิม · Reconnect signs in again and keeps the same folder.
+          <br />
+          ถ้าแชร์โฟลเดอร์หลัก คนที่เข้าถึงได้จะเห็นรูปทุกรอบ · Anyone you share the main folder with
+          sees every visit.
         </p>
       )}
       {waiting && <Waiting status={status} />}

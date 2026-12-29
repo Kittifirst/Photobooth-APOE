@@ -94,7 +94,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
             return {
                 "mimeType": "application/vnd.google-apps.folder",
                 "trashed": False,
-                "shared": False,
+                "shared": True,  # the organizer may share the main folder
             }
         if operation == "save file" and path.startswith("/upload/"):
             content_type = request.get_header("Content-type")

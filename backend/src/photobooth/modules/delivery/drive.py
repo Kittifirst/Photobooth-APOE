@@ -184,14 +184,14 @@ class GoogleDrive:
         )
 
     def check_root(self, file_id: str) -> None:
+        """The folder is there and not in the trash. It may be shared: that is the organizer's
+        choice, and whoever has access then sees every visit."""
         result = self._request(
-            f"{_API}files/{drive_id(file_id)}?fields=mimeType,trashed,shared",
+            f"{_API}files/{drive_id(file_id)}?fields=mimeType,trashed",
             operation="check the existing studio folder",
         )
         if result.get("mimeType") != _FOLDER or result.get("trashed") is not False:
             raise DriveError("Restore the APOE Photobooth folder in Google Drive and try again")
-        if result.get("shared") is not False:
-            raise DriveError("Make the main APOE Photobooth folder private before uploading")
 
     def upload(self, file_id: str, parent: str, file: ExportFile, data: bytes) -> None:
         boundary = uuid.uuid4().hex
@@ -220,15 +220,11 @@ class GoogleDrive:
     def share_visit(self, folder: str) -> None:
         permissions = f"{_API}files/{drive_id(folder)}/permissions"
         existing = self._request(
-            f"{permissions}?fields=permissions(type,role,allowFileDiscovery)",
+            f"{permissions}?fields=permissions(type)",
             operation="check folder sharing",
         )
-        if any(
-            rule.get("type") == "anyone"
-            and rule.get("role") == "reader"
-            and rule.get("allowFileDiscovery") is False
-            for rule in existing.get("permissions", [])
-        ):
+        # Already open by link, by an earlier try or through a main folder shared that way.
+        if any(rule.get("type") == "anyone" for rule in existing.get("permissions", [])):
             return
         self._request(
             f"{permissions}?fields=id",

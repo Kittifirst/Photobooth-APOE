@@ -54,7 +54,7 @@ def client_credentials(client: dict[str, Any]) -> dict[str, str]:
 
 
 def _found(drive: GoogleDrive, root: str) -> bool:
-    """Whether this account has the folder. A shared or trashed folder, or no network, raises:
+    """Whether this account has the folder. A trashed folder, or no network, raises:
     only a folder Google does not know may be replaced by a new one."""
     try:
         drive.check_root(root)

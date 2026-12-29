@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import pytest
 
 from photobooth.modules.delivery import drive_oauth
-from photobooth.modules.delivery.drive import DriveError
+from photobooth.modules.delivery.drive import DriveError, GoogleDrive
 from photobooth.modules.delivery.drive_setup import LocalDriveSetup
 from tests.integration.test_drive_setup_api import KEY, settle
 
@@ -119,7 +119,7 @@ def test_reconnect_with_another_account_is_refused(tmp_path: Path, google: FakeG
 @pytest.mark.parametrize(
     "problem",
     [
-        DriveError("Make the main APOE Photobooth folder private before uploading"),
+        DriveError("Restore the APOE Photobooth folder in Google Drive and try again"),
         DriveError("Google Drive: check could not be completed"),
         DriveError("Google Drive: check failed (HTTP 500)", 500),
     ],
@@ -151,3 +151,18 @@ def test_a_broken_connection_file_can_still_be_disconnected(tmp_path: Path) -> N
     (tmp_path / "google-drive.json").write_text("not json", encoding="utf-8")
     off = LocalDriveSetup(tmp_path).disconnect()
     assert (off.state, off.folder_url) == ("off", None)
+
+
+@pytest.mark.parametrize("role", ["reader", "writer"])
+def test_a_visit_open_through_the_shared_main_folder_is_not_shared_twice(
+    monkeypatch: pytest.MonkeyPatch, role: str
+) -> None:
+    asked: list[str] = []
+
+    def answer(_self: GoogleDrive, _url: str, *, operation: str, **_kwargs: Any) -> dict[str, Any]:
+        asked.append(operation)
+        return {"permissions": [{"type": "anyone", "role": role, "allowFileDiscovery": False}]}
+
+    monkeypatch.setattr(GoogleDrive, "_request", answer)
+    GoogleDrive({}).share_visit("visit-folder")
+    assert asked == ["check folder sharing"]
