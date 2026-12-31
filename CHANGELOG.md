@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 · Claude (Capture screen: preview at the top, Stop button back under the photos)
+
+- The camera preview sits at the top of its area for every photo shape (the camera is above the screen), with the countdown near the top of the preview.
+- The camera's white light no longer covers the title or the taken photos.
+- **Stop and start over** is centred under the photos again.
+
 ## 2027-01-01 · Claude (Frame categories; several frames at once)
 
 - A frame can be put into a category (typed or picked, e.g. New Year), at upload or later by ticking frames on the Frames page. Frames of one category show as one choice in the profile editor and stay together at the booth, even with different photo layouts. Christmas designs without a category stay under Christmas.

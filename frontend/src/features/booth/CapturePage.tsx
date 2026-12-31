@@ -857,7 +857,7 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
         </div>
 
         {!complete && (
-          // Small, in the bottom right corner, above the event's logo band (never over it).
+          // Small, under the photos, above the event's logo band (never over it).
           <div className={styles.stopRow}>
             <EventButton
               variant="secondary"

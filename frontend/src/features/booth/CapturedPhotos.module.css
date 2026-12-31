@@ -1,6 +1,9 @@
 /* The photos taken so far: one compact place per shot, out of the camera's way. */
 
 .strip {
+  /* Above the glow of the camera's light. */
+  position: relative;
+  z-index: 1;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
