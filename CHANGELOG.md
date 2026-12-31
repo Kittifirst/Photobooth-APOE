@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 · Claude (Booth maintenance without signing in)
+
+- `scripts/booth-admin.ps1` adds, enables, disables and removes frames, creates and switches events and changes their settings from the booth PC, with no password. It has a dry run, backs up before a change and restarts the booth. See `BOOTH-ADMIN.md`.
+
 ## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
 
 - Added editable **Header above logo** field per event profile (defaults to `Photobooth`, shown on both Admin preview and live `/booth` Start screen; both header above logo and Title are now optional so a profile can be created with just its name).

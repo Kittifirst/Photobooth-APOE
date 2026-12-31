@@ -271,6 +271,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `test_admin_auth_api.py` - Admin authentication: Argon2 login, device-bound sessions, CSRF, throttling, logout.  [FakeClock, CountingHasher]
 - `test_assets_api.py` - Logo/background uploads: validation, content-addressed storage, no client paths.  [BlockingInspector]
 - `test_backup_concurrency.py` - Concurrent backup processes must all be published and all recorded in the ledger.
+- `test_booth_admin.py` - The maintenance tool: frames and events without a sign-in, dry runs that change nothing.
 - `test_booth_api.py` - Participant frame choice: only the active event's frames, in order, with their session plan.
 - `test_booth_faces.py` - The booth asks where the faces are in a still from its camera, to suggest a zoom.  [_Finder]
 - `test_booth_flow_settings.py` - Event choices for the photo flow, frames an event hides, and frames uploaded at any size.
@@ -624,6 +625,11 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `vite.config.ts` - (no header line - add one)
 - `vite.help.ts` - (no header line - add one)
 - `vitest.config.ts` - (no header line - add one)
+
+## scripts/
+
+- `booth_admin.py` - Booth maintenance from this PC: frames, events and event settings, without a sign-in.  [Problem]
+- `booth-admin.ps1` - Run booth_admin.py, stopping and restarting the booth around a change (BOOTH-ADMIN.md).
 
 ## scripts/assets/
 
