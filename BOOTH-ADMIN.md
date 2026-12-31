@@ -16,6 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\booth-admin.ps1 list
 | เพิ่มกรอบ (PNG ช่องโปร่งใส) | `add-frame "C:\path\frame.png" --name "ชื่อ" --event "ชื่องาน"` |
 | เปิด / ปิดกรอบในงาน | `enable --event "ชื่องาน" "ชื่อกรอบหรือ key"` / `disable ...` |
 | ลบกรอบที่อัปเอง (ต้องปิดจากทุกงานก่อน) | `remove-frame "ชื่อ"` |
+| ใส่กรอบเข้าหมวด (`""` = เอาออก) | `category "New Year" "กรอบ 1" "กรอบ 2"` |
 | สร้างงานใหม่จากงานเดิม | `new-event "ชื่อ" --copy-from "งานเดิม" --frames "กรอบ 1" "กรอบ 2"` |
 | สลับงานที่ใช้อยู่ | `activate "ชื่องาน"` |
 | เปลี่ยนค่า | `set --event "ชื่องาน" countdown_seconds=5 mirror=false wait_style=gift` |

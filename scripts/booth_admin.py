@@ -227,6 +227,18 @@ def run(container: Container, args: argparse.Namespace) -> None:
             raise Problem(f"still offered in {', '.join(used)}: disable it there first")
         frames.delete(matches[0].id)
         print(f"removed {matches[0].name}")
+    elif args.command == "category":
+        put = getattr(frames, "set_category", None)
+        if put is None:
+            raise Problem("this version of the app has no frame categories yet")
+        wanted = {n.casefold() for n in args.frames}
+        found = [f for f in frames.list_frames() if f.name.casefold() in wanted]
+        missing = wanted - {f.name.casefold() for f in found}
+        if missing:
+            raise Problem(f"not a frame: {', '.join(sorted(missing))} (see: list)")
+        for frame in found:
+            saved = put(frame.id, args.category)
+            print(f"{saved.name}: category '{saved.category}'")
     elif args.command == "new-event":
         source = find_event(container, args.copy_from)
         keys = frame_keys(container, args.frames) if args.frames else None
@@ -279,6 +291,9 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("frames", nargs="+")
         cmd.add_argument("--event")
     sub.add_parser("remove-frame").add_argument("name")
+    group = sub.add_parser("category")
+    group.add_argument("category", help='group name, or "" to take the frames out')
+    group.add_argument("frames", nargs="+")
     new = sub.add_parser("new-event")
     new.add_argument("name")
     new.add_argument("--copy-from")
