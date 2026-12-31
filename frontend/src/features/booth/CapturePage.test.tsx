@@ -79,6 +79,7 @@ const MENU: FrameMenu = {
       output_capture_groups: [[1, 2]],
       output_label: null,
       photo_slot: { ...layout.slot },
+      shot_slots: [{ ...layout.slot }, { ...layout.slot }],
     },
   })),
   layouts: [],

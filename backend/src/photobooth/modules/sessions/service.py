@@ -514,7 +514,16 @@ class BoothSessionService:
             ):
                 raise CaptureNotFoundError()
             try:
-                return self._files.read(capture.storage_key)
+                data = self._files.read(capture.storage_key)
+                session = self._repository.get(session_id)
+                if session is None or session.selection is None:
+                    return data
+                return self._renderer.as_previewed(
+                    session.selection.template_key,
+                    session.selection.template_version,
+                    capture.shot_index,
+                    data,
+                )
             except Exception as exc:  # a stored photo that vanished is not a 500 for the booth
                 raise CaptureNotFoundError() from exc
 

@@ -2,6 +2,7 @@
 
 ## 2027-01-01 · Claude (Frames with white photo boxes; photo on the gift box card)
 
+- The camera preview takes the shape of the photo area being filled (wide or tall). The photos shown, sent to Google Drive and put in the GIF are cut the same way (Drive and GIF mirrored like the preview); the stored originals are unchanged.
 - **Any size** upload now accepts a PNG without transparency: its plain white photo boxes (at least 4% of the picture) are cut out and become the photos.
 - Gift box waiting screen: the guest's photo card shows the picture as an image instead of a canvas copy, which came out blank white on a booth screen. On Android (the booth TV) the scene uses fewer GPU layers and no large light flashes (`?lite=1` to try it anywhere); not yet checked on the TV itself.
 - On Android the booth plays the gift box scene as a pre-made video (`scripts/render_gift_video.py`) with one photo card on top; events with their own words or pictures keep the live scene (`?video=0` turns the video off).

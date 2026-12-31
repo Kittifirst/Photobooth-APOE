@@ -46,6 +46,12 @@
   object-fit: cover;
 }
 
+/* A taken photo keeps its own slot's shape (the server has already cut it), so none is cut again. */
+.photo {
+  width: auto;
+  max-width: clamp(100px, 18vh, 190px);
+}
+
 .photo[data-mirrored] {
   transform: scaleX(-1);
 }

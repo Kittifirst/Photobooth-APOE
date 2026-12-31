@@ -23,6 +23,7 @@ const PLAN = {
   output_capture_groups: [[1, 2, 3, 4]],
   output_label: null,
   photo_slot: { width: 555, height: 740 },
+  shot_slots: [],
 }
 
 function menu(start: FrameMenu['start_screen']): FrameMenu {

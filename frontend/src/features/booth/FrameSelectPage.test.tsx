@@ -19,6 +19,7 @@ const PLAN_46 = {
   output_capture_groups: [[1, 2, 3, 4]],
   output_label: null,
   photo_slot: { width: 555, height: 740 },
+  shot_slots: [],
 }
 const PLAN_STRIP = {
   ...PLAN_46,
@@ -34,6 +35,7 @@ const PLAN_STRIP = {
   ],
   output_label: '2 strips',
   photo_slot: { width: 540, height: 405 },
+  shot_slots: [],
 }
 
 function menu(frames: FrameMenu['frames'], surprise = false): FrameMenu {

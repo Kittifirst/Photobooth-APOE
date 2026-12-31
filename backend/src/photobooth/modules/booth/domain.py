@@ -72,6 +72,7 @@ class FramePlan:
     photos_per_output: int
     output_capture_groups: tuple[tuple[int, ...], ...]
     photo_slot: PhotoSlot
+    shot_slots: tuple[PhotoSlot, ...]  # the slot shape of each shot, shot 1 first
 
     @property
     def output_label(self) -> str | None:
@@ -216,6 +217,7 @@ class LayoutFacts:
     photos_per_output: int
     output_capture_groups: tuple[tuple[int, ...], ...]
     photo_slot: PhotoSlot
+    shot_slots: tuple[PhotoSlot, ...] = ()
 
 
 @dataclass(frozen=True)

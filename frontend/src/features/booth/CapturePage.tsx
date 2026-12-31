@@ -549,7 +549,13 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
   const frameName = frame?.name ?? null
   // The camera is shown in the shape of one photo of this frame, so what the participant sees is
   // what the print keeps. The shape comes from the template itself, never from a guess here.
-  const slot = frame?.plan.photo_slot ?? null
+  // Slots of one frame may differ in shape (wide, tall): follow the shot being taken, or the one
+  // being looked at once they are all there.
+  const shapeShot =
+    complete || !next
+      ? (picked ?? session.shots.find((shot) => photoUrl(shot) !== null)?.shot_index ?? 1)
+      : next.shot_index
+  const slot = frame ? (frame.plan.shot_slots?.[shapeShot - 1] ?? frame.plan.photo_slot) : null
   frameShape.current = slot ? slot.width / slot.height : null
   const shape = slot
     ? ({ '--pb-slot-w': String(slot.width), '--pb-slot-h': String(slot.height) } as CSSProperties)

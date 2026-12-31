@@ -22,6 +22,7 @@ from photobooth.core.config import AppSettings
 from photobooth.core.migrations import Migrator
 from photobooth.main import KioskAppOptions, create_kiosk_app
 from photobooth.modules.frames.builtin import builtin_frame_id
+from photobooth.modules.rendering.renderer import crop_to_slot
 from photobooth.modules.sessions.domain import (
     CaptureAsset,
     CaptureStatus,
@@ -885,7 +886,10 @@ def test_the_booth_shows_a_photo_back_only_to_the_screen_that_took_it(
         f"{SESSIONS}/{session['id']}/captures/{capture_id}.jpg", headers=device
     )
     assert shown.status_code == 200
-    assert shown.content == sent  # the very photo that was taken
+    # The photo that was taken, cut to the slot's shape (what the preview showed).
+    frames = kiosk_client.get(MENU, headers=device).json()["frames"]
+    slot = next(f["plan"]["photo_slot"] for f in frames if f["id"] == PRINT34)
+    assert shown.content == crop_to_slot(sent, slot["width"], slot["height"])
     assert shown.headers["content-type"] == "image/jpeg"
     assert shown.headers["cache-control"] == "private, no-store"
     assert shown.headers["x-content-type-options"] == "nosniff"

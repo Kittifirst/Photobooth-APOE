@@ -153,6 +153,7 @@ def test_the_menu_carries_the_plan_of_every_offered_frame(
     device = _device_only(headers)
     menu = kiosk_client.get(MENU, headers=device).json()
     plan = next(frame["plan"] for frame in menu["frames"] if frame["id"] == LIGHT46)
+    assert plan.pop("shot_slots") == [plan["photo_slot"]] * plan["captures"]
     assert plan == {
         "frame_id": LIGHT46,
         "template_key": "print_4x6",

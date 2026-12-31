@@ -573,6 +573,12 @@ class OutputRenderer(Protocol):
 
     def render(self, request: RenderRequest) -> list[RenderedFile]: ...
 
+    def as_previewed(
+        self, template_key: str, template_version: int, shot_index: int, data: bytes
+    ) -> bytes:
+        """One capture cut to the shape of the slot it goes into (never mirrored here)."""
+        ...
+
     def layout(
         self, template_key: str, template_version: int, photos: Sequence[tuple[str, int]]
     ) -> list[OutputLayout]:

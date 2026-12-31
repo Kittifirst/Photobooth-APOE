@@ -1352,6 +1352,13 @@
             "title": "Photos Per Output",
             "type": "integer"
           },
+          "shot_slots": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoSlotResponse"
+            },
+            "title": "Shot Slots",
+            "type": "array"
+          },
           "template_key": {
             "title": "Template Key",
             "type": "string"
@@ -1366,7 +1373,8 @@
           "photos_per_output",
           "output_capture_groups",
           "output_label",
-          "photo_slot"
+          "photo_slot",
+          "shot_slots"
         ],
         "title": "FramePlanResponse",
         "type": "object"

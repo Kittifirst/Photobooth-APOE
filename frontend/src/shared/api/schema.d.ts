@@ -2050,6 +2050,8 @@ export interface components {
             photo_slot: components["schemas"]["PhotoSlotResponse"];
             /** Photos Per Output */
             photos_per_output: number;
+            /** Shot Slots */
+            shot_slots: components["schemas"]["PhotoSlotResponse"][];
             /** Template Key */
             template_key: string;
         };
