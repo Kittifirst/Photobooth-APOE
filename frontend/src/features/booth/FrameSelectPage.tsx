@@ -67,6 +67,7 @@ export function FrameSelectPage() {
     name: frame.name,
     previewUrl: frame.preview_url,
     plan: frame.plan,
+    ...(frame.category ? { category: frame.category } : {}),
   }))
 
   return (

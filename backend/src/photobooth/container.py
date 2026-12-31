@@ -324,6 +324,7 @@ class _BoothFrames:
                 template_key=frame.template_key,
                 template_version=frame.template_version,
                 sha256=frame.sha256,
+                category=frame.category,
             )
             for frame in self._frames.offered_frames(layouts, hidden=hidden)
         ]

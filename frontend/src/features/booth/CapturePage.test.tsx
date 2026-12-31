@@ -68,6 +68,7 @@ const MENU: FrameMenu = {
   frames: LAYOUTS.map((layout) => ({
     id: layout.id,
     name: layout.id === 'f34' ? 'Gold frame' : `Frame ${layout.label}`,
+    category: '',
     preview_url: `/api/booth/frames/${layout.id}/preview.jpg?v=1`,
     plan: {
       frame_id: layout.id,

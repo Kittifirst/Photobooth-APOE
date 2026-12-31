@@ -66,6 +66,7 @@ class BoothFrameResponse(BaseModel):
     name: str
     preview_url: str
     plan: FramePlanResponse
+    category: str = ""
 
     @classmethod
     def of(cls, frame: BoothFrame) -> BoothFrameResponse:
@@ -74,6 +75,7 @@ class BoothFrameResponse(BaseModel):
             name=frame.name,
             preview_url=f"/api/booth/frames/{frame.frame_id}/preview.jpg?v={frame.version}",
             plan=FramePlanResponse.of(frame.plan),
+            category=frame.category,
         )
 
 

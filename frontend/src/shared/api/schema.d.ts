@@ -1543,6 +1543,11 @@ export interface components {
         AssetKind: "logo" | "background" | "frame" | "wait";
         /** BoothFrameResponse */
         BoothFrameResponse: {
+            /**
+             * Category
+             * @default
+             */
+            category: string;
             /** Id */
             id: string;
             /** Name */

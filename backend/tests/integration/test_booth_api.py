@@ -116,7 +116,7 @@ def test_menu_lists_only_offered_frames_in_order_with_their_plan(
 
     # Nothing about files, storage or where a frame came from reaches participants.
     for frame in data["frames"]:
-        assert set(frame) == {"id", "name", "preview_url", "plan"}
+        assert set(frame) == {"id", "name", "preview_url", "plan", "category"}
         assert frame["preview_url"].startswith(f"/api/booth/frames/{frame['id']}/preview.jpg?v=")
     text = menu.text.lower()
     for secret in ("builtin", "built-in", "uploaded", "sha256", "storage", "media_asset", "family"):

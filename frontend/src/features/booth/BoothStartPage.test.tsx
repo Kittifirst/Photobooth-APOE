@@ -28,7 +28,7 @@ const PLAN = {
 
 function menu(start: FrameMenu['start_screen']): FrameMenu {
   return {
-    frames: [{ id: 'f46', name: 'Gold', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN }],
+    frames: [{ id: 'f46', name: 'Gold', category: '', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN }],
     layouts: ['print_4x6'],
     allow_surprise_me: false,
     page_zoom_locked: false,

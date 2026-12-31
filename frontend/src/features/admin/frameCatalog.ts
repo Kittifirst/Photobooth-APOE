@@ -70,7 +70,7 @@ export function galleryFrames(
 ): GalleryFrame[] {
   return framesForSizes(layouts, frames, templates).map((frame) => {
     const template = templates.find((t) => t.key === frame.template_key) as TemplateSummary
-    return { id: frame.id, name: frame.name, previewUrl: previewUrl(frame), plan: planFromTemplate(template) }
+    return { id: frame.id, name: frame.name, previewUrl: previewUrl(frame), plan: planFromTemplate(template), category: frame.category }
   })
 }
 

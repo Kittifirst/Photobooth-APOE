@@ -176,6 +176,11 @@
       },
       "BoothFrameResponse": {
         "properties": {
+          "category": {
+            "default": "",
+            "title": "Category",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "string"

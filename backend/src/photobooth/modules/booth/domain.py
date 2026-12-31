@@ -89,6 +89,7 @@ class BoothFrame:
     name: str
     version: str  # changes when the frame file changes (cache key for its preview)
     plan: FramePlan
+    category: str = ""
 
 
 @dataclass(frozen=True)
@@ -206,6 +207,7 @@ class OfferedFrame:
     template_key: str
     template_version: int
     sha256: str
+    category: str = ""
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 · Claude (Category tabs in the guest frame picker)
+
+- The booth frame picker has one tab per frame category (for example **New Year**) next to the sizes; **All** still shows every frame.
+
 ## 2027-01-01 · Claude (Capture screen: preview at the top, Stop button back under the photos)
 
 - The camera preview sits at the top of its area for every photo shape (the camera is above the screen), with the countdown near the top of the preview.

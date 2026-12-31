@@ -29,11 +29,17 @@ interface FrameCarouselProps {
 }
 
 const ALL = 'all'
-/** Every Christmas layout (template keys `xmas_*`) shares one tab, so all of them show together. */
-const CHRISTMAS = 'christmas'
+/**
+ * The tab a frame belongs to beyond its size: the organizer's category, and for a Christmas
+ * layout without one (template keys `xmas_*`) Christmas. Null: the frame sits under its size.
+ */
+function groupOf(frame: GalleryFrame): string | null {
+  return frame.category || (frame.plan.template_key.startsWith('xmas_') ? 'Christmas' : null)
+}
 
 function tabOf(frame: GalleryFrame): string {
-  return frame.plan.template_key.startsWith('xmas_') ? CHRISTMAS : frame.plan.template_key
+  const group = groupOf(frame)
+  return group ? `group:${group.toLowerCase()}` : frame.plan.template_key
 }
 /** Only the frame in view and its two neighbours load their sample image. */
 const PRELOAD = 1
@@ -69,12 +75,12 @@ export function FrameCarousel({
   for (const frame of frames) {
     const key = tabOf(frame)
     if (!layouts.some((l) => l.key === key)) {
-      const themed = key === CHRISTMAS
+      const group = groupOf(frame)
       layouts.push({
         key,
-        label: themed ? 'Christmas' : frame.plan.layout_label,
+        label: group ?? frame.plan.layout_label,
         captures: frame.plan.captures,
-        themed,
+        themed: group !== null,
       })
     }
   }

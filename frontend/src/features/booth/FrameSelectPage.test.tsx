@@ -58,8 +58,8 @@ function menu(frames: FrameMenu['frames'], surprise = false): FrameMenu {
 }
 
 const MENU = menu([
-  { id: 'f46', name: 'Gold', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN_46 },
-  { id: 'fs', name: 'Night', preview_url: '/api/booth/frames/fs/preview.jpg?v=1', plan: PLAN_STRIP },
+  { id: 'f46', name: 'Gold', category: '', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN_46 },
+  { id: 'fs', name: 'Night', category: '', preview_url: '/api/booth/frames/fs/preview.jpg?v=1', plan: PLAN_STRIP },
 ])
 
 const VISIT = {
