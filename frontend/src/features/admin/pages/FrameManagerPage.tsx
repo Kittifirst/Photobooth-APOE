@@ -454,7 +454,8 @@ function UploadDialog({
           <p className={styles.guidance} data-testid="upload-guidance">
             PNG with transparency (RGBA) at any size, up to 25 MB. Erase each place a photo should
             show: every fully transparent hole becomes one photo, numbered top to bottom and left
-            to right. The frame becomes a new photo size you can offer in Event Profiles. Draw at
+            to right. A design without transparency also works: its plain white photo boxes are cut out.
+            The frame becomes a new photo size you can offer in Event Profiles. Draw at
             300 DPI for print (for example 1800 × 1200 px for 6 × 4 in).
           </p>
         )}

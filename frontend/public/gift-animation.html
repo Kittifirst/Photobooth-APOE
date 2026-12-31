@@ -56,9 +56,12 @@
   #mouth,#inside{z-index:1;} #inside{transform-origin:0 0;} #lid{z-index:5;transform-origin:bottom center;} #lid.open{z-index:2;} .card,#print{z-index:3;} #front{z-index:4;} #tag{z-index:6;}
   #box #glow{z-index:3;left:-520px;top:-640px;width:1040px;height:440px;background:radial-gradient(closest-side,rgba(255,236,160,.95) 0,rgba(255,206,86,.6) 35%,rgba(255,180,46,.18) 70%,rgba(255,180,46,0));opacity:0;}
   #box #flash{z-index:1;left:-700px;top:-1110px;width:1400px;height:1400px;background:radial-gradient(circle,rgba(255,248,214,1) 0,rgba(255,214,96,.92) 20%,rgba(255,186,48,.35) 44%,rgba(245,184,61,0) 68%);opacity:0;}
+  /* จอ Android TV (การ์ดจออ่อน): ไม่ยกทุกชิ้นเป็นเลเยอร์ และตัดแสงแผ่นใหญ่ ไม่งั้นบางชิ้นไม่ถูกวาด */
+  body.lite #box,body.lite #box > *{will-change:auto;}
+  body.lite #box #flash,body.lite #box #glow{display:none;}
   .card{opacity:0;} .card img{left:-228px;top:-181px;width:455px;height:379px;}
   #box #print{box-sizing:border-box;padding:24px;background:linear-gradient(#fff8ea,var(--cream) 30%,#fbeacb);border-radius:40px;opacity:0;box-shadow:0 12px 24px rgba(14,22,66,.34),inset 0 6px 7px rgba(255,255,255,.9),inset 0 -9px 10px rgba(190,150,90,.38),inset 6px 0 8px rgba(255,255,255,.5),inset -7px 0 9px rgba(190,150,90,.22);}
-  #print canvas{display:block;position:static !important;width:100%;height:100%;border-radius:20px;}
+  #print canvas,#print img{display:block;position:static !important;width:100%;height:100%;border-radius:20px;}
 
   #year{left:0;top:0;width:0;height:0;opacity:0;will-change:transform;} #year canvas{position:absolute;}
   #greet{left:540px;top:0;width:0;height:0;transform:rotate(-2deg);visibility:hidden;}
@@ -248,7 +251,7 @@
   function drawPrint(img, nw, nh){
     const b = 24, k = Math.min((460 - b*2)/nw, (520 - b*2)/nh), pw = nw*k + b*2, ph = nh*k + b*2;
     printEl.style.cssText = `left:${-pw/2}px;top:${-ph/2}px;width:${pw}px;height:${ph}px;opacity:0`; printEl.replaceChildren(); hasPrint = !!img || SAMPLE;   // ไม่มีรูป: จบที่การ์ด
-    if (img){ const c = document.createElement('canvas'); c.width = Math.round(pw - b*2); c.height = Math.round(ph - b*2); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); printEl.append(c); }   // ย่อไว้ก่อน จะได้ไม่ต้องแตกไฟล์รูปใหญ่ตอนโผล่
+    if (img) printEl.append(img);   // แสดง <img> ตรง ๆ: บนจอตู้ การ์ดที่วาดรูปลง canvas ออกมาขาวเปล่า
     else if (SAMPLE) printEl.append(sample(pw - b*2, ph - b*2));
   }
   // รูปตัวอย่างในหน้าทดลอง (ในตู้ไม่ใช้)
@@ -305,7 +308,9 @@
   const { sm, cl, kick, soft, OPEN } = T, mix = (a, b, t) => a + (b - a)*t, n2 = v => v.toFixed(2);
   // ที่ลงของการ์ด: [x, y, เอียง] แบบการ์ดล้วน และแบบหลบให้รูปแขก (เล็กลง อยู่สองข้าง)
   const SPOT = [[176, 305, -3.5], [364, 301, 3], [174, 438, 2.5], [366, 440, -3]], SIDE = [[80, 322, -4], [460, 318, 4], [80, 458, 3], [460, 462, -3]], BIG = .8, SMALL = .7, SHOT = 369;
-  let drawing = 0; const HID = .004;   // ซ่อนแบบเกือบใส ขนาดเต็ม ให้การ์ดจอเตรียมภาพไว้ก่อน ไม่งั้นสะดุดตอนโผล่ครั้งแรก
+  const LITE = params.get('lite') === '1' || /Android|Linux (arm|aarch)/i.test(`${navigator.userAgent} ${navigator.platform}`);
+  document.body.classList.toggle('lite', LITE);
+  let drawing = 0; const HID = LITE ? 0 : .004;   // ซ่อนแบบเกือบใส ขนาดเต็ม ให้การ์ดจอเตรียมภาพไว้ก่อน ไม่งั้นสะดุดตอนโผล่ครั้งแรก
   const pose = (el, x, y, r, s, sy = s) => { el.style.transform = `translate(${n2(x*2)}px,${n2(y*2)}px) rotate(${r.toFixed(3)}deg) scale(${s.toFixed(4)},${sy.toFixed(4)})`; };
   function overlay(t){
     const b = T.box(t), l = T.lid(t), e = t - OPEN, B = T.BASE;

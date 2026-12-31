@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 · Claude (Frames with white photo boxes; photo on the gift box card)
+
+- **Any size** upload now accepts a PNG without transparency: its plain white photo boxes (at least 4% of the picture) are cut out and become the photos.
+- Gift box waiting screen: the guest's photo card shows the picture as an image instead of a canvas copy, which came out blank white on a booth screen. On Android (the booth TV) the scene uses fewer GPU layers and no large light flashes (`?lite=1` to try it anywhere); not yet checked on the TV itself.
+
 ## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
 
 - Added editable **Header above logo** field per event profile (defaults to `Photobooth`, shown on both Admin preview and live `/booth` Start screen; both header above logo and Title are now optional so a profile can be created with just its name).

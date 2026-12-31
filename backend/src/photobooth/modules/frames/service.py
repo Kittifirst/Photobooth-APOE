@@ -34,6 +34,10 @@ class TemplateLookup(Protocol):
 class CustomLayouts(Protocol):
     """Keeps the photo sizes made from uploaded frames (the templates module's store)."""
 
+    def prepare(self, data: bytes) -> bytes:
+        """The bytes to keep: a frame with no transparency gets its white photo boxes cut out."""
+        ...
+
     def make(self, data: bytes, name: str) -> PhotoTemplate:
         """The photo size a frame of any size describes; ValueError when it has no photo hole."""
         ...
@@ -109,6 +113,7 @@ class FrameService:
         """
         frame_name = check_frame_name(name)
         if template_key == ANY_SIZE and self._layouts is not None:
+            data = self._layouts.prepare(data)
             try:
                 template = self._layouts.make(data, frame_name)
             except ValueError as exc:
