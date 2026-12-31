@@ -18,22 +18,46 @@
     opacity:0;transform:translateY(420px) scale(.2);transition:transform .9s cubic-bezier(.34,1.4,.64,1),opacity .2s;}
   #card.show{opacity:1;transform:translateY(0) scale(1) rotate(-1.2deg);}
   #card img{display:block;width:100%;height:100%;object-fit:contain;border-radius:20px;}
-  @media (prefers-reduced-motion: reduce){#card{transition:opacity .2s;transform:none;}}
+  /* ข้อความรอที่ตั้งเอง: ซ้อนบนวิดีโอ ตำแหน่งเดียวกับ #headline ของ gift-animation.html และหายไปก่อนฝาเปิด */
+  @font-face{font-family:"NY Pacifico";src:url(newyear/Pacifico-Regular.ttf)}
+  @font-face{font-family:"NY Mitr";src:url(newyear/Mitr-SemiBold.ttf)}
+  @font-face{font-family:"NY Mali";src:url(newyear/THMali-Bold.ttf)}
+  @font-face{font-family:"NY K2D";src:url(newyear/THK2D-Bold.ttf)}
+  #headline{position:absolute;left:90px;top:420px;width:900px;height:360px;display:flex;align-items:center;justify-content:center;text-align:center;
+    transition:transform .35s cubic-bezier(.5,-.4,.8,.6),opacity .35s;}
+  #headline.away{transform:translateY(-80px) scale(.5);opacity:0;}
+  #headline span{display:inline-block;max-width:880px;line-height:1.3;white-space:pre-line;overflow-wrap:anywhere;padding:0 36px;border:10px solid transparent;border-radius:60px;text-shadow:0 6px 12px rgba(14,22,66,.75),0 0 4px rgba(14,22,66,.6);}
+  @media (prefers-reduced-motion: reduce){#card{transition:opacity .2s;transform:none;}#headline{transition:opacity .2s;}#headline.away{transform:none;}}
 </style>
 </head>
 <body>
 <div id="stage">
   <video muted playsinline preload="auto" src="newyear/gift-scene.mp4"></video>
+  <div id="headline"><span></span></div>
   <div id="card"><img alt=""></div>
 </div>
 <script>
 (() => {
-  const LOOP = [0.9, 4.9], GO = 5.2, PHOTO = 12.75;   // เวลาเดียวกับ newyear/gift-track.js
+  const LOOP = [0.9, 4.9], GO = 5.2, OPEN = 8.5, PHOTO = 12.75;   // เวลาเดียวกับ newyear/gift-track.js
   const film = document.querySelector('video'), card = document.getElementById('card'), img = card.querySelector('img');
   const params = new URLSearchParams(location.search), standalone = window.self === window.top;
   const tell = type => { if (!standalone) parent.postMessage({ type }, location.origin); };
   let state = 'idle', passed = params.get('auto') === '1', hasPhoto = false;
 
+  const words = document.getElementById('headline'), ink = words.firstElementChild;
+  const FONTS = { mitr: '"NY Mitr"', mali: '"NY Mali","NY Mitr"', k2d: '"NY K2D","NY Mitr"', pacifico: '"NY Pacifico","NY Mitr"' };
+  const HEAD = { text: '', font: 'mitr', color: '#FFF2D9', frame: 'none', frameColor: '#F5B83D' };
+  const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+  function setHeadline(o){
+    if (o.text != null) HEAD.text = String(o.text).split(/\r?\n/).slice(0, 3).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n').slice(0, 80);
+    if (FONTS[o.font]) HEAD.font = o.font; if (['none', 'line', 'fill'].includes(o.frame)) HEAD.frame = o.frame;
+    HEAD.color = hex(o.color, HEAD.color); HEAD.frameColor = hex(o.frameColor, HEAD.frameColor);
+    ink.textContent = HEAD.text; ink.style.display = HEAD.text ? '' : 'none';
+    ink.style.color = HEAD.color; ink.style.fontFamily = FONTS[HEAD.font] + ',"Leelawadee UI",sans-serif';
+    ink.style.borderColor = HEAD.frame === 'none' ? 'transparent' : HEAD.frameColor; ink.style.background = HEAD.frame === 'fill' ? HEAD.frameColor : 'none';
+    // ตัวใหญ่สุดที่ลงกรอบ 900x360 ได้
+    for (let size = 168; size >= 40; size -= 8){ ink.style.fontSize = size + 'px'; if (ink.offsetHeight <= 360 && ink.scrollWidth <= ink.clientWidth) break; }
+  }
   function setPhoto(url){
     let u = null; try { u = url && new URL(url, location.href); } catch (e) {}
     if (!u || u.origin !== location.origin){ passed = true; return; }   // ไม่มีรูป: จบที่การ์ดอวยพร
@@ -44,6 +68,7 @@
     const t = film.currentTime;
     if (state === 'running' && !passed && t >= LOOP[1] - .05 && t < GO) film.currentTime = LOOP[0];
     card.classList.toggle('show', hasPhoto && t >= PHOTO);
+    words.classList.toggle('away', t >= OPEN - .12);
     requestAnimationFrame(tick);
   }
   const start = () => { state = 'running'; film.currentTime = 0; film.play().catch(() => {}); };
@@ -54,10 +79,13 @@
     const m = e.data; if (!m || typeof m !== 'object') return;
     if (m.type === 'print:start') start();
     else if (m.type === 'print:finish') setPhoto(m.photo);
+    else if (m.type === 'print:headline') setHeadline({ ...m, text: m.text || '' });
     else if (m.type === 'print:reset'){ state = 'idle'; passed = hasPhoto = false; film.pause(); film.currentTime = 0; }
   });
   const fit = () => { document.getElementById('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`; };
   addEventListener('resize', fit); fit(); requestAnimationFrame(tick);
+  const first = () => setHeadline({ text: params.get('headline') || '', font: params.get('headfont'), color: params.get('headcolor'), frame: params.get('frame'), frameColor: params.get('framecolor') });
+  first(); document.fonts.load(`40px ${FONTS[HEAD.font]}`, 'กAa').then(() => setHeadline({}), () => {});   // ฟอนต์มาแล้ว วัดขนาดใหม่
   if (params.get('photo')) setPhoto(params.get('photo'));
   tell('print:ready');
   if (params.get('autostart') !== '0') start();
