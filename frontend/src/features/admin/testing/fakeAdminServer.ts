@@ -278,6 +278,7 @@ export class FakeAdminServer {
       updated_at: '2026-09-18T10:00:00Z',
       builtin: false,
       family: null,
+      category: '',
       ...extra,
     }
     this.frames.set(frame.id, frame)

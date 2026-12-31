@@ -287,6 +287,7 @@ export function EventPreview({ settings, templates, frames, onNoticeChange }: Ev
   const layoutNames = groupedLayoutNames(
     offeredLayouts(settings.enabled_layouts, frames ?? [], templates),
     (key) => templates.find((t) => t.key === key)?.name ?? key,
+    frames ?? [],
   )
   const sizeError = `Enter a whole number from ${PREVIEW_LIMITS.min} to ${PREVIEW_LIMITS.max} px.`
 

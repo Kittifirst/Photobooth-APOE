@@ -157,6 +157,33 @@ def test_duplicate_name_per_layout_is_refused_but_allowed_for_another_layout(
     assert upload(kiosk_client, headers, key="print_4x6", name="Gold")[0] == 201
 
 
+def test_frames_of_one_category_are_offered_together(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    headers = login(kiosk_client, container)
+    _s, first = upload(kiosk_client, headers, key="strip_2x6", name="Year A")
+    _s, other = upload(kiosk_client, headers, key="print_3x4", name="Plain")
+    _s, second = upload(kiosk_client, headers, key="print_4x6", name="Year B")
+    for frame in (first, second):
+        saved = kiosk_client.put(
+            f"{BASE}/{frame['id']}/category", json={"category": "  New   Year "}, headers=headers
+        )
+        assert saved.status_code == 200 and saved.json()["category"] == "New Year"
+
+    offered = container.frame_service.offered_frames(["strip_2x6", "print_3x4", "print_4x6"])
+    mine = [f.name for f in offered if f.id in {first["id"], second["id"], other["id"]}]
+    assert mine == ["Year A", "Year B", "Plain"]
+
+    long = kiosk_client.put(
+        f"{BASE}/{first['id']}/category", json={"category": "x" * 41}, headers=headers
+    )
+    assert long.status_code == 422
+    cleared = kiosk_client.put(
+        f"{BASE}/{first['id']}/category", json={"category": ""}, headers=headers
+    )
+    assert cleared.json()["category"] == ""
+
+
 def test_replace_and_rename_keep_the_frame_id(
     kiosk_client: TestClient, container: Container
 ) -> None:

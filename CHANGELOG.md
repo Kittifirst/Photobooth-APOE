@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 · Claude (Frame categories; several frames at once)
+
+- A frame can be put into a category (typed or picked, e.g. New Year), at upload or later by ticking frames on the Frames page. Frames of one category show as one choice in the profile editor and stay together at the booth, even with different photo layouts. Christmas designs without a category stay under Christmas.
+- **Add frame** accepts several PNG files at once; each is named after its file and reports its own result.
+- Needs database migration `0028_frame_category` (run by the normal start).
+
 ## 2027-01-01 · Claude (Frames with white photo boxes; photo on the gift box card)
 
 - The camera preview takes the shape of the photo area being filled (wide or tall). The photos shown, sent to Google Drive and put in the GIF are cut the same way (Drive and GIF mirrored like the preview); the stored originals are unchanged.

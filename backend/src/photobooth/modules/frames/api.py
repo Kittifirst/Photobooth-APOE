@@ -21,7 +21,11 @@ from photobooth.modules.frames.domain import (
     FrameReadOnlyError,
     FrameValidationError,
 )
-from photobooth.modules.frames.schemas import FrameResponse, RenameFrameBody
+from photobooth.modules.frames.schemas import (
+    FrameCategoryBody,
+    FrameResponse,
+    RenameFrameBody,
+)
 from photobooth.modules.frames.service import FrameService
 from photobooth.modules.rendering.domain import RenderBusyError, RenderError
 from photobooth.modules.rendering.service import RenderService
@@ -190,6 +194,20 @@ def rename_frame(frame_id: FrameId, body: RenameFrameBody, service: Service) -> 
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (FrameReadOnlyError, FrameInVisitError) as exc:
         raise _read_only(exc) from exc
+    except FrameValidationError as exc:
+        raise _invalid(exc) from exc
+
+
+@router.put("/{frame_id}/category", response_model=FrameResponse)
+def set_frame_category(
+    frame_id: FrameId, body: FrameCategoryBody, service: Service
+) -> FrameResponse:
+    try:
+        return FrameResponse.of(
+            service.set_category(frame_id, body.category), service.usage().get(frame_id)
+        )
+    except FrameNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except FrameValidationError as exc:
         raise _invalid(exc) from exc
 

@@ -1165,6 +1165,19 @@
         "title": "FooterResponse",
         "type": "object"
       },
+      "FrameCategoryBody": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "title": "FrameCategoryBody",
+        "type": "object"
+      },
       "FrameMenuResponse": {
         "properties": {
           "allow_surprise_me": {
@@ -1390,6 +1403,12 @@
           "bytes": {
             "title": "Bytes",
             "type": "integer"
+          },
+          "category": {
+            "default": "",
+            "description": "Admin's group name; empty for none",
+            "title": "Category",
+            "type": "string"
           },
           "created_at": {
             "format": "date-time",
@@ -5797,6 +5816,59 @@
           }
         },
         "summary": "Frame Metadata",
+        "tags": [
+          "admin-frames"
+        ]
+      }
+    },
+    "/api/admin/frames/{frame_id}/category": {
+      "put": {
+        "operationId": "set_frame_category_api_admin_frames__frame_id__category_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "frame_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "title": "Frame Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrameCategoryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Frame Category",
         "tags": [
           "admin-frames"
         ]

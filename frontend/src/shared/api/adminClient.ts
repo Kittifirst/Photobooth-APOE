@@ -405,6 +405,8 @@ export function createAdminApiClient(
     },
     renameFrame: (id: string, name: string) =>
       send<Frame>('PUT', `/api/admin/frames/${encodeURIComponent(id)}/name`, { json: { name } }),
+    setFrameCategory: (id: string, category: string) =>
+      send<Frame>('PUT', `/api/admin/frames/${encodeURIComponent(id)}/category`, { json: { category } }),
     deleteFrame: (id: string) =>
       send<undefined>('DELETE', `/api/admin/frames/${encodeURIComponent(id)}`),
     /**

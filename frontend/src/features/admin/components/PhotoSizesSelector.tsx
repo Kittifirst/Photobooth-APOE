@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 import type { Frame, TemplateSummary } from '../../../shared/api/adminClient'
 import { useAdminApi } from '../../../shared/api/AdminApiContext'
-import { framesForSizes, isThemeLayout, layoutLabel, THEME_GROUP, THEME_GROUP_LABEL } from '../frameCatalog'
+import { framesForSizes, layoutGroup, layoutLabel } from '../frameCatalog'
 import controls from './ui/Controls.module.css'
 import styles from './PhotoSizesSelector.module.css'
 
@@ -38,13 +38,17 @@ export function PhotoSizesSelector({
   onHiddenChange,
 }: PhotoSizesSelectorProps) {
   const api = useAdminApi()
-  // One pill per size; every theme layout (e.g. all Christmas designs) shares one pill.
-  const themeKeys = templates.filter((t) => isThemeLayout(t.key)).map((t) => t.key)
+  // One pill per size; the sizes of one category (or all Christmas designs) share one pill.
+  const sizes: { id: string; label: string; keys: string[] }[] = []
+  const groups = new Map<string, string[]>()
+  for (const t of templates) {
+    const group = layoutGroup(t.key, frames)
+    if (group === null) sizes.push({ id: t.key, label: layoutLabel(t), keys: [t.key] })
+    else groups.set(group, [...(groups.get(group) ?? []), t.key])
+  }
   const options = [
-    ...templates
-      .filter((t) => !isThemeLayout(t.key))
-      .map((t) => ({ id: t.key, label: layoutLabel(t), keys: [t.key] })),
-    ...(themeKeys.length > 0 ? [{ id: THEME_GROUP, label: THEME_GROUP_LABEL, keys: themeKeys }] : []),
+    ...sizes,
+    ...[...groups].map(([label, keys]) => ({ id: `group:${label}`, label, keys })),
   ]
   const toggle = (keys: string[]) => {
     const on = keys.every((k) => value.includes(k))

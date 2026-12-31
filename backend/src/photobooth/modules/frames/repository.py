@@ -50,6 +50,7 @@ class FrameAssetRow(Base):
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), nullable=False)
     builtin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     family: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    category: Mapped[str] = mapped_column(String(40), nullable=False, default="", server_default="")
 
 
 def _report_json(report: FrameValidationReport) -> str:
@@ -88,6 +89,7 @@ def _to_domain(row: FrameAssetRow, asset: MediaAssetRow | None) -> FrameAsset:
         bytes=0 if asset is None else asset.bytes,
         builtin=row.builtin,
         family=row.family,
+        category=row.category,
     )
 
 
@@ -162,6 +164,15 @@ class SqlFrameRepository(FrameRepository):
             raise FrameValidationError(
                 [f"A frame called '{name}' already exists for this layout."]
             ) from exc
+        return self._require(frame_id)
+
+    def set_category(self, frame_id: str, category: str, at: datetime) -> FrameAsset:
+        with self._sessions.begin() as session:
+            row = session.get(FrameAssetRow, frame_id)
+            if row is None:
+                raise FrameNotFoundError(frame_id)
+            row.category = category
+            row.updated_at = at
         return self._require(frame_id)
 
     def delete(self, frame_id: str) -> None:
