@@ -25,6 +25,15 @@
 
   แก้ฉาก/รูปการ์ด: tools/gift-video/scene.html แล้วอัดใหม่ด้วย tools/snowman-video/ (encode.sh <โฟลเดอร์> gift-) ; จังหวะเวลาและการเปิดฝา: newyear/gift-track.js
 -->
+<script>
+  /* จอ Android TV: เล่นวิดีโอที่อัดไว้ (gift-video.html) แทนการวาดหลายชั้นเอง ; เฉพาะข้อความมาตรฐาน ; ?video=0 ปิด ?video=1 บังคับ */
+  (() => {
+    const p = new URLSearchParams(location.search), is = (k, v) => !p.get(k) || p.get(k) === v;
+    const tv = p.get('video') === '1' || (p.get('video') !== '0' && window.self !== window.top && /Android|Linux (arm|aarch)/i.test(navigator.userAgent + ' ' + navigator.platform));
+    const standard = is('from', '2026') && is('to', '2027') && is('greeting', 'Happy New Year') && is('wishes', 'Happiness|Success|Love|Good Health') && is('ending', 'photo') && !p.get('headline') && !p.get('background') && !p.get('middle') && !p.get('front');
+    if (tv && standard) location.replace('gift-video.html' + location.search);
+  })();
+</script>
 <style>
   @font-face{font-family:"NY Pacifico";src:url(newyear/Pacifico-Regular.ttf)}
   @font-face{font-family:"NY Mitr";src:url(newyear/Mitr-SemiBold.ttf)}
@@ -365,6 +374,14 @@
   }
 
   window.printAnim = { start, finish, reset, setHeadline: o => setHeadline(typeof o === 'object' && o ? o : { text: o || '' }), setBackground: u => setBackground(u), setYears, setGreeting, setWish, setEnding, setPhoto: u => setPhoto(u), get state(){ return state; }, get time(){ return film.currentTime; } };
+  // ให้ scripts/render_gift_video.py วาดฉากทีละเฟรมตอนอัดวิดีโอ
+  window.renderAt = async t => {
+    const v = t < T.GO && t >= T.LOOP[1] ? T.LOOP[0] + (t - T.LOOP[0]) % (T.LOOP[1] - T.LOOP[0]) : t;
+    film.pause(); state = 'idle'; await new Promise(r => { film.onseeked = r; film.currentTime = Math.min(v, film.duration - .001); });
+    stamp = [t, performance.now()]; overlay(t);
+    for (const a of document.getAnimations()){ a.pause(); a.currentTime = Math.max(0, (t - T.OPEN - .4)*1000); }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
   function init(){
     waitLayers.init(load);   // ชั้นกลางและชั้นหน้า (wait-layers.js): มีชั้นกลางเมื่อไหร่ ใช้วิดีโอพื้นใส
     drawPrint(null, 3, 4); setYears(); setGreeting(GREETING); WISH.slice(0, 4).forEach((w, i) => setWish(i, w)); setHeadline({ text: params.get('headline') || (standalone ? 'สวัสดีปีใหม่ 2027' : ''), font: params.get('headfont'), color: params.get('headcolor'), frame: params.get('frame'), frameColor: params.get('framecolor') });
