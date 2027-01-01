@@ -57,7 +57,25 @@ type Phase = 'starting' | 'ready' | 'counting' | 'taking' | 'sending' | 'between
 
 // Longer than the PC camera's own tries (PC_PHOTO_BUDGET_MS), so it gives up first and says why.
 const SHOT_DEADLINE_MS = PC_PHOTO_BUDGET_MS + 4000
+/** The longest the screen waits for a saved photo to load before changing anyway. */
+const PRELOAD_MS = 1500
 const SAVE_DEADLINE_MS = 12000
+
+/** Load a picture ahead of showing it. Never fails, and never holds the booth up for long. */
+async function preload(url: string): Promise<HTMLImageElement> {
+  const image = new Image()
+  image.src = url
+  if (typeof image.decode !== 'function') return image // no browser decoding (tests)
+  let timer: number | undefined
+  await Promise.race([
+    image.decode().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      timer = window.setTimeout(resolve, PRELOAD_MS)
+    }),
+  ])
+  window.clearTimeout(timer)
+  return image
+}
 
 async function beforeDeadline<T>(
   work: (signal: AbortSignal) => Promise<T>,
@@ -162,6 +180,8 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
   }, [])
   // When somebody was last seen at the booth: a photo taken, or a touch, key or wheel.
   const activity = useRef(0)
+  // The last saved photo, held so the browser shows it without fetching it a second time.
+  const loaded = useRef<HTMLImageElement | null>(null)
   const seenSomebody = useCallback(() => {
     activity.current = Date.now()
   }, [])
@@ -320,6 +340,13 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
       )
       pending.current = null
       seenSomebody() // a photo was taken: somebody is still at the booth
+      // Have the saved photo loaded before the screen changes, so its place is never blank.
+      const saved = result.session.shots.find((shot) => shot.shot_index === photo.shot)
+      if (saved?.capture_id) {
+        loaded.current = await preload(
+          api.captureImageUrl(session.id, saved.capture_id, saved.version ?? undefined),
+        )
+      }
       setSession(result.session)
       if (result.session.taken >= result.session.expected_captures) {
         setPhase('complete')

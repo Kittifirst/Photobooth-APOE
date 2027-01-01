@@ -27,6 +27,27 @@ from tests.integration.test_booth_sessions import (
 from tests.integration.test_outputs_delivery import render
 
 
+@pytest.mark.parametrize(
+    ("url", "seconds"),
+    [
+        ("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", 60),
+        ("https://www.googleapis.com/drive/v3/files/root?fields=shared", 12),
+    ],
+)
+def test_sending_a_photo_may_take_a_minute(
+    url: str, seconds: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waited: list[float] = []
+
+    def open_url(request: Request, timeout: float) -> io.BytesIO:
+        waited.append(timeout)
+        return io.BytesIO(b"{}")
+
+    monkeypatch.setattr(drive, "urlopen", open_url)
+    assert drive._json_request(Request(url), "save file") == {}  # noqa: S310
+    assert waited == [seconds]
+
+
 def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     kiosk_client: TestClient, container: Container, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -74,6 +95,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     files: dict[str, tuple[str, bytes]] = {}
     # How far the booth's waiting screen sees the upload, each time a photo goes up.
     seen: list[float | None] = []
+    tries: list[str] = []
     progress = f"{endpoint}/delivery/progress"
     assert kiosk_client.get(progress, headers=device).json() == {"share": None}
     folder_created = False
@@ -107,6 +129,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
             seen.append(container.upload_progress.share(session_id))
             info = json.loads(metadata)
             assert info["parents"] == ["visit-folder"]
+            tries.append(info["id"])
             if info["id"] in files:
                 raise drive.DriveError("already uploaded", 409)
             files[info["id"]] = (info["name"], payload)
@@ -157,9 +180,12 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     assert kiosk_client.post(f"{endpoint}/delivery", headers=device).json() == result
     assert shared and allocations == 1
 
-    # Each try starts from the beginning and only goes forward, by the bytes sent so far.
+    # The retry continued: the confirmed first photo was not sent again, and the second one
+    # (saved, but its answer was lost) was sent once more and accepted as already there.
+    assert tries == ["image-0", "image-1", "image-1", "image-2", "image-3", "image-4"]
+    # The waiting screen only goes forward within a try, by the bytes Drive has so far.
     first, second = seen[:2], seen[2:]
-    assert first[0] == second[0] == drive.SETUP_SHARE
+    assert first[0] == drive.SETUP_SHARE and second[0] == first[1]
     assert second == sorted(second) and len(set(second)) == len(second)
     assert kiosk_client.get(progress, headers=device).json() == {"share": 1.0}
     # Another booth can not see how this visit's upload goes.
