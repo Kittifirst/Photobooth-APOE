@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from concurrent.futures import Future
@@ -24,6 +26,7 @@ from photobooth.modules.rendering.domain import (
 from photobooth.modules.templates.domain import PhotoTemplate
 
 PREVIEW_CACHE_SIZE = 16
+log = logging.getLogger("photobooth")
 
 
 class RenderService:
@@ -57,6 +60,7 @@ class RenderService:
 
         `decorations` holds what the guest added to each output (by output index); an output
         without one is made exactly as it was taken."""
+        started = time.monotonic()
         outputs: list[RenderedOutput] = []
         for plan in plan_outputs(template, captures):
             images = {capture_id: source.read(capture_id) for capture_id in plan.capture_ids}
@@ -72,6 +76,7 @@ class RenderService:
                     )
                 )
             )
+        log.info("render: %d output(s) in %.1f s", len(outputs), time.monotonic() - started)
         return outputs
 
     def submit_session(
