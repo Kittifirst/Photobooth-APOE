@@ -106,7 +106,11 @@ from photobooth.modules.rendering.domain import (
     plan_outputs,
 )
 from photobooth.modules.rendering.queue import RenderQueue
-from photobooth.modules.rendering.renderer import PillowPhotoRenderer, PillowSampleImageFactory
+from photobooth.modules.rendering.renderer import (
+    PillowPhotoRenderer,
+    PillowSampleImageFactory,
+    crop_to_slot,
+)
 from photobooth.modules.rendering.service import RenderService
 from photobooth.modules.retention.domain import EventNotFoundError, RetentionError, RetentionPolicy
 from photobooth.modules.retention.files import InstanceFolders
@@ -121,6 +125,7 @@ from photobooth.modules.sessions.domain import (
     MAX_CAPTURE_SIDE,
     MIN_CAPTURE_SIDE,
     BoothSession,
+    CaptureAsset,
     CaptureFacts,
     CaptureRefusedError,
     CaptureStatus,
@@ -319,6 +324,7 @@ class _BoothFrames:
                 template_key=frame.template_key,
                 template_version=frame.template_version,
                 sha256=frame.sha256,
+                category=frame.category,
             )
             for frame in self._frames.offered_frames(layouts, hidden=hidden)
         ]
@@ -333,7 +339,7 @@ class _BoothLayouts:
             template = self._templates.get(template_key, version)
         except TemplateNotFoundError:
             return None
-        # Every slot of a template has the same shape, so the first one describes them all.
+        # `photo_slot` is the first shot's shape; slots may differ, so `shot_slots` has them all.
         slot = template.slots[0].rect
         return LayoutFacts(
             width_in=template.width_in,
@@ -343,6 +349,9 @@ class _BoothLayouts:
             photos_per_output=template.photos_per_output,
             output_capture_groups=template.output_capture_groups,
             photo_slot=PhotoSlot(width=slot.w, height=slot.h),
+            shot_slots=tuple(
+                PhotoSlot(width=rect.w, height=rect.h) for rect in template.shot_rects()
+            ),
         )
 
 
@@ -532,6 +541,12 @@ class _SessionRenderer:
         except TemplateNotFoundError as exc:
             raise RenderFailedError("template_missing") from exc
 
+    def as_previewed(
+        self, template_key: str, template_version: int, shot_index: int, data: bytes
+    ) -> bytes:
+        rect = self._template(template_key, template_version).shot_rects()[shot_index - 1]
+        return crop_to_slot(data, rect.w, rect.h)
+
     def layout(
         self, template_key: str, template_version: int, photos: Sequence[tuple[str, int]]
     ) -> list[OutputLayout]:
@@ -693,10 +708,28 @@ class _DeliveredOutputs:
 
 
 class _VisitDownloads:
-    def __init__(self, sessions: SqlSessionRepository, storage: LocalStorageProvider) -> None:
+    def __init__(
+        self,
+        sessions: SqlSessionRepository,
+        storage: LocalStorageProvider,
+        templates: TemplateSpecService,
+    ) -> None:
         self._sessions = sessions
         self._storage = storage
+        self._templates = templates
         self._finished = _DeliveredOutputs(sessions, storage)
+
+    def _as_previewed(self, capture: CaptureAsset, data: bytes) -> bytes:
+        """What leaves the booth (Drive, phone download, GIF) is the picture the guest saw:
+        cut to its slot and mirrored like the preview. The stored original is not changed."""
+        visit = self._sessions.get(capture.session_id)
+        if visit is None or visit.selection is None:
+            raise DeliveryNotFoundError()
+        template = self._templates.get(
+            visit.selection.template_key, visit.selection.template_version
+        )
+        rect = template.shot_rects()[capture.shot_index - 1]
+        return crop_to_slot(data, rect.w, rect.h, capture.mirrored)
 
     def event_of(self, session_id: str) -> str | None:
         visit = self._sessions.get(session_id)
@@ -741,7 +774,8 @@ class _VisitDownloads:
                 or not capture.storage_key
             ):
                 raise DeliveryNotFoundError()
-            return self._storage.get(StorageKey(capture.storage_key))
+            data = self._storage.get(StorageKey(capture.storage_key))
+            return self._as_previewed(capture, data)
         if key == "animation":
             captures = self._capture_ids(self._rendered(session_id))
             if not captures:
@@ -1209,7 +1243,9 @@ class Container:
         )
         self.registry.register(ActivityService, self.activity_service)
         delivered_outputs = _DeliveredOutputs(self.session_repository, self.storage)
-        visit_downloads = _VisitDownloads(self.session_repository, self.storage)
+        visit_downloads = _VisitDownloads(
+            self.session_repository, self.storage, self.template_service
+        )
         qr = SegnoQrEncoder()
         self.delivery_service = DeliveryService(
             self.delivery_tokens,

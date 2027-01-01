@@ -19,6 +19,7 @@ from photobooth.modules.frames.domain import (
     FrameStatus,
     FrameValidationError,
     FrameValidator,
+    check_category,
     check_frame_name,
 )
 from photobooth.modules.templates.domain import PhotoTemplate, TemplateNotFoundError
@@ -33,6 +34,10 @@ class TemplateLookup(Protocol):
 
 class CustomLayouts(Protocol):
     """Keeps the photo sizes made from uploaded frames (the templates module's store)."""
+
+    def prepare(self, data: bytes) -> bytes:
+        """The bytes to keep: a frame with no transparency gets its white photo boxes cut out."""
+        ...
 
     def make(self, data: bytes, name: str) -> PhotoTemplate:
         """The photo size a frame of any size describes; ValueError when it has no photo hole."""
@@ -109,6 +114,7 @@ class FrameService:
         """
         frame_name = check_frame_name(name)
         if template_key == ANY_SIZE and self._layouts is not None:
+            data = self._layouts.prepare(data)
             try:
                 template = self._layouts.make(data, frame_name)
             except ValueError as exc:
@@ -176,6 +182,11 @@ class FrameService:
             self._layouts.rename(frame.template_key, renamed.name)
         return renamed
 
+    def set_category(self, frame_id: str, category: str) -> FrameAsset:
+        """Built-in frames may be grouped too; the picture does not change."""
+        self.get(frame_id)
+        return self._repository.set_category(frame_id, check_category(category), self._clock())
+
     def delete(self, frame_id: str) -> None:
         """Remove an uploaded frame; it simply stops being offered (profiles choose sizes)."""
         frame = self._custom(frame_id)
@@ -233,8 +244,9 @@ class FrameService:
         self, layouts: Sequence[str], hidden: Sequence[str] = ()
     ) -> list[FrameAsset]:
         """Every valid frame of these layouts whose template still exists, in a stable order:
-        the layouts in the given order, then built-in frames first and names A-Z. Frames an
-        event hides are left out (they stay in the library for other events)."""
+        the layouts in the given order, then built-in frames first and names A-Z, with the frames
+        of one category kept together. Frames an event hides are left out (they stay in the
+        library for other events)."""
         skip = set(hidden)
         offered: list[FrameAsset] = []
         for layout in layouts:
@@ -246,7 +258,13 @@ class FrameService:
                 except TemplateNotFoundError:
                     continue
                 offered.append(frame)
-        return offered
+        first: dict[str, int] = {}
+        for index, frame in enumerate(offered):
+            if frame.category:
+                first.setdefault(frame.category, index)
+        # Stable: a category sits where its first frame was; the others keep their place.
+        order = {f.id: first.get(f.category, index) for index, f in enumerate(offered)}
+        return sorted(offered, key=lambda f: order[f.id])
 
     def valid_frame_count(self, layouts: Sequence[str], hidden: Sequence[str] = ()) -> int:
         """Port for the event_profiles module: how many frames the booth would offer."""

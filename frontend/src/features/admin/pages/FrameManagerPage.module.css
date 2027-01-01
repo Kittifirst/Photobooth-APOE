@@ -430,3 +430,25 @@
     padding-left: 60px;
   }
 }
+
+.selectFrame {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .selectFrame {
+    min-height: 44px;
+  }
+}
+
+.categoryBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}

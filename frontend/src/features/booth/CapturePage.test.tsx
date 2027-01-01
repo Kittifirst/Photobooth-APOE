@@ -68,6 +68,7 @@ const MENU: FrameMenu = {
   frames: LAYOUTS.map((layout) => ({
     id: layout.id,
     name: layout.id === 'f34' ? 'Gold frame' : `Frame ${layout.label}`,
+    category: '',
     preview_url: `/api/booth/frames/${layout.id}/preview.jpg?v=1`,
     plan: {
       frame_id: layout.id,
@@ -79,6 +80,7 @@ const MENU: FrameMenu = {
       output_capture_groups: [[1, 2]],
       output_label: null,
       photo_slot: { ...layout.slot },
+      shot_slots: [{ ...layout.slot }, { ...layout.slot }],
     },
   })),
   layouts: [],
@@ -493,6 +495,8 @@ describe('CapturePage (booth)', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Retake photo 1/ }))
     // The button names the photo being taken again, not the next one in order.
     expect(await screen.findByRole('button', { name: 'Start photo 1' })).toBeInTheDocument()
+    // The words above the camera name the same photo as the button.
+    expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of')
     expect(screen.queryByTestId('countdown')).toBeNull()
   })
 

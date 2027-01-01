@@ -43,6 +43,7 @@ class FramePlanResponse(BaseModel):
     output_capture_groups: list[list[int]]
     output_label: str | None = Field(description="e.g. '2 strips'; null for a single output")
     photo_slot: PhotoSlotResponse
+    shot_slots: list[PhotoSlotResponse]
 
     @classmethod
     def of(cls, plan: FramePlan) -> FramePlanResponse:
@@ -56,6 +57,7 @@ class FramePlanResponse(BaseModel):
             output_capture_groups=[list(group) for group in plan.output_capture_groups],
             output_label=plan.output_label,
             photo_slot=PhotoSlotResponse.of(plan.photo_slot),
+            shot_slots=[PhotoSlotResponse.of(slot) for slot in plan.shot_slots],
         )
 
 
@@ -64,6 +66,7 @@ class BoothFrameResponse(BaseModel):
     name: str
     preview_url: str
     plan: FramePlanResponse
+    category: str = ""
 
     @classmethod
     def of(cls, frame: BoothFrame) -> BoothFrameResponse:
@@ -72,6 +75,7 @@ class BoothFrameResponse(BaseModel):
             name=frame.name,
             preview_url=f"/api/booth/frames/{frame.frame_id}/preview.jpg?v={frame.version}",
             plan=FramePlanResponse.of(frame.plan),
+            category=frame.category,
         )
 
 

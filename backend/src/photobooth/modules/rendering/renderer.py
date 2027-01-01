@@ -108,6 +108,29 @@ def _open(data: bytes, what: str, cover: tuple[int, int] | None = None) -> Image
     return image
 
 
+def crop_to_slot(data: bytes, width: int, height: int, mirror: bool = False) -> bytes:
+    """A capture cut to the shape of its photo slot: what the booth preview showed.
+
+    The same centre crop the finished print uses, at the camera's own resolution (nothing is
+    resized). A photo that already has the shape and needs no mirror is returned unchanged.
+    """
+    opened = _open(data, "capture")
+    turned = ImageOps.exif_transpose(opened)
+    if turned.width * height > turned.height * width:
+        size = (max(1, round(turned.height * width / height)), turned.height)
+    else:
+        size = (turned.width, max(1, round(turned.width * height / width)))
+    if size == turned.size and not mirror and not _turned(opened):
+        return data
+    photo = to_srgb(turned, "capture", keep_alpha=False, icc=opened.info.get("icc_profile"))
+    if mirror:
+        photo = ImageOps.mirror(photo)
+    photo = ImageOps.fit(photo, size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    buffer = io.BytesIO()
+    photo.save(buffer, format="JPEG", quality=JPEG_QUALITY, subsampling=0, icc_profile=_SRGB_ICC)
+    return buffer.getvalue()
+
+
 def _filtered(photo: Image.Image, matrix: tuple[float, ...] | None) -> Image.Image:
     """A filter's colour matrix on a photo. Offsets are given on 0..1 values (as the booth's SVG
     feColorMatrix takes them) and become 0..255 here; Pillow clamps every result."""

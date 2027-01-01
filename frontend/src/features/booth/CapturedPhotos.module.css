@@ -1,6 +1,9 @@
 /* The photos taken so far: one compact place per shot, out of the camera's way. */
 
 .strip {
+  /* Above the glow of the camera's light. */
+  position: relative;
+  z-index: 1;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
@@ -44,6 +47,12 @@
   width: clamp(54px, 9vh, 96px);
   height: clamp(40px, 6.8vh, 72px);
   object-fit: cover;
+}
+
+/* A taken photo keeps its own slot's shape (the server has already cut it), so none is cut again. */
+.photo {
+  width: auto;
+  max-width: clamp(100px, 18vh, 190px);
 }
 
 .photo[data-mirrored] {

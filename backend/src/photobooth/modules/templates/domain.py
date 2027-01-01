@@ -106,6 +106,15 @@ class PhotoTemplate:
         inset = self.safe_area_inset
         return Rect(inset, inset, self.width_px - 2 * inset, self.height_px - 2 * inset)
 
+    def shot_rects(self) -> tuple[Rect, ...]:
+        """The photo area each shot lands in, in shot order (shot 1 first)."""
+        areas = {
+            shot: slot.rect
+            for group in self.output_capture_groups
+            for slot, shot in zip(self.slots, group, strict=True)
+        }
+        return tuple(areas[shot] for shot in sorted(areas))
+
     def validate(self) -> None:
         problems: list[str] = []
         if round(self.width_in * self.dpi) != self.width_px:

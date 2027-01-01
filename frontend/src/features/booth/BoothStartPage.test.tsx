@@ -23,11 +23,12 @@ const PLAN = {
   output_capture_groups: [[1, 2, 3, 4]],
   output_label: null,
   photo_slot: { width: 555, height: 740 },
+  shot_slots: [],
 }
 
 function menu(start: FrameMenu['start_screen']): FrameMenu {
   return {
-    frames: [{ id: 'f46', name: 'Gold', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN }],
+    frames: [{ id: 'f46', name: 'Gold', category: '', preview_url: '/api/booth/frames/f46/preview.jpg?v=1', plan: PLAN }],
     layouts: ['print_4x6'],
     allow_surprise_me: false,
     page_zoom_locked: false,

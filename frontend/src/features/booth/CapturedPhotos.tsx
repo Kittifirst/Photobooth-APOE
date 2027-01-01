@@ -22,7 +22,12 @@ interface CapturedPhotosProps {
   select?: boolean
   /** Show the photos the way the print will have them (the event's mirror setting). */
   mirror?: boolean
+  /** Width over height of one shot's photo, so its empty place has the shape the photo will have. */
+  shapeOf?: (shotIndex: number) => number | undefined
 }
+
+const shapeStyle = (ratio: number | undefined) =>
+  ratio ? { width: 'auto', aspectRatio: String(ratio) } : undefined
 
 export function CapturedPhotos({
   shots,
@@ -31,6 +36,7 @@ export function CapturedPhotos({
   selected,
   select = false,
   mirror = false,
+  shapeOf,
 }: CapturedPhotosProps) {
   return (
     <ul className={styles.strip} aria-label="Photos taken" data-testid="captured-photos">
@@ -59,7 +65,11 @@ export function CapturedPhotos({
               </button>
             ) : (
               // Nothing here yet: an empty place, never another shot's picture.
-              <span className={styles.empty} aria-label={`Photo ${shot.shot_index}, not taken yet`} />
+              <span
+                className={styles.empty}
+                style={shapeStyle(shapeOf?.(shot.shot_index))}
+                aria-label={`Photo ${shot.shot_index}, not taken yet`}
+              />
             )}
             <span className={styles.label}>Photo {shot.shot_index}</span>
           </li>

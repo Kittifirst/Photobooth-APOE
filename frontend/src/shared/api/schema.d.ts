@@ -307,6 +307,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/frames/{frame_id}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Frame Category */
+        put: operations["set_frame_category_api_admin_frames__frame_id__category_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/frames/{frame_id}/content": {
         parameters: {
             query?: never;
@@ -1526,6 +1543,11 @@ export interface components {
         AssetKind: "logo" | "background" | "frame" | "wait";
         /** BoothFrameResponse */
         BoothFrameResponse: {
+            /**
+             * Category
+             * @default
+             */
+            category: string;
             /** Id */
             id: string;
             /** Name */
@@ -1944,6 +1966,11 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** FrameCategoryBody */
+        FrameCategoryBody: {
+            /** Category */
+            category: string;
+        };
         /** FrameMenuResponse */
         FrameMenuResponse: {
             /** Allow Surprise Me */
@@ -2050,6 +2077,8 @@ export interface components {
             photo_slot: components["schemas"]["PhotoSlotResponse"];
             /** Photos Per Output */
             photos_per_output: number;
+            /** Shot Slots */
+            shot_slots: components["schemas"]["PhotoSlotResponse"][];
             /** Template Key */
             template_key: string;
         };
@@ -2065,6 +2094,12 @@ export interface components {
             builtin: boolean;
             /** Bytes */
             bytes: number;
+            /**
+             * Category
+             * @description Admin's group name; empty for none
+             * @default
+             */
+            category: string;
             /**
              * Created At
              * Format: date-time
@@ -4315,6 +4350,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_frame_category_api_admin_frames__frame_id__category_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                frame_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FrameCategoryBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

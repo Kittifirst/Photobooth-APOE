@@ -12,6 +12,8 @@ export interface GalleryFrame {
   name: string
   previewUrl: string
   plan: GalleryPlan
+  /** The organizer's category (e.g. New Year); frames of one category share a tab. */
+  category?: string
 }
 
 export function planSummary(plan: GalleryPlan): string {

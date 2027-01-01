@@ -72,6 +72,7 @@ class FramePlan:
     photos_per_output: int
     output_capture_groups: tuple[tuple[int, ...], ...]
     photo_slot: PhotoSlot
+    shot_slots: tuple[PhotoSlot, ...]  # the slot shape of each shot, shot 1 first
 
     @property
     def output_label(self) -> str | None:
@@ -88,6 +89,7 @@ class BoothFrame:
     name: str
     version: str  # changes when the frame file changes (cache key for its preview)
     plan: FramePlan
+    category: str = ""
 
 
 @dataclass(frozen=True)
@@ -205,6 +207,7 @@ class OfferedFrame:
     template_key: str
     template_version: int
     sha256: str
+    category: str = ""
 
 
 @dataclass(frozen=True)
@@ -216,6 +219,7 @@ class LayoutFacts:
     photos_per_output: int
     output_capture_groups: tuple[tuple[int, ...], ...]
     photo_slot: PhotoSlot
+    shot_slots: tuple[PhotoSlot, ...] = ()
 
 
 @dataclass(frozen=True)

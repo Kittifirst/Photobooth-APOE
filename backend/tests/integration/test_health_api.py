@@ -20,7 +20,7 @@ def test_version_contract(kiosk_client: TestClient) -> None:
     assert body["app_version"] == "0.1.0"
     assert body["api_version"] == 1
     assert body["instance"] == "sandbox"
-    assert body["schema_revision"] == "0027_start_notice"
+    assert body["schema_revision"] == "0028_frame_category"
 
 
 def test_health_reports_database_error(container: Container) -> None:
@@ -69,6 +69,7 @@ def test_openapi_lists_only_expected_public_paths(kiosk_client: TestClient) -> N
         "/api/admin/frames/{frame_id}/preview/{output_index}.jpg",
         "/api/admin/frames/{frame_id}/replace",
         "/api/admin/frames/{frame_id}/name",
+        "/api/admin/frames/{frame_id}/category",
         "/api/admin/themes",
         "/api/admin/drive",
         "/api/admin/drive/connect",

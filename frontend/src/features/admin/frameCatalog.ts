@@ -6,13 +6,20 @@ export function isThemeLayout(key: string): boolean {
   return key.startsWith('xmas_')
 }
 
-/** All theme layouts are offered and filtered as one choice, so organizers pick "Christmas" once. */
-export const THEME_GROUP = 'christmas'
+/** Theme frames without a category of their own are grouped under this one. */
 export const THEME_GROUP_LABEL = 'Christmas'
 
-/** The choice a layout belongs to: its own key, or the theme group for theme layouts. */
-export function layoutGroup(key: string): string {
-  return isThemeLayout(key) ? THEME_GROUP : key
+/** The group a frame belongs to: the admin's category, else the theme's; null for none. */
+export function frameGroup(frame: Pick<Frame, 'template_key' | 'category'>): string | null {
+  return frame.category || (isThemeLayout(frame.template_key) ? THEME_GROUP_LABEL : null)
+}
+
+/** The group of a whole photo size: only when all of its frames share one. */
+export function layoutGroup(key: string, frames: Frame[] | undefined): string | null {
+  const groups = new Set((frames ?? []).filter((f) => f.template_key === key).map(frameGroup))
+  if (groups.size === 0) return isThemeLayout(key) ? THEME_GROUP_LABEL : null
+  const [first = null] = groups
+  return groups.size === 1 ? first : null
 }
 
 /** "2×6" style label from the template's size in inches; theme layouts add their name. */
@@ -63,7 +70,7 @@ export function galleryFrames(
 ): GalleryFrame[] {
   return framesForSizes(layouts, frames, templates).map((frame) => {
     const template = templates.find((t) => t.key === frame.template_key) as TemplateSummary
-    return { id: frame.id, name: frame.name, previewUrl: previewUrl(frame), plan: planFromTemplate(template) }
+    return { id: frame.id, name: frame.name, previewUrl: previewUrl(frame), plan: planFromTemplate(template), category: frame.category }
   })
 }
 
@@ -72,11 +79,15 @@ export function offeredLayouts(layouts: string[], frames: Frame[], templates: Te
   return layouts.filter((key) => framesForSizes([key], frames, templates).length > 0)
 }
 
-/** Names for a list of layouts, with every Christmas layout shown once as "Christmas". */
-export function groupedLayoutNames(keys: string[], name: (key: string) => string): string[] {
+/** Names for a list of layouts, with the layouts of one group shown once, by its name. */
+export function groupedLayoutNames(
+  keys: string[],
+  name: (key: string) => string,
+  frames?: Frame[],
+): string[] {
   const names: string[] = []
   for (const key of keys) {
-    const label = isThemeLayout(key) ? THEME_GROUP_LABEL : name(key)
+    const label = layoutGroup(key, frames) ?? name(key)
     if (!names.includes(label)) names.push(label)
   }
   return names

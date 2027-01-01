@@ -1,5 +1,34 @@
 # Changelog
 
+## 2027-01-01 — Claude (capture page: which photo, empty places)
+
+- The header on the capture page now names the photo the button takes. After retaking photo 1 with photo 2 kept, it said "Photo 2 of 2" while the button said "Start photo 1".
+- An empty place in the photo strip now has the same shape as the photo that will fill it.
+- Checked with a fake camera and a mocked server at 1680x1050, 1080x1920 and 390x844: ready, countdown, after photo 1, review, retake, review again. Not tested: the booth camera.
+
+## 2027-01-01 · Claude (Category tabs in the guest frame picker)
+
+- The booth frame picker has one tab per frame category (for example **New Year**) next to the sizes; **All** still shows every frame.
+
+## 2027-01-01 · Claude (Capture screen: preview at the top, Stop button back under the photos)
+
+- The camera preview sits at the top of its area for every photo shape (the camera is above the screen), with the countdown near the top of the preview.
+- The camera's white light no longer covers the title or the taken photos.
+- **Stop and start over** is centred under the photos again.
+
+## 2027-01-01 · Claude (Frame categories; several frames at once)
+
+- A frame can be put into a category (typed or picked, e.g. New Year), at upload or later by ticking frames on the Frames page. Frames of one category show as one choice in the profile editor and stay together at the booth, even with different photo layouts. Christmas designs without a category stay under Christmas.
+- **Add frame** accepts several PNG files at once; each is named after its file and reports its own result.
+- Needs database migration `0028_frame_category` (run by the normal start).
+
+## 2027-01-01 · Claude (Frames with white photo boxes; photo on the gift box card)
+
+- The camera preview takes the shape of the photo area being filled (wide or tall). The photos shown, sent to Google Drive and put in the GIF are cut the same way (Drive and GIF mirrored like the preview); the stored originals are unchanged.
+- **Any size** upload now accepts a PNG without transparency: its plain white photo boxes (at least 4% of the picture) are cut out and become the photos.
+- Gift box waiting screen: the guest's photo card shows the picture as an image instead of a canvas copy, which came out blank white on a booth screen. On Android (the booth TV) the scene uses fewer GPU layers and no large light flashes (`?lite=1` to try it anywhere); not yet checked on the TV itself.
+- On Android the booth plays the gift box scene as a pre-made video (`scripts/render_gift_video.py`) with one photo card on top; the event's own words above the box are laid over the video (same font, colour and frame, without the 3D lettering); events with their own years, wishes, greeting or pictures keep the live scene (`?video=0` turns the video off).
+
 ## 2026-12-28 · Gemini (Editable header above logo & notice text outline)
 
 - Added editable **Header above logo** field per event profile (defaults to `Photobooth`, shown on both Admin preview and live `/booth` Start screen; both header above logo and Title are now optional so a profile can be created with just its name).

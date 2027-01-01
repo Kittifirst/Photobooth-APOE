@@ -15,6 +15,7 @@ import {
   useFrames,
   useRenameFrame,
   useReplaceFrameFile,
+  useSetFrameCategory,
   useTemplates,
   useTemplateSpec,
   useUploadFrame,
@@ -22,7 +23,7 @@ import {
 import { IconButton, PillButton, PillGroup } from '../components/ui/Controls'
 import { MessageDialog } from '../components/ui/MessageDialog'
 import { Modal } from '../components/ui/Modal'
-import { isThemeLayout, layoutGroup, layoutLabel, THEME_GROUP, THEME_GROUP_LABEL } from '../frameCatalog'
+import { frameGroup, layoutLabel, THEME_GROUP_LABEL } from '../frameCatalog'
 import styles from './FrameManagerPage.module.css'
 
 type FramesState = 'loading' | 'error' | 'ready'
@@ -213,6 +214,8 @@ function LayoutPreviewDialog({ template, onClose }: { template: TemplateSummary;
 interface FrameRowProps {
   frame: Frame
   label: string
+  selected: boolean
+  onSelect: (on: boolean) => void
   onPreview: () => void
   onDetails: () => void
   onRename: () => void
@@ -220,7 +223,7 @@ interface FrameRowProps {
   onDelete: () => void
 }
 
-function FrameRow({ frame, label, onPreview, onDetails, onRename, onReplace, onDelete }: FrameRowProps) {
+function FrameRow({ frame, label, selected, onSelect, onPreview, onDetails, onRename, onReplace, onDelete }: FrameRowProps) {
   const api = useAdminApi()
   const replaceInput = useRef<HTMLInputElement>(null)
   const usedBy = frame.used_by ?? []
@@ -245,8 +248,14 @@ function FrameRow({ frame, label, onPreview, onDetails, onRename, onReplace, onD
       <div className={styles.frameText}>
         <h3 className={styles.frameName}>{frame.name}</h3>
         <span className={styles.frameMeta}>
+          {frameGroup(frame) ? `${frameGroup(frame)} · ` : ''}
           {label} · {frame.width} × {frame.height} px
         </span>
+        <label className={styles.selectFrame}>
+          <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
+          <span>Select</span>
+          <span className={styles.visuallyHidden}> {frame.name}</span>
+        </label>
         <span className={styles.usage} data-testid="frame-usage">
           {usedBy.length > 0 ? `Offered by: ${usedBy.join(', ')}` : 'Not offered by any Event Profile yet'}
         </span>
@@ -352,38 +361,80 @@ function FrameDetailsDialog({ frame, label, onClose }: { frame: Frame; label: st
 function UploadDialog({
   templates,
   initialLayout,
+  categories,
   onClose,
   onUploaded,
 }: {
   templates: TemplateSummary[]
   initialLayout: string
+  categories: string[]
   onClose: () => void
   onUploaded: (name: string) => void
 }) {
   const uploadMutation = useUploadFrame()
+  const categoryMutation = useSetFrameCategory()
+  const [category, setCategory] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [results, setResults] = useState<{ file: string; ok: boolean; text: string }[]>([])
+  const [busy, setBusy] = useState(false)
+  const many = files.length > 1
   const [layout, setLayout] = useState(initialLayout)
   const [name, setName] = useState('')
-  const [file, setFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const anySize = layout === ANY_SIZE_LAYOUT
   const template = anySize ? undefined : (templates.find((t) => t.key === layout) ?? templates[0])
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
-    const picked = e.target.files?.[0] ?? null
+    const picked = Array.from(e.target.files ?? [])
     setErrors([])
-    const problem = picked ? fileProblem(picked) : null
+    setResults([])
+    // One wrong file is refused at once; in a batch each file reports for itself.
+    const [only] = picked
+    const problem = only && picked.length === 1 ? fileProblem(only) : null
     if (problem) {
       setErrors([problem])
-      setFile(null)
+      setFiles([])
       e.target.value = ''
       return
     }
-    setFile(picked)
+    setFiles(picked)
+  }
+
+  const send = async (file: File, frameName: string): Promise<Frame> => {
+    const frame = await uploadMutation.mutateAsync({
+      templateKey: anySize ? ANY_SIZE_LAYOUT : (template?.key ?? ''),
+      name: frameName,
+      file,
+    })
+    if (category.trim()) await categoryMutation.mutateAsync({ id: frame.id, category: category.trim() })
+    return frame
+  }
+
+  /** One after another, so one bad file never stops the others. */
+  const sendAll = async () => {
+    setBusy(true)
+    setErrors([])
+    const done: typeof results = []
+    for (const file of files) {
+      const problem = fileProblem(file)
+      try {
+        if (problem) throw new Error(problem)
+        const frame = await send(file, file.name.replace(/\.png$/i, '').slice(0, 80))
+        const photos = frame.slot_transparency.length
+        done.push({ file: file.name, ok: true, text: `added, ${photos} ${photos === 1 ? 'photo' : 'photos'}` })
+      } catch (err: unknown) {
+        done.push({ file: file.name, ok: false, text: errorLines(err, 'Upload failed.').join(' ') })
+      }
+      setResults([...done])
+    }
+    setBusy(false)
   }
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (uploadMutation.isPending || (!template && !anySize)) return
+    if (busy || uploadMutation.isPending || (!template && !anySize)) return
+    if (many) return sendAll()
+    const file = files[0]
     const trimmed = name.trim()
     const problems: string[] = []
     if (!trimmed) problems.push('Enter a frame name.')
@@ -395,11 +446,7 @@ function UploadDialog({
     setErrors(problems)
     if (problems.length > 0 || !file) return
     try {
-      await uploadMutation.mutateAsync({
-        templateKey: anySize ? ANY_SIZE_LAYOUT : (template?.key ?? ''),
-        name: trimmed,
-        file,
-      })
+      await send(file, trimmed)
       onUploaded(trimmed)
     } catch (err: unknown) {
       setErrors(errorLines(err, 'Upload failed.'))
@@ -407,7 +454,7 @@ function UploadDialog({
   }
 
   return (
-    <Modal title="Add frame" onClose={onClose} testId="upload-dialog" dismissible={!uploadMutation.isPending}>
+    <Modal title="Add frame" onClose={onClose} testId="upload-dialog" dismissible={!busy && !uploadMutation.isPending}>
       <form className={styles.uploadForm} onSubmit={(e) => void submit(e)} noValidate>
         <label className={styles.field}>
           <span className={styles.label}>Layout</span>
@@ -428,33 +475,68 @@ function UploadDialog({
             ))}
           </select>
         </label>
+        {many ? (
+          <p className={styles.guidance}>
+            {files.length} files chosen. Each frame is named after its file; you can rename it later.
+          </p>
+        ) : (
+          <label className={styles.field}>
+            <span className={styles.label}>Frame name</span>
+            <input
+              type="text"
+              maxLength={80}
+              placeholder="e.g. Gold border"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={styles.input}
+              disabled={uploadMutation.isPending}
+            />
+          </label>
+        )}
         <label className={styles.field}>
-          <span className={styles.label}>Frame name</span>
+          <span className={styles.label}>Category (optional)</span>
           <input
             type="text"
-            maxLength={80}
-            placeholder="e.g. Gold border"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            maxLength={40}
+            list="frame-categories"
+            placeholder="e.g. New Year"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
             className={styles.input}
-            disabled={uploadMutation.isPending}
+            disabled={busy || uploadMutation.isPending}
           />
+          <datalist id="frame-categories">
+            {categories.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </label>
         <label className={styles.field}>
           <span className={styles.label}>Frame PNG file</span>
           <input
             type="file"
             accept="image/png"
+            multiple
             onChange={onFile}
             className={styles.fileInput}
-            disabled={uploadMutation.isPending}
+            disabled={busy || uploadMutation.isPending}
           />
         </label>
+        {results.length > 0 && (
+          <ul className={styles.requirements} aria-label="Upload results" aria-live="polite">
+            {results.map((r, index) => (
+              <li key={index} className={r.ok ? undefined : styles.warning}>
+                {r.file}: {r.text}
+              </li>
+            ))}
+          </ul>
+        )}
         {anySize && (
           <p className={styles.guidance} data-testid="upload-guidance">
             PNG with transparency (RGBA) at any size, up to 25 MB. Erase each place a photo should
             show: every fully transparent hole becomes one photo, numbered top to bottom and left
-            to right. The frame becomes a new photo size you can offer in Event Profiles. Draw at
+            to right. A design without transparency also works: its plain white photo boxes are cut out.
+            The frame becomes a new photo size you can offer in Event Profiles. Draw at
             300 DPI for print (for example 1800 × 1200 px for 6 × 4 in).
           </p>
         )}
@@ -473,11 +555,17 @@ function UploadDialog({
           </div>
         )}
         <div className={styles.formButtons}>
-          <PillButton type="submit" tone="primary" disabled={uploadMutation.isPending}>
-            {uploadMutation.isPending ? 'Uploading…' : 'Upload frame'}
-          </PillButton>
-          <PillButton onClick={onClose} disabled={uploadMutation.isPending}>
-            Cancel
+          {!(many && !busy && results.length === files.length) && (
+            <PillButton type="submit" tone="primary" disabled={busy || uploadMutation.isPending}>
+              {busy || uploadMutation.isPending
+                ? 'Uploading…'
+                : many
+                  ? `Upload ${files.length} frames`
+                  : 'Upload frame'}
+            </PillButton>
+          )}
+          <PillButton onClick={onClose} disabled={busy || uploadMutation.isPending}>
+            {results.length > 0 && !busy ? 'Close' : 'Cancel'}
           </PillButton>
         </div>
       </form>
@@ -538,6 +626,58 @@ function RenameDialog({ frame, onClose }: { frame: Frame; onClose: () => void })
   )
 }
 
+/** Puts the ticked frames into a category; an empty name takes them out of theirs. */
+function CategoryBar({
+  ids,
+  categories,
+  onDone,
+  onError,
+}: {
+  ids: string[]
+  categories: string[]
+  onDone: (category: string) => void
+  onError: (lines: string[]) => void
+}) {
+  const mutation = useSetFrameCategory()
+  const [value, setValue] = useState('')
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    try {
+      for (const id of ids) await mutation.mutateAsync({ id, category: value.trim() })
+      onDone(value.trim())
+    } catch (err: unknown) {
+      onError(errorLines(err, 'The category was not saved.'))
+    }
+  }
+  return (
+    <form className={styles.categoryBar} onSubmit={(e) => void submit(e)}>
+      <span>
+        {ids.length} {ids.length === 1 ? 'frame' : 'frames'} selected
+      </span>
+      <label className={styles.searchLabel}>
+        <span>Category (empty removes it)</span>
+        <input
+          type="text"
+          maxLength={40}
+          list="library-categories"
+          placeholder="e.g. New Year"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className={styles.searchInput}
+        />
+        <datalist id="library-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      <PillButton type="submit" tone="primary" disabled={mutation.isPending}>
+        {mutation.isPending ? 'Saving…' : 'Set category'}
+      </PillButton>
+    </form>
+  )
+}
+
 /* ---------- page ---------- */
 
 const FILTER_ALL = 'all'
@@ -551,6 +691,7 @@ export function FrameManagerPage() {
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
   const allFrames = framesQuery.data
   // A failed or unfinished frame list must never look like an empty library (P5-005).
   const framesState: FramesState = allFrames ? 'ready' : framesQuery.isError ? 'error' : 'loading'
@@ -565,7 +706,9 @@ export function FrameManagerPage() {
     .filter((f) => {
       if (filter === 'builtin' && !f.builtin) return false
       if (filter === 'uploaded' && f.builtin) return false
-      if (![FILTER_ALL, 'builtin', 'uploaded'].includes(filter) && layoutGroup(f.template_key) !== filter) return false
+      const group = frameGroup(f)
+      if (![FILTER_ALL, 'builtin', 'uploaded'].includes(filter) && (group ? `group:${group}` : f.template_key) !== filter)
+        return false
       return f.name.toLocaleLowerCase().includes(needle)
     })
     .sort((a, b) => order(a.template_key) - order(b.template_key) || Number(b.builtin) - Number(a.builtin))
@@ -598,11 +741,19 @@ export function FrameManagerPage() {
     }
   }
 
+  const groups = [...new Set((allFrames ?? []).flatMap((f) => frameGroup(f) ?? []))]
+  const categories = [...new Set([...groups, THEME_GROUP_LABEL])]
+  const selectedIds = selected.filter((id) => allFrames?.some((f) => f.id === id))
+  // A size gets its own filter unless every frame of it sits in a group.
+  const sizes = (templates ?? []).filter((t) => {
+    const of = (allFrames ?? []).filter((f) => f.template_key === t.key)
+    return of.length === 0 || of.some((f) => !frameGroup(f))
+  })
   const filters = templates
     ? [
         { value: FILTER_ALL, label: 'All' },
-        ...templates.filter((t) => !isThemeLayout(t.key)).map((t) => ({ value: t.key, label: layoutLabel(t) })),
-        ...(templates.some((t) => isThemeLayout(t.key)) ? [{ value: THEME_GROUP, label: THEME_GROUP_LABEL }] : []),
+        ...sizes.map((t) => ({ value: t.key, label: layoutLabel(t) })),
+        ...groups.map((group) => ({ value: `group:${group}`, label: group })),
         { value: 'builtin', label: 'Built-in' },
         { value: 'uploaded', label: 'Uploaded' },
       ]
@@ -674,6 +825,21 @@ export function FrameManagerPage() {
             <PillGroup label="Show" options={filters} value={filter} onChange={setFilter} />
           </div>
 
+          {selectedIds.length > 0 && (
+            <CategoryBar
+              ids={selectedIds}
+              categories={categories}
+              onDone={(category) => {
+                setSelected([])
+                setMessage({
+                  kind: 'success',
+                  title: 'Category saved',
+                  lines: [category ? `The frames are in ${category}.` : 'The category was removed.'],
+                })
+              }}
+              onError={(lines) => setMessage({ kind: 'error', title: 'The category was not saved', lines })}
+            />
+          )}
           {framesState === 'loading' && <p className={styles.loadingText}>Loading frames…</p>}
           {framesState === 'error' && (
             <div role="alert" className={styles.alert}>
@@ -704,6 +870,10 @@ export function FrameManagerPage() {
                     key={frame.id}
                     frame={frame}
                     label={labelOf(frame.template_key)}
+                    selected={selected.includes(frame.id)}
+                    onSelect={(on) =>
+                      setSelected((ids) => (on ? [...ids, frame.id] : ids.filter((id) => id !== frame.id)))
+                    }
                     onPreview={() => setDialog({ type: 'frame-preview', frame })}
                     onDetails={() => setDialog({ type: 'frame-details', frame })}
                     onRename={() => setDialog({ type: 'rename', frame })}
@@ -740,6 +910,7 @@ export function FrameManagerPage() {
         <UploadDialog
           templates={templates}
           initialLayout={uploadLayout}
+          categories={categories}
           onClose={() => setDialog(null)}
           onUploaded={(name) => {
             setDialog(null)

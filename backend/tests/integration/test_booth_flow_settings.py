@@ -124,3 +124,28 @@ def test_a_frame_without_a_clear_hole_is_refused(
     )
     assert refused.status_code == 422
     assert "No photo area" in refused.json()["detail"]
+
+
+def test_white_photo_boxes_without_transparency_become_the_photos(
+    kiosk_client: TestClient, container: Container
+) -> None:
+    headers = login(kiosk_client, container)
+    image = Image.new("RGB", (720, 700), (230, 210, 150))
+    holes = [(40, 40, 300, 200), (40, 300, 640, 300)]
+    for x, y, w, h in holes:
+        image.paste((255, 255, 255), (x, y, x + w, y + h))
+    image.paste((255, 255, 255), (600, 40, 640, 80))  # small white art stays
+    out = io.BytesIO()
+    image.save(out, format="PNG")
+    uploaded = kiosk_client.post(
+        FRAMES,
+        data={"template_key": "auto", "name": "Flat"},
+        files={"file": ("flat.png", out.getvalue(), "image/png")},
+        headers=headers,
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    spec = kiosk_client.get(f"/api/templates/{uploaded.json()['template_key']}").json()
+    # The cut grows 2 px past the white box on every side, so no white rim is left.
+    assert [(s["x"], s["y"], s["w"], s["h"]) for s in spec["slots"]] == [
+        (x - 2, y - 2, w + 4, h + 4) for x, y, w, h in holes
+    ]

@@ -13,6 +13,7 @@ from typing import Protocol
 from photobooth.modules.templates.domain import PhotoTemplate
 
 NAME_MAX_LENGTH = 80
+CATEGORY_MAX_LENGTH = 40
 NAME_PATTERN = re.compile(r"^[^\x00-\x1f]+$")
 
 
@@ -83,6 +84,8 @@ class FrameAsset:
     # Packaged with the app (read-only); `family` groups the matching frames of all layouts.
     builtin: bool = False
     family: str | None = None
+    # Admin's own grouping such as "New Year"; empty for none.
+    category: str = ""
 
 
 def check_frame_name(name: str) -> str:
@@ -92,6 +95,16 @@ def check_frame_name(name: str) -> str:
         raise FrameValidationError([f"The frame name must be 1-{NAME_MAX_LENGTH} characters."])
     if NAME_PATTERN.fullmatch(cleaned) is None:
         raise FrameValidationError(["The frame name must not contain control characters."])
+    return cleaned
+
+
+def check_category(category: str) -> str:
+    """Free text chosen by the admin; empty removes the frame from its category."""
+    cleaned = " ".join(category.split())
+    if cleaned and (len(cleaned) > CATEGORY_MAX_LENGTH or NAME_PATTERN.fullmatch(cleaned) is None):
+        raise FrameValidationError(
+            [f"The category must be at most {CATEGORY_MAX_LENGTH} characters."]
+        )
     return cleaned
 
 
@@ -123,6 +136,9 @@ class FrameRepository(ABC):
 
     @abstractmethod
     def rename(self, frame_id: str, name: str, at: datetime) -> FrameAsset: ...
+
+    @abstractmethod
+    def set_category(self, frame_id: str, category: str, at: datetime) -> FrameAsset: ...
 
     @abstractmethod
     def delete(self, frame_id: str) -> None:

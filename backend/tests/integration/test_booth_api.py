@@ -116,7 +116,7 @@ def test_menu_lists_only_offered_frames_in_order_with_their_plan(
 
     # Nothing about files, storage or where a frame came from reaches participants.
     for frame in data["frames"]:
-        assert set(frame) == {"id", "name", "preview_url", "plan"}
+        assert set(frame) == {"id", "name", "preview_url", "plan", "category"}
         assert frame["preview_url"].startswith(f"/api/booth/frames/{frame['id']}/preview.jpg?v=")
     text = menu.text.lower()
     for secret in ("builtin", "built-in", "uploaded", "sha256", "storage", "media_asset", "family"):
@@ -153,6 +153,7 @@ def test_the_menu_carries_the_plan_of_every_offered_frame(
     device = _device_only(headers)
     menu = kiosk_client.get(MENU, headers=device).json()
     plan = next(frame["plan"] for frame in menu["frames"] if frame["id"] == LIGHT46)
+    assert plan.pop("shot_slots") == [plan["photo_slot"]] * plan["captures"]
     assert plan == {
         "frame_id": LIGHT46,
         "template_key": "print_4x6",

@@ -1,5 +1,8 @@
 """Photo sizes made from an uploaded frame of any size: its transparent holes are the photos.
 
+A design exported without transparency (RGB, photo places painted as white boxes) is accepted too:
+the white boxes are cut out on upload.
+
 A frame drawn at any pixel size is accepted as it is. Each clear hole big enough for a photo
 becomes one photo area (its bounding box: the photo fills the hole and the frame's own pixels stay
 on top, so rounded or shaped holes look as drawn), numbered in reading order. The layout is kept
@@ -19,7 +22,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from sqlalchemy import Engine, Integer, String, Text, select
 from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
 
@@ -40,6 +43,10 @@ MIN_AREA = 0.01  # a photo hole covers at least this share of the picture
 MIN_FILL = 0.5  # and at least this share of its own box (a thin transparent margin is not one)
 LABEL_SIDE = 500  # holes are found on a copy at most this many pixels a side, then measured
 MAX_BYTES = 25 * 1024 * 1024
+WHITE_LEVEL = 250  # every channel at least this: a painted photo box
+WHITE_MIN_AREA = 0.04  # stricter than for real holes: small or ragged white art is left alone
+WHITE_MIN_FILL = 0.75  # a circle fills 0.785 of its box, a rounded rectangle more
+WHITE_EDGE = 5  # odd: the cut grows 2 px so no white rim is left around a photo
 RULES = FrameRules(
     format="PNG",
     mode="RGBA",
@@ -104,7 +111,55 @@ def find_photo_areas(data: bytes) -> tuple[int, int, list[tuple[int, int, int, i
     """The picture's size and its photo holes as (x, y, w, h), in reading order."""
     alpha = _alpha(data)
     height, width = alpha.shape
-    clear = alpha <= TRANSPARENT_ALPHA
+    areas = _holes(alpha <= TRANSPARENT_ALPHA, MIN_AREA, MIN_FILL)
+    if not areas:
+        raise NoPhotoAreaError(
+            "No photo area was found: erase each place a photo should show so it is fully "
+            "transparent."
+        )
+    if len(areas) > MAX_PHOTOS:
+        raise NoPhotoAreaError(
+            f"The frame has {len(areas)} transparent areas; at most {MAX_PHOTOS} photos fit "
+            "one frame."
+        )
+    return width, height, _reading_order(areas)
+
+
+def cut_white_boxes(data: bytes) -> bytes:
+    """A PNG with no transparent pixel gets its white photo boxes cut out; else unchanged."""
+    if len(data) > MAX_BYTES:
+        return data
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data), formats=("PNG",)) as image:
+                if getattr(image, "is_animated", False) or image.mode not in ("RGB", "RGBA", "P"):
+                    return data
+                image.load()
+                icc = image.info.get("icc_profile")
+                rgba = image.convert("RGBA")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombWarning):
+        return data  # the validator says what is wrong with it
+    pixels = np.array(rgba)
+    if (pixels[..., 3] <= TRANSPARENT_ALPHA).any():
+        return data
+    white = pixels[..., :3].min(axis=2) >= WHITE_LEVEL
+    boxes = _holes(white, WHITE_MIN_AREA, WHITE_MIN_FILL)
+    if not boxes:
+        return data
+    cut = np.zeros_like(white)
+    for x, y, w, h in boxes:
+        cut[y : y + h, x : x + w] = white[y : y + h, x : x + w]
+    grown = Image.fromarray(cut.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(WHITE_EDGE))
+    pixels[np.asarray(grown) > 0, 3] = 0
+    out = io.BytesIO()
+    Image.fromarray(pixels).save(out, format="PNG", icc_profile=icc)
+    return out.getvalue()
+
+
+def _holes(clear: np.ndarray, min_area: float, min_fill: float) -> list[tuple[int, int, int, int]]:
+    """The (x, y, w, h) boxes of the True regions that are big and solid enough for a photo."""
+    height, width = clear.shape
     step = max(1, -(-max(width, height) // LABEL_SIDE))
     small = clear[::step, ::step]
     areas: list[tuple[int, int, int, int]] = []
@@ -123,20 +178,10 @@ def find_photo_areas(data: bytes) -> tuple[int, int, list[tuple[int, int, int, i
         left, right = x0 + int(cols[0]), x0 + int(cols[-1]) + 1
         w, h = right - left, bottom - top
         count = int(clear[top:bottom, left:right].sum())
-        if count < MIN_AREA * width * height or count < MIN_FILL * w * h:
+        if count < min_area * width * height or count < min_fill * w * h:
             continue
         areas.append((left, top, w, h))
-    if not areas:
-        raise NoPhotoAreaError(
-            "No photo area was found: erase each place a photo should show so it is fully "
-            "transparent."
-        )
-    if len(areas) > MAX_PHOTOS:
-        raise NoPhotoAreaError(
-            f"The frame has {len(areas)} transparent areas; at most {MAX_PHOTOS} photos fit "
-            "one frame."
-        )
-    return width, height, _reading_order(areas)
+    return areas
 
 
 def _reading_order(areas: list[tuple[int, int, int, int]]) -> list[tuple[int, int, int, int]]:
@@ -255,6 +300,10 @@ class LayeredTemplateRepository(TemplateRepository):
     def all(self) -> list[PhotoTemplate]:
         with self._lock:
             return [*self._packaged, *self._load()]
+
+    def prepare(self, data: bytes) -> bytes:
+        """The bytes to keep for an uploaded frame: white photo boxes become holes."""
+        return cut_white_boxes(data)
 
     def make(self, data: bytes, name: str) -> PhotoTemplate:
         """The layout an uploaded frame describes (NoPhotoAreaError, a ValueError, if none)."""

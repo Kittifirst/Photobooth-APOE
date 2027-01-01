@@ -124,7 +124,15 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
         if operation == "check folder sharing":
             return {"permissions": []}
         if operation == "share this visit":
-            assert dict(files.values()) == downloads
+            # Drive gets the single photos cut and mirrored like the preview; the booth screen's
+            # own copies are cut the same way and mirrored by the page.
+            sent = dict(files.values())
+            assert sent.keys() == downloads.keys()
+            assert sent["framed-01.jpg"] == downloads["framed-01.jpg"]
+            for n in range(1, 4):
+                name = f"photo-{n:02d}.jpg"
+                shown = Image.open(io.BytesIO(downloads[name]))
+                assert Image.open(io.BytesIO(sent[name])).size == shown.size
             assert path.endswith("/visit-folder/permissions")
             assert request.data and json.loads(request.data) == {
                 "type": "anyone",

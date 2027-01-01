@@ -169,6 +169,22 @@ describe('FrameCarousel (participants)', () => {
     expect(screen.queryByText('Swipe or scroll to see the next frame')).toBeNull()
   })
 
+  it('gives each category one tab, and keeps its frames under All', async () => {
+    renderCarousel({
+      frames: [
+        ...FRAMES,
+        { ...frame('n1', 'Fireworks', P34), category: 'New Year' },
+        { ...frame('n2', 'Countdown', STRIP), category: 'New Year' },
+      ],
+    })
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'All', '3×4', '4×6', '2×6', 'New Year',
+    ])
+    expect(slides()).toHaveLength(6)
+    await userEvent.click(screen.getByRole('tab', { name: 'New Year' }))
+    expect(slides()).toHaveLength(2)
+  })
+
   it('a size filter shows only that size and starts again at its first frame', async () => {
     renderCarousel()
     const tabs = screen.getAllByRole('tab')

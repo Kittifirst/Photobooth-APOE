@@ -185,6 +185,13 @@ export function useRenameFrame() {
   return useFrameMutation(({ id, name }: { id: string; name: string }) => api.renameFrame(id, name))
 }
 
+export function useSetFrameCategory() {
+  const api = useAdminApi()
+  return useFrameMutation(({ id, category }: { id: string; category: string }) =>
+    api.setFrameCategory(id, category),
+  )
+}
+
 export function useDeleteFrame() {
   const api = useAdminApi()
   const queryClient = useQueryClient()

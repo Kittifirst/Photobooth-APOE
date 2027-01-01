@@ -33,23 +33,39 @@
   font-weight: 700;
 }
 
-/* All the room that is left, and the shape of one photo centred in it. */
+/* All the room that is left, and the shape of one photo at the TOP of it: the camera sits above
+   the screen, so a guest looking at the preview must be looking near the camera. */
 .stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   container-type: size;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+}
+
+/* The camera's light glows past the preview; the words and the photos stay on top of it. */
+.header,
+.zoom,
+.actions,
+.stopRow {
+  position: relative;
+  z-index: 1;
 }
 
 .frame {
   --pb-slot-w: 3;
   --pb-slot-h: 2;
   position: relative;
+  /* Room for the solid white ring of the light, so it never covers the title or the photos. */
+  --pb-ring: min(3cqw, 3cqh);
+  margin-top: var(--pb-ring);
   /* The largest box of the photo's own shape that fits: never stretched, never letterboxed. */
-  width: min(100cqw, calc(100cqh * var(--pb-slot-w) / var(--pb-slot-h)));
+  width: min(
+    calc(100cqw - 2 * var(--pb-ring)),
+    calc((100cqh - 2 * var(--pb-ring)) * var(--pb-slot-w) / var(--pb-slot-h))
+  );
   aspect-ratio: var(--pb-slot-w) / var(--pb-slot-h);
   max-width: 100%;
   max-height: 100%;
@@ -80,7 +96,7 @@
 .frame[data-lit] {
   box-shadow:
     0 0 0 3px white,
-    0 0 0 min(3cqw, 3cqh) white,
+    0 0 0 var(--pb-ring) white,
     0 0 min(10cqw, 10cqh) min(5cqw, 5cqh) color-mix(in srgb, white 85%, transparent);
   transition: box-shadow 200ms ease-out;
 }
@@ -119,11 +135,13 @@
 
 .countdown {
   position: absolute;
+  /* High, towards the camera. */
+  top: 4%;
   margin: 0;
   color: var(--ev-countdown-colour, var(--ev-heading));
   -webkit-text-stroke: 0.035em var(--ev-countdown-outline, transparent);
   paint-order: stroke fill;
-  font-size: min(40cqh, 30cqw);
+  font-size: min(30cqh, 30cqw);
   font-weight: 800;
   text-shadow: 0 4px 24px var(--ev-overlay);
   pointer-events: none;
@@ -274,11 +292,11 @@
   font-weight: 600;
 }
 
-/* Leaving: a smaller button in the bottom right corner, in the flow above the logo band. */
+/* Leaving: a smaller button in the middle, under the photos, above the logo band. */
 .stopRow {
   flex: 0 0 auto;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .stopButton {

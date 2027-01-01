@@ -7,6 +7,7 @@ import {
   useActivateProfile,
   useDeleteProfile,
   useDuplicateProfile,
+  useFrames,
   useProfiles,
   useRestoreProfile,
   useTemplates,
@@ -36,6 +37,7 @@ export function ProfileListPage() {
 
   const { data: profiles = [], error: profilesError } = useProfiles(showDeleted)
   const { data: templates = [] } = useTemplates()
+  const { data: frames } = useFrames()
   const sizeLabel = (key: string) => {
     const template = templates.find((t) => t.key === key)
     return template ? layoutLabel(template) : key
@@ -155,7 +157,7 @@ export function ProfileListPage() {
                   <div className={styles.profileTitle} data-testid="profile-sizes">
                     {profile.settings.enabled_layouts.length === 0
                       ? 'No photo sizes chosen'
-                      : `Photo sizes: ${groupedLayoutNames(profile.settings.enabled_layouts, sizeLabel).join(', ')}`}
+                      : `Photo sizes: ${groupedLayoutNames(profile.settings.enabled_layouts, sizeLabel, frames).join(', ')}`}
                   </div>
                 </div>
 

@@ -549,7 +549,13 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
   const frameName = frame?.name ?? null
   // The camera is shown in the shape of one photo of this frame, so what the participant sees is
   // what the print keeps. The shape comes from the template itself, never from a guess here.
-  const slot = frame?.plan.photo_slot ?? null
+  // Slots of one frame may differ in shape (wide, tall): follow the shot being taken, or the one
+  // being looked at once they are all there.
+  const shapeShot =
+    complete || !next
+      ? (picked ?? session.shots.find((shot) => photoUrl(shot) !== null)?.shot_index ?? 1)
+      : next.shot_index
+  const slot = frame ? (frame.plan.shot_slots?.[shapeShot - 1] ?? frame.plan.photo_slot) : null
   frameShape.current = slot ? slot.width / slot.height : null
   const shape = slot
     ? ({ '--pb-slot-w': String(slot.width), '--pb-slot-h': String(slot.height) } as CSSProperties)
@@ -604,7 +610,7 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
           <p className={styles.progress} data-testid="capture-progress" role="status">
             {complete
               ? `${session.taken} of ${total} photos`
-              : `Photo ${Math.min(taken + 1, total)} of ${total}`}
+              : `Photo ${next?.shot_index ?? total} of ${total}`}
           </p>
         </div>
 
@@ -727,6 +733,10 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
           onPick={pick}
           mirror={session.mirror}
           select={complete}
+          shapeOf={(index) => {
+            const own = frame?.plan.shot_slots?.[index - 1] ?? frame?.plan.photo_slot
+            return own ? own.width / own.height : undefined
+          }}
           {...(shown ? { selected: shown.shot_index } : {})}
         />
 
@@ -851,7 +861,7 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
         </div>
 
         {!complete && (
-          // Small, in the bottom right corner, above the event's logo band (never over it).
+          // Small, under the photos, above the event's logo band (never over it).
           <div className={styles.stopRow}>
             <EventButton
               variant="secondary"

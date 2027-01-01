@@ -128,8 +128,11 @@ class BoothService:
                 photos_per_output=facts.photos_per_output,
                 output_capture_groups=facts.output_capture_groups,
                 photo_slot=facts.photo_slot,
+                shot_slots=facts.shot_slots,
             )
-            frames.append(BoothFrame(frame.frame_id, frame.name, frame.sha256[:16], plan))
+            frames.append(
+                BoothFrame(frame.frame_id, frame.name, frame.sha256[:16], plan, frame.category)
+            )
         return FrameMenu(
             frames=tuple(frames),
             allow_surprise_me=offer.allow_surprise_me and len(frames) >= 2,
