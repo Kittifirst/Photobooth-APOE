@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 import uuid
@@ -312,6 +313,7 @@ class DriveDelivery:
             drive.folder(folder, f"{timestamp} - {session_id[:8]}", root)
             self._report(session_id, SETUP_SHARE)
             # How far the upload is goes by the bytes sent: the photos are most of the time.
+            started = time.monotonic()
             contents = [self._outputs.read(session_id, file.key) for file in files]
             total = sum(len(data) for data in contents) or 1
             saved = record.get("saved")
@@ -329,6 +331,12 @@ class DriveDelivery:
             record["resource_key"] = drive.resource_key(folder)
             record["published"] = True
             save_json(record_path, record)
+            logging.getLogger("photobooth").info(
+                "drive: %d file(s), %.1f MB in %.1f s",
+                len(files),
+                total / 1e6,
+                time.monotonic() - started,
+            )
         self._report(session_id, 1.0)
         link = f"https://drive.google.com/drive/folders/{folder}"
         if key := record.get("resource_key"):

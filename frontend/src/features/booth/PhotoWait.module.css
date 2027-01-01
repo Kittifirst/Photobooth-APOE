@@ -17,6 +17,20 @@
   background: transparent;
   /* Decoration only: touches and Ctrl + wheel reach the booth page, which can refuse a zoom. */
   pointer-events: none;
+  /* The scene comes in softly instead of cutting from a blank screen. */
+  animation: arrive 0.3s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+  }
 }
 
 /* Read by screen readers only: the animation says it with pictures. */

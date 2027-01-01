@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Claude (soft screen changes, timing in the log)
+
+- The waiting scene and the result page fade in instead of appearing at once after a blank screen.
+- The log records how long rendering and the Drive upload take (`render:` and `drive:` lines).
+
 ## 2027-01-01 — Claude (stale backend tests, notice asset id)
 
 - The participant menu no longer sends the asset id of the Start-screen notice image; it sends only the image URL.

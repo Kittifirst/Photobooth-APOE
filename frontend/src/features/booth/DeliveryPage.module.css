@@ -199,3 +199,22 @@
     gap: 6px;
   }
 }
+
+/* The result comes in softly instead of cutting from a blank screen. */
+.header,
+.body {
+  animation: arrive 0.25s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .body {
+    animation: none;
+  }
+}
