@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Claude (no white bars in the animation)
+
+- `animation.gif`: when the shots have different shapes, the space beside a shot shows a blurred, darker copy of that shot instead of white. The whole shot is still shown.
+
 ## 2027-01-01 — Claude (Drive uploads several files at once)
 
 - The visit's photos go to Google Drive up to 4 at a time, so the result link is ready sooner.

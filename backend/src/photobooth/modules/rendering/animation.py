@@ -5,7 +5,17 @@ from __future__ import annotations
 import io
 from collections.abc import Iterable
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+
+
+def _on_canvas(photo: Image.Image, canvas: tuple[int, int]) -> Image.Image:
+    """The whole photo, centred over a blurred, darker copy of itself that fills the canvas."""
+    if photo.size == canvas:
+        return photo
+    back = ImageOps.fit(photo, canvas, Image.Resampling.BILINEAR)
+    back = ImageEnhance.Brightness(back.filter(ImageFilter.GaussianBlur(24))).enhance(0.6)
+    back.paste(photo, ((canvas[0] - photo.width) // 2, (canvas[1] - photo.height) // 2))
+    return back
 
 
 def photo_animation(shots: Iterable[bytes]) -> bytes:
@@ -18,15 +28,11 @@ def photo_animation(shots: Iterable[bytes]) -> bytes:
             pictures.append(photo.convert("RGB"))
     if not pictures:
         raise ValueError("No photos are available for the animation")
-    # Shots of one frame may differ in shape: each is shown whole on a shared white canvas,
-    # never cropped again.
+    # Shots of one frame may differ in shape: each is shown whole on a shared canvas, never
+    # cropped again, with no blank bars beside it.
     canvas = (max(p.width for p in pictures), max(p.height for p in pictures))
-    frames = [
-        ImageOps.pad(p, canvas, Image.Resampling.LANCZOS, color=(255, 255, 255)).quantize(
-            colors=128
-        )
-        for p in pictures
-    ]
+    # All 256 colours: the blurred sides need their own shades beside the photo's.
+    frames = [_on_canvas(p, canvas).quantize(colors=256) for p in pictures]
     with io.BytesIO() as buffer:
         frames[0].save(
             buffer,
