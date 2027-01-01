@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 — Claude (capture page: which photo, empty places)
+
+- The header on the capture page now names the photo the button takes. After retaking photo 1 with photo 2 kept, it said "Photo 2 of 2" while the button said "Start photo 1".
+- An empty place in the photo strip now has the same shape as the photo that will fill it.
+- Checked with a fake camera and a mocked server at 1680x1050, 1080x1920 and 390x844: ready, countdown, after photo 1, review, retake, review again. Not tested: the booth camera.
+
 ## 2027-01-01 · Claude (Category tabs in the guest frame picker)
 
 - The booth frame picker has one tab per frame category (for example **New Year**) next to the sizes; **All** still shows every frame.

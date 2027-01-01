@@ -610,7 +610,7 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
           <p className={styles.progress} data-testid="capture-progress" role="status">
             {complete
               ? `${session.taken} of ${total} photos`
-              : `Photo ${Math.min(taken + 1, total)} of ${total}`}
+              : `Photo ${next?.shot_index ?? total} of ${total}`}
           </p>
         </div>
 
@@ -733,6 +733,10 @@ export function CapturePage({ camera: given, chooseZoom = true }: CapturePagePro
           onPick={pick}
           mirror={session.mirror}
           select={complete}
+          shapeOf={(index) => {
+            const own = frame?.plan.shot_slots?.[index - 1] ?? frame?.plan.photo_slot
+            return own ? own.width / own.height : undefined
+          }}
           {...(shown ? { selected: shown.shot_index } : {})}
         />
 

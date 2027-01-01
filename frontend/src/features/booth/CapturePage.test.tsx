@@ -495,6 +495,8 @@ describe('CapturePage (booth)', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Retake photo 1/ }))
     // The button names the photo being taken again, not the next one in order.
     expect(await screen.findByRole('button', { name: 'Start photo 1' })).toBeInTheDocument()
+    // The words above the camera name the same photo as the button.
+    expect(screen.getByTestId('capture-progress')).toHaveTextContent('Photo 1 of')
     expect(screen.queryByTestId('countdown')).toBeNull()
   })
 
