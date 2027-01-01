@@ -47,4 +47,4 @@ def test_the_animation_shows_shots_of_different_shapes_whole() -> None:
     assert gif.size == (640, 640)
     first = gif.convert("RGB")
     assert first.getpixel((5, 320))[0] > 200  # the wide shot keeps its left edge
-    assert first.getpixel((320, 5)) == (255, 255, 255)
+    assert 100 < first.getpixel((320, 5))[1] < 200  # above it: a darker, blurred copy, not white
