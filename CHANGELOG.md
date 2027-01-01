@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Claude (Drive uploads several files at once)
+
+- The visit's photos go to Google Drive up to 4 at a time, so the result link is ready sooner.
+- A retry still sends only the files Drive did not confirm.
+
 ## 2027-01-01 — Claude (soft screen changes, timing in the log)
 
 - The waiting scene and the result page fade in instead of appearing at once after a blank screen.

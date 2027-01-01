@@ -8,11 +8,12 @@ import re
 import time
 import uuid
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -39,6 +40,7 @@ FILES_SHARE = 0.9
 # small folder and sharing calls keep failing fast.
 UPLOAD_TIMEOUT = 60
 API_TIMEOUT = 12
+UPLOADS_AT_ONCE = 4
 
 
 class DriveError(PhotoboothError):
@@ -318,15 +320,34 @@ class DriveDelivery:
             total = sum(len(data) for data in contents) or 1
             saved = record.get("saved")
             saved = [drive_id(value) for value in saved] if isinstance(saved, list) else []
+            pending = []
             sent = 0
             for remote_id, file, data in zip(photos, files, contents, strict=True):
-                if remote_id not in saved:
-                    drive.upload(drive_id(remote_id), folder, file, data)
+                if remote_id in saved:
+                    sent += len(data)
+                else:
+                    pending.append((drive_id(remote_id), file, data))
+            self._report(session_id, SETUP_SHARE + (FILES_SHARE * sent) / total)
+            # The files go up side by side: most of each request is waiting for Google. Every
+            # confirmed file is recorded, also when another one fails, so a retry skips it.
+            failure: Exception | None = None
+            with ThreadPoolExecutor(max_workers=UPLOADS_AT_ONCE) as pool:
+                uploads = {
+                    pool.submit(drive.upload, remote_id, folder, file, data): (remote_id, data)
+                    for remote_id, file, data in pending
+                }
+                for upload in as_completed(uploads):
+                    remote_id, data = uploads[upload]
+                    if error := upload.exception():
+                        failure = failure or cast(Exception, error)
+                        continue
                     saved.append(remote_id)
                     record["saved"] = saved
                     save_json(record_path, record)
-                sent += len(data)
-                self._report(session_id, SETUP_SHARE + (FILES_SHARE * sent) / total)
+                    sent += len(data)
+                    self._report(session_id, SETUP_SHARE + (FILES_SHARE * sent) / total)
+            if failure:
+                raise failure
             drive.share_visit(folder)
             record["resource_key"] = drive.resource_key(folder)
             record["published"] = True

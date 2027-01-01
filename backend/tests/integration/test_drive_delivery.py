@@ -2,6 +2,7 @@
 
 import io
 import json
+import threading
 from email import policy
 from email.parser import BytesParser
 from urllib.parse import urlsplit
@@ -102,6 +103,9 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     shared = False
     allocations = 0
 
+    one_at_a_time = threading.Lock()
+    lost: list[str] = []
+
     def google(request: Request, operation: str) -> dict:
         nonlocal folder_created, shared, allocations
         path = urlsplit(request.full_url).path
@@ -129,12 +133,14 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
             seen.append(container.upload_progress.share(session_id))
             info = json.loads(metadata)
             assert info["parents"] == ["visit-folder"]
-            tries.append(info["id"])
-            if info["id"] in files:
-                raise drive.DriveError("already uploaded", 409)
-            files[info["id"]] = (info["name"], payload)
-            if len(files) == 2:
-                raise drive.DriveError("lost response", 503)
+            with one_at_a_time:  # the booth sends several files at once
+                tries.append(info["id"])
+                if info["id"] in files:
+                    raise drive.DriveError("already uploaded", 409)
+                files[info["id"]] = (info["name"], payload)
+                if len(files) == 2:
+                    lost.append(info["id"])
+                    raise drive.DriveError("lost response", 503)
             return {}
         if operation == "save file":
             assert request.data
@@ -170,7 +176,7 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     monkeypatch.setattr(drive, "_json_request", google)
     failed = kiosk_client.post(f"{endpoint}/delivery", headers=device)
     assert failed.status_code == 503
-    assert not shared and len(files) == 2
+    assert not shared and len(files) == 5  # one lost answer does not stop the others
     retried = kiosk_client.post(f"{endpoint}/delivery", headers=device)
     assert retried.status_code == 200, retried.text
     expected_link = "https://drive.google.com/drive/folders/visit-folder?resourcekey=visit-key"
@@ -180,13 +186,15 @@ def test_three_shots_keep_five_downloads_and_retry_the_same_drive_folder(
     assert kiosk_client.post(f"{endpoint}/delivery", headers=device).json() == result
     assert shared and allocations == 1
 
-    # The retry continued: the confirmed first photo was not sent again, and the second one
-    # (saved, but its answer was lost) was sent once more and accepted as already there.
-    assert tries == ["image-0", "image-1", "image-1", "image-2", "image-3", "image-4"]
+    # The retry continued: confirmed photos were not sent again, and the one that was saved but
+    # whose answer was lost was sent once more and accepted as already there.
+    # The first try sends every file; the retry sends only the one Google did not confirm.
+    assert sorted(tries[:5]) == [f"image-{i}" for i in range(5)]
+    assert tries[5:] == lost
     # The waiting screen only goes forward within a try, by the bytes Drive has so far.
-    first, second = seen[:2], seen[2:]
-    assert first[0] == drive.SETUP_SHARE and second[0] == first[1]
-    assert second == sorted(second) and len(set(second)) == len(second)
+    first, second = seen[:5], seen[5:]
+    assert first[0] == drive.SETUP_SHARE and len(second) == 1
+    assert second[0] > max(first[0], drive.SETUP_SHARE)
     assert kiosk_client.get(progress, headers=device).json() == {"share": 1.0}
     # Another booth can not see how this visit's upload goes.
     _admin, other = booth(kiosk_client, container)
