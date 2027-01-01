@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Annotated, Literal, cast
 
 from pydantic import BaseModel, Field
@@ -101,7 +102,7 @@ class StartScreenResponse(BaseModel):
             start_button_text=screen.start_text,
             title=screen.title,
             subtitle=screen.subtitle,
-            notice=screen.notice,
+            notice=replace(screen.notice, image_asset_id=None),
             logo_url=url("logo", screen.logo_version),
             background_url=url("background", screen.background_version),
             notice_image_url=url("notice", screen.notice_image_version),
