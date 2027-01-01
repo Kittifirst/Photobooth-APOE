@@ -7,6 +7,11 @@
 - The booth loads a saved photo before changing screens, so the review picture no longer flashes blank,
   and "Getting your photos…" only appears when loading takes longer than 0.4 s.
 
+## 2027-01-01 — Claude (Removing frame categories)
+
+- Frames page: ticked frames have a "Remove from category" button, and each category has its own
+  Delete button. Deleting a category keeps every frame.
+
 ## 2027-01-01 — Claude (capture page: which photo, empty places)
 
 - The header on the capture page now names the photo the button takes. After retaking photo 1 with photo 2 kept, it said "Photo 2 of 2" while the button said "Start photo 1".
