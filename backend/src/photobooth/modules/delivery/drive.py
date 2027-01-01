@@ -34,6 +34,11 @@ _DRIVE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 SETUP_SHARE = 0.06
 FILES_SHARE = 0.9
 
+# Seconds a request may stall. Sending a photo over weak venue Wi-Fi gets a full minute; the
+# small folder and sharing calls keep failing fast.
+UPLOAD_TIMEOUT = 60
+API_TIMEOUT = 12
+
 
 class DriveError(PhotoboothError):
     def __init__(self, message: str, status: int | None = None) -> None:
@@ -87,9 +92,10 @@ def drive_id(value: object) -> str:
 
 
 def _json_request(request: Request, operation: str) -> dict[str, Any]:
+    timeout = UPLOAD_TIMEOUT if request.full_url.startswith(_UPLOAD) else API_TIMEOUT
     try:
         # The callers construct HTTPS requests only to fixed Google API endpoints.
-        with urlopen(request, timeout=12) as response:  # noqa: S310
+        with urlopen(request, timeout=timeout) as response:  # noqa: S310
             result = json.load(response)
     except HTTPError as exc:
         # Never include Google's response body or authorization headers in user-visible errors.
@@ -269,7 +275,11 @@ class DriveDelivery:
         self._progress = progress
 
     def export(self, session_id: str) -> tuple[str, bool]:
-        """Run under the visit lock; a retry uses the same folder and file IDs."""
+        """Run under the visit lock; a retry uses the same folder and file IDs.
+
+        A retry continues where the last try stopped: files Google already confirmed are
+        recorded and not sent again.
+        """
         finished, files = self._outputs.plan(session_id)
         if not files:
             raise DeliveryUnavailableError("this visit has no finished photos")
@@ -304,9 +314,15 @@ class DriveDelivery:
             # How far the upload is goes by the bytes sent: the photos are most of the time.
             contents = [self._outputs.read(session_id, file.key) for file in files]
             total = sum(len(data) for data in contents) or 1
+            saved = record.get("saved")
+            saved = [drive_id(value) for value in saved] if isinstance(saved, list) else []
             sent = 0
             for remote_id, file, data in zip(photos, files, contents, strict=True):
-                drive.upload(drive_id(remote_id), folder, file, data)
+                if remote_id not in saved:
+                    drive.upload(drive_id(remote_id), folder, file, data)
+                    saved.append(remote_id)
+                    record["saved"] = saved
+                    save_json(record_path, record)
                 sent += len(data)
                 self._report(session_id, SETUP_SHARE + (FILES_SHARE * sent) / total)
             drive.share_visit(folder)

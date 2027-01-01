@@ -294,7 +294,7 @@ export function DecoratePage() {
     <BoothShell tokens={tokens}>
       <EventScreen tokens={tokens} className={styles.screen} label="Decorate your photos">
         {stage === 'loading' && (
-          <div className={styles.making} role="status">
+          <div className={`${styles.making} ${styles.late}`} role="status">
             <span className={styles.spinner} aria-hidden="true" />
             <EventHeading level={1}>Getting your photos…</EventHeading>
           </div>

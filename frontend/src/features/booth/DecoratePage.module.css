@@ -42,6 +42,17 @@
   text-align: center;
 }
 
+/* Shown only when loading takes a while, so a quick one does not flash past. */
+.late {
+  animation: appear 0s 0.4s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .spinner {
   width: 64px;
   height: 64px;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 — Claude (Drive upload continues after a failure)
+
+- A retried Drive upload sends only the photos Google has not confirmed yet, into the same folder.
+- Sending a photo may now stall up to 60 seconds before it fails (was 12); other Drive calls keep 12.
+- The booth loads a saved photo before changing screens, so the review picture no longer flashes blank,
+  and "Getting your photos…" only appears when loading takes longer than 0.4 s.
+
 ## 2027-01-01 — Claude (Removing frame categories)
 
 - Frames page: ticked frames have a "Remove from category" button, and each category has its own
