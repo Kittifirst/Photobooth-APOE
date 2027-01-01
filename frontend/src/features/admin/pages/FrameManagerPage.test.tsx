@@ -358,4 +358,37 @@ describe('FrameManagerPage: add, replace, rename and delete', () => {
     )
     await waitFor(() => expect(server.customFrames()).toHaveLength(0))
   })
+
+  it('takes ticked frames out of their category', async () => {
+    const server = signedInServer()
+    server.seedFrame('strip_2x6', 'Gold', [], { category: 'New Year' })
+    server.seedFrame('strip_2x6', 'Silver', [], { category: 'New Year' })
+    renderAdmin('/admin/frames', { server })
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Select ?Gold$/ }))
+    expect(screen.getByRole('button', { name: 'Set category' })).toBeDisabled() // empty name
+    await userEvent.click(screen.getByRole('button', { name: 'Remove from category' }))
+
+    await waitFor(() => expect(server.customFrames().map((f) => f.category).sort()).toEqual(['', 'New Year']))
+  })
+
+  it('deletes a category after asking, and keeps its frames', async () => {
+    const server = signedInServer()
+    server.seedFrame('strip_2x6', 'Gold', [], { category: 'New Year' })
+    server.seedFrame('strip_2x6', 'Silver', [], { category: 'New Year' })
+    renderAdmin('/admin/frames', { server })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete category New Year' }))
+    expect(screen.getByRole('alertdialog', { name: 'Delete the category New Year?' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(server.customFrames().every((f) => f.category === 'New Year')).toBe(true)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete category New Year' }))
+    const confirm = screen.getByRole('alertdialog', { name: 'Delete the category New Year?' })
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Delete category' }))
+
+    await waitFor(() => expect(server.customFrames().every((f) => f.category === '')).toBe(true))
+    expect(server.customFrames()).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: 'Delete category New Year' })).toBeNull()
+  })
 })
