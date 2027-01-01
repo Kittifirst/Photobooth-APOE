@@ -787,7 +787,7 @@ export class FakeAdminServer {
       if (this.extractFailure) return json({ detail: this.extractFailure }, 422)
       return json(this.extractResults.get(body.background_asset_id) ?? this.extractResult)
     }
-    const frameMatch = /^\/api\/admin\/frames\/([^/]+)(?:\/(replace|name))?$/.exec(path)
+    const frameMatch = /^\/api\/admin\/frames\/([^/]+)(?:\/(replace|name|category))?$/.exec(path)
     if (frameMatch) {
       const frame = this.frames.get(frameMatch[1] ?? '')
       if (!frame) return json({ detail: 'frame not found' }, 404)
@@ -817,6 +817,12 @@ export class FakeAdminServer {
           return json({ detail: 'The frame must be a valid PNG file.' }, 422)
         }
         const updated = { ...frame, bytes: file.size, sha256: 'c'.repeat(64) }
+        this.frames.set(frame.id, updated)
+        return json(updated)
+      }
+      if (action === 'category' && method === 'PUT') {
+        const body = JSON.parse(String(init?.body)) as { category: string }
+        const updated = { ...frame, category: body.category.trim() }
         this.frames.set(frame.id, updated)
         return json(updated)
       }

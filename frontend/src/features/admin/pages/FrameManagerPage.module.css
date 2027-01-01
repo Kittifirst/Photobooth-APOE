@@ -446,6 +446,35 @@
   }
 }
 
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.categoriesHeading {
+  margin: 0;
+  font-size: 16px;
+}
+
+.categoryRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoryRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid var(--pb-color-border);
+  border-radius: 999px;
+}
+
 .categoryBar {
   display: flex;
   flex-wrap: wrap;

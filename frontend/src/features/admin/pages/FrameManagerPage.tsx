@@ -38,6 +38,7 @@ type Dialog =
   | { type: 'upload' }
   | { type: 'rename'; frame: Frame }
   | { type: 'delete'; frame: Frame }
+  | { type: 'delete-category'; name: string; frames: Frame[] }
 
 function errorLines(err: unknown, fallback: string): string[] {
   if (err instanceof AdminApiError) return err.messages.length > 0 ? err.messages : [err.message]
@@ -626,36 +627,42 @@ function RenameDialog({ frame, onClose }: { frame: Frame; onClose: () => void })
   )
 }
 
-/** Puts the ticked frames into a category; an empty name takes them out of theirs. */
+/** Puts the ticked frames into a category, or takes them out of theirs. */
 function CategoryBar({
   ids,
   categories,
+  removable,
   onDone,
   onError,
 }: {
   ids: string[]
   categories: string[]
+  /** At least one ticked frame is in a category that can be removed from it. */
+  removable: boolean
   onDone: (category: string) => void
   onError: (lines: string[]) => void
 }) {
   const mutation = useSetFrameCategory()
   const [value, setValue] = useState('')
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const save = async (category: string) => {
     try {
-      for (const id of ids) await mutation.mutateAsync({ id, category: value.trim() })
-      onDone(value.trim())
+      for (const id of ids) await mutation.mutateAsync({ id, category })
+      onDone(category)
     } catch (err: unknown) {
       onError(errorLines(err, 'The category was not saved.'))
     }
   }
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (value.trim()) void save(value.trim())
+  }
   return (
-    <form className={styles.categoryBar} onSubmit={(e) => void submit(e)}>
+    <form className={styles.categoryBar} onSubmit={submit}>
       <span>
         {ids.length} {ids.length === 1 ? 'frame' : 'frames'} selected
       </span>
       <label className={styles.searchLabel}>
-        <span>Category (empty removes it)</span>
+        <span>Category name</span>
         <input
           type="text"
           maxLength={40}
@@ -671,9 +678,14 @@ function CategoryBar({
           ))}
         </datalist>
       </label>
-      <PillButton type="submit" tone="primary" disabled={mutation.isPending}>
+      <PillButton type="submit" tone="primary" disabled={mutation.isPending || !value.trim()}>
         {mutation.isPending ? 'Saving…' : 'Set category'}
       </PillButton>
+      {removable && (
+        <PillButton tone="danger" disabled={mutation.isPending} onClick={() => void save('')}>
+          Remove from category
+        </PillButton>
+      )}
     </form>
   )
 }
@@ -687,6 +699,7 @@ export function FrameManagerPage() {
   const framesQuery = useFrames()
   const replaceMutation = useReplaceFrameFile()
   const deleteMutation = useDeleteFrame()
+  const categoryMutation = useSetFrameCategory()
   const [filter, setFilter] = useState(FILTER_ALL)
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<Dialog | null>(null)
@@ -744,6 +757,30 @@ export function FrameManagerPage() {
   const groups = [...new Set((allFrames ?? []).flatMap((f) => frameGroup(f) ?? []))]
   const categories = [...new Set([...groups, THEME_GROUP_LABEL])]
   const selectedIds = selected.filter((id) => allFrames?.some((f) => f.id === id))
+  // Only the admin's own categories can be deleted; a theme's group comes with its design.
+  const own = [...new Set((allFrames ?? []).flatMap((f) => f.category || []))].map((name) => ({
+    name,
+    frames: (allFrames ?? []).filter((f) => f.category === name),
+  }))
+
+  const deleteCategory = async (name: string, frames: Frame[]) => {
+    try {
+      for (const frame of frames) await categoryMutation.mutateAsync({ id: frame.id, category: '' })
+      setFilter(FILTER_ALL)
+      setMessage({
+        kind: 'success',
+        title: 'Category deleted',
+        lines: [`${name} is gone. Its frames are still here.`],
+      })
+    } catch (err: unknown) {
+      setMessage({
+        kind: 'error',
+        title: 'The category was not deleted',
+        lines: errorLines(err, 'Delete failed.'),
+      })
+    }
+    setDialog(null)
+  }
   // A size gets its own filter unless every frame of it sits in a group.
   const sizes = (templates ?? []).filter((t) => {
     const of = (allFrames ?? []).filter((f) => f.template_key === t.key)
@@ -825,10 +862,33 @@ export function FrameManagerPage() {
             <PillGroup label="Show" options={filters} value={filter} onChange={setFilter} />
           </div>
 
+          {own.length > 0 && (
+            <div className={styles.categories}>
+              <h3 className={styles.categoriesHeading}>Categories</h3>
+              <ul className={styles.categoryRows} aria-label="Categories">
+                {own.map(({ name, frames }) => (
+                  <li key={name} className={styles.categoryRow}>
+                    <span>
+                      <strong>{name}</strong> · {frames.length} {frames.length === 1 ? 'frame' : 'frames'}
+                    </span>
+                    <PillButton
+                      tone="danger"
+                      aria-label={`Delete category ${name}`}
+                      onClick={() => setDialog({ type: 'delete-category', name, frames })}
+                    >
+                      Delete
+                    </PillButton>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {selectedIds.length > 0 && (
             <CategoryBar
               ids={selectedIds}
               categories={categories}
+              removable={(allFrames ?? []).some((f) => selectedIds.includes(f.id) && f.category)}
               onDone={(category) => {
                 setSelected([])
                 setMessage({
@@ -919,6 +979,27 @@ export function FrameManagerPage() {
         />
       )}
       {dialog?.type === 'rename' && <RenameDialog frame={dialog.frame} onClose={() => setDialog(null)} />}
+      {dialog?.type === 'delete-category' && (
+        <MessageDialog
+          kind="confirm"
+          title={`Delete the category ${dialog.name}?`}
+          onClose={() => setDialog(null)}
+          actions={
+            <PillButton
+              tone="danger"
+              disabled={categoryMutation.isPending}
+              onClick={() => void deleteCategory(dialog.name, dialog.frames)}
+            >
+              Delete category
+            </PillButton>
+          }
+        >
+          <p>
+            No frame is deleted. {dialog.frames.length === 1 ? 'The frame stays' : `All ${dialog.frames.length} frames stay`}{' '}
+            in the library and in your events; only the category name is removed.
+          </p>
+        </MessageDialog>
+      )}
       {dialog?.type === 'delete' && (
         <MessageDialog
           kind="confirm"
