@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from photobooth.container import Container
+from photobooth.core.migrations import Migrator
 from photobooth.modules.retention.domain import Trigger
 from tests.integration.admin_support import adopt_device, device_headers
 from tests.integration.test_booth_sessions import activate, booth, start
@@ -31,7 +32,7 @@ def test_the_system_page_tells_the_organizer_how_the_booth_is(
         "database": "ok",
         "active_event": "Garden Party",
         "visits_in_progress": 1,
-        "schema_revision": "0026_zoom_settings",
+        "schema_revision": Migrator(Path("unused.sqlite")).head_revision(),
         "last_cleanup_errors": [],
     }
     assert body["disk_total_bytes"] >= body["disk_free_bytes"] > 0

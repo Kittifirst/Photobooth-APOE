@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from dataclasses import asdict
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from photobooth.container import Container
+from photobooth.core.start_notice import StartNotice
 from photobooth.modules.frames.builtin import builtin_frame_id, builtin_frames
 from tests.integration.admin_support import ORIGIN, device_headers, login
 from tests.integration.test_frames_api import upload
@@ -92,6 +94,10 @@ def test_menu_lists_only_offered_frames_in_order_with_their_plan(
     assert data["theme"] == profile["settings"]["theme"]["tokens"]
     assert data["start_screen"] == {
         "start_button_text": "Start",
+        "title": profile["settings"]["title"],
+        "subtitle": profile["settings"]["subtitle"],
+        "notice": asdict(StartNotice()),
+        "notice_image_url": None,
         "logo_url": None,
         "background_url": None,
     }
@@ -108,6 +114,7 @@ def test_menu_lists_only_offered_frames_in_order_with_their_plan(
         "output_label": "2 strips",
         # One photo of the strip, not the whole strip: the booth frames the camera like this.
         "photo_slot": {"width": 540, "height": 405},
+        "shot_slots": [{"width": 540, "height": 405}] * 6,
     }
     assert (plans["print_3x4"]["layout_label"], plans["print_3x4"]["captures"]) == ("3\u00d74", 2)
     assert plans["print_3x4"]["output_label"] is None
@@ -233,13 +240,22 @@ def test_start_screen_gives_only_presentation_data(
         start_button_text="Let's go",
         logo_asset_id=logo_id,
         background_asset_id=background_id,
+        start_notice={"image_asset_id": logo_id},
     )
     kiosk_client.cookies.delete("pb_admin_sandbox", path="/api/admin")
 
     menu = kiosk_client.get(MENU)
     assert menu.status_code == 200, menu.text
     screen = menu.json()["start_screen"]
-    assert set(screen) == {"start_button_text", "logo_url", "background_url"}
+    assert set(screen) == {
+        "start_button_text",
+        "title",
+        "subtitle",
+        "notice",
+        "logo_url",
+        "background_url",
+        "notice_image_url",
+    }
     assert screen["start_button_text"] == "Let's go"
     assert screen["logo_url"].startswith(f"{START}/logo?v=")
     assert screen["background_url"].startswith(f"{START}/background?v=")
@@ -261,18 +277,19 @@ def test_start_screen_gives_only_presentation_data(
         "camera_zoom_mode",
         "camera_zoom",
     }
+    # The start screen shows the title and subtitle. The notice image travels as a URL only.
+    assert screen["title"] == "Secret title text"
+    assert screen["notice"]["image_asset_id"] is None
+    assert screen["notice_image_url"].startswith(f"{START}/notice?v=")
     # No asset ids, storage, profile internals or admin-only texts reach participants.
     text = menu.text
     for private in (
         logo_id,
         background_id,
         "Private profile name",
-        "Secret title text",
-        "Secret subtitle text",
         "revision",
         "is_active",
         "deleted_at",
-        "asset_id",
         "storage",
         "sha256",
         "/api/admin",

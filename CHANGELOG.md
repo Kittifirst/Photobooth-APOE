@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Claude (stale backend tests, notice asset id)
+
+- The participant menu no longer sends the asset id of the Start-screen notice image; it sends only the image URL.
+- Four backend tests expected the older start-screen fields, shot slots and database revision; they match the app again.
+
 ## 2027-01-01 — Claude (Drive upload continues after a failure)
 
 - A retried Drive upload sends only the photos Google has not confirmed yet, into the same folder.
