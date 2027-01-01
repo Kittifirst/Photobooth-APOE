@@ -68,6 +68,9 @@ def test_frames_events_and_settings_without_a_sign_in(
     assert "  base: strip_2x6" in listed
     assert list((thai_root / ".local" / "backups" / "booth-admin").iterdir())
 
+    assert "NY -> New Year NY" in run("rename-frame", "NY", "New Year NY")
+    run("rename-frame", "New Year NY", "NY")
+
     # Refusals: a frame still offered, an unknown setting, a wrong value.
     assert booth_admin.main(["remove-frame", "NY"]) == 1
     assert booth_admin.main(["set", "nonsense=1"]) == 1

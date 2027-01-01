@@ -227,6 +227,12 @@ def run(container: Container, args: argparse.Namespace) -> None:
             raise Problem(f"still offered in {', '.join(used)}: disable it there first")
         frames.delete(matches[0].id)
         print(f"removed {matches[0].name}")
+    elif args.command == "rename-frame":
+        matches = [f for f in frames.list_frames() if f.name.casefold() == args.name.casefold()]
+        if len(matches) != 1:
+            raise Problem(f"'{args.name}' is not one uploaded frame (see: list)")
+        saved = frames.rename(matches[0].id, args.new_name)
+        print(f"{matches[0].name} -> {saved.name}")
     elif args.command == "category":
         put = getattr(frames, "set_category", None)
         if put is None:
@@ -291,6 +297,9 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("frames", nargs="+")
         cmd.add_argument("--event")
     sub.add_parser("remove-frame").add_argument("name")
+    rename = sub.add_parser("rename-frame")
+    rename.add_argument("name")
+    rename.add_argument("new_name")
     group = sub.add_parser("category")
     group.add_argument("category", help='group name, or "" to take the frames out')
     group.add_argument("frames", nargs="+")
